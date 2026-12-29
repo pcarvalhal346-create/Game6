@@ -88,7 +88,7 @@ void main(){
  #else
   vec2 uv=vUv*uMat.x;A=texture2D(tA,uv);M=texture2D(tN,uv);
   #ifdef WORN
-  {vec2 q=vW.xz*.061+vW.y*vec2(.037,.052);float k=texture2D(uNoise,q).g*.8+texture2D(uNoise,q*5.3+.37).g*.2;k=smoothstep(.505,.517,k);if(k>.004){vec4 A2=texture2D(tA2,uv),M2=texture2D(tN2,uv);A=mix(A,A2,k);M=mix(M,M2,k);}}
+  {vec2 q=vW.xz*.061+vW.y*vec2(.037,.052);float k=texture2D(uNoise,q).g*.8+texture2D(uNoise,q*5.3+.37).g*.2;k=smoothstep(.553,.566,k);if(k>.004){vec4 A2=texture2D(tA2,uv),M2=texture2D(tN2,uv);A=mix(A,A2,k);M=mix(M,M2,k);}}
   #endif
   #ifdef MIX
   {vec4 A2=texture2D(tA2,uv),M2=texture2D(tN2,uv);float k=vCol.a+(texture2D(uNoise,vW.xz*.11).g-.5)*.9;k=smoothstep(.4,.6,k+(M2.w-M.w)*.3);A=mix(A,A2,k);M=mix(M,M2,k);}
@@ -139,6 +139,12 @@ void main(){
   vec3 pc=clamp((vW+Ng*.22-uRMin)/uRSz,0.,1.);la=texture(uPA,pc);lb=texture(uPB,pc);ld=texture(uPD,pc);
  #endif
  vec3 base=la.rgb*uFire+la.a*uSky+lb.rgb*uElec;float dl=clamp(length(ld.xyz),0.,1.);vec3 D=ld.xyz/max(length(ld.xyz),1e-4);
+ #ifdef DAY
+ base+=uSky*vec3(1.05,.92,.76)*.11*(.35+.65*ld.a);
+ #ifdef SKIN
+ base*=1.9;
+ #endif
+ #endif
  vec3 irr;
  #ifdef LM
   float kk=(dot(N,D)*.5+.5)/(dot(Ng,D)*.5+.5);kk*=kk;irr=base*mix(1.,min(kk,2.4),dl);
@@ -160,7 +166,7 @@ void main(){
  // lanterna
  #ifndef DAY
  {vec3 tl=uFlP-vW;float d=length(tl);vec3 L=tl/d;float c=dot(-L,uFlD);if(c>uFlK.x-.12&&uFlC.x>0.){float hot=smoothstep(uFlK.x,uFlK.y,c);float spill=smoothstep(uFlK.x-.12,uFlK.y,c);
-  float ring=1.+.03*sin(c*90.);float at=(hot*hot*ring+spill*.13)/(1.+d*d*.055+d*.12);
+  float ring=1.+.03*sin(c*90.);float at=(hot*hot*ring+spill*.13)/(1.+d*d*.055+d*.12)*1.18*d/(d+.95);
   #ifdef VIEW
   float sh=1.;at*=.0;
   #else
@@ -200,7 +206,8 @@ void main(){
  #endif
  #ifdef VIEW
  {vec3 L=normalize((vec4(-.45,.75,.35,0.)*viewMatrix).xyz);float nl=max(dot(N,L)*.8+.2,0.);float sp=ggx(N,V,L,max(rough,.16),f0,F);vec3 Fr=F0+(1.-F0)*F*.96;col+=uVKey*(dif*nl+Fr*sp*max(dot(N,L),0.)*.8)*(.4+.6*ao);
-  vec3 L2=normalize((vec4(.8,.15,-.55,0.)*viewMatrix).xyz);float n2=max(dot(N,L2),0.);sp=ggx(N,V,L2,max(rough,.2),f0,F);col+=uVKey*.35*(dif*n2+F0*sp*n2);}
+  vec3 L2=normalize((vec4(.8,.15,-.55,0.)*viewMatrix).xyz);float n2=max(dot(N,L2),0.);sp=ggx(N,V,L2,max(rough,.2),f0,F);col+=uVKey*.35*(dif*n2+F0*sp*n2);
+  float ry=(viewMatrix*vec4(R,0.)).y;col+=uVKey*metal*F0*ao*(.05+.30*smoothstep(-.1,.8,ry)+.75*exp(-pow((ry-.12)*(5.-3.*rough),2.)))*(1.-rough*.55);}
  #endif
  #ifdef GLASS
   // vidro com escorridos de chuva, iluminado pelo céu

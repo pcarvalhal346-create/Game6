@@ -5,7 +5,7 @@ import { G, depthMat } from './materials.js';
 
 export const PRESETS = {
   baixo: { h: 432, shadow: 512, ao: 0, ssr: 0, vol: 4, fxaa: 0, bloom: 4, rays: 24, lm: 128, tex: 512, rain: 500, grass: .35, lmd: 6 },
-  medio: { h: 576, shadow: 1024, ao: 6, ssr: 14, vol: 7, fxaa: 1, bloom: 5, rays: 32, lm: 256, tex: 1024, rain: 900, grass: .65, lmd: 9 },
+  medio: { h: 576, shadow: 1024, ao: 6, ssr: 14, vol: 7, fxaa: 1, bloom: 5, rays: 32, lm: 256, tex: 768, rain: 900, grass: .65, lmd: 9 },
   alto: { h: 720, shadow: 1024, ao: 8, ssr: 20, vol: 10, fxaa: 1, bloom: 5, rays: 48, lm: 256, tex: 1024, rain: 1400, grass: 1, lmd: 11 },
   ultra: { h: 1080, shadow: 2048, ao: 12, ssr: 28, vol: 14, fxaa: 1, bloom: 6, rays: 64, lm: 512, tex: 1024, rain: 2000, grass: 1, lmd: 14 },
 };
@@ -92,9 +92,14 @@ void main(){vec2 c=vUv-.5;float r2=dot(c*vec2(uAsp/1.7,1.),c*vec2(uAsp/1.7,1.));
     const dt = new THREE.DepthTexture(w, h, THREE.UnsignedIntType); this.rt = { c: new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, depthTexture: dt, depthBuffer: true }), f0: new THREE.WebGLRenderTarget(hw, hh, hf), f1: new THREE.WebGLRenderTarget(hw, hh, hf), s: new THREE.WebGLRenderTarget(hw, hh, hf), l: new THREE.WebGLRenderTarget(w, h, { depthBuffer: false }) };
     for (let i = 0; i < 6; i++) this.rt['b' + i] = new THREE.WebGLRenderTarget(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)), hf);
   }
-  dynamic(ms) { // resolução dinâmica
-    this._ms = (this._ms || 16) * .95 + ms * .05; this._dt = (this._dt || 0) + 1; if (this._dt < 45) return; this._dt = 0; const t = this._ms; let d = this.dyn;
-    if (t > 19.5) d = Math.max(.6, d - .08); else if (t < 17.2 && d < 1) d = Math.min(1, d + .03); if (Math.abs(d - this.dyn) > .01) { this.dyn = d; this.resize(this.cw, this.ch); }
+  dynamic(ms) { // resolução dinâmica; devolve 'lento' quando nem a resolução mínima chega
+    if (ms > 250) return; this._ms = (this._ms || 16) * .95 + ms * .05; this._dt = (this._dt || 0) + 1; if (this._dt < 45) return; this._dt = 0; const t = this._ms; let d = this.dyn; if (this._lock > 0) { this._lock--; return; }
+    if (t > 19.5) {
+      if (d >= .999) this._ref = t; d = Math.max(.6, d - .08);
+      // baixar a resolução não ajudou: o limite é do ecrã (ex.: poupança de bateria a 30 fps), não da placa
+      if (this.dyn <= .77 && this._ref && t > this._ref * .93) { this._lock = 60; d = 1; if (t > 36) { this.dyn = d; this.resize(this.cw, this.ch); return 'lento'; } } else if (this.dyn <= .61 && t > 23) { this._lock = 6; return 'lento'; }
+    } else if (t < 17.2 && d < 1) d = Math.min(1, d + .03);
+    if (Math.abs(d - this.dyn) > .01) { this.dyn = d; this.resize(this.cw, this.ch); }
   }
   renderShadow(scene, day, focus) {
     const r = this.r; let cam;

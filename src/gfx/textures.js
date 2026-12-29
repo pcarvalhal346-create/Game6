@@ -96,6 +96,10 @@ const M = {
 };
 // texturas com transparência (alpha em A.a)
 const C = {
+ abeto: `float x=uv.x*2.-1.,y=uv.y;float a=0.;vec3 c=vec3(.03,.035,.015);if(abs(x)<.030*(1.05-y)&&y<.9){a=1.;c=vec3(.13,.085,.05);}
+  for(int i=0;i<17;i++){float fi=float(i),t=fi/16.;float yi=.11+.87*t;float s=x<0.?0.:1.;float W=.90*pow(1.-t,.80)*(.72+.42*h21(vec2(fi,3.+s)))+.022;float ax=abs(x);if(ax>W)continue;float u=ax/W;float yc=yi-ax*(.10+.16*h21(vec2(fi,7.+s)))+.02*sin(ax*9.+fi);float jag=vn(vec2(ax*46.+fi*7.,fi),vec2(400.));float j2=vn(vec2(ax*120.,y*90.+fi),vec2(999.));float th=(.052*(1.-u*.75))*(.45+.95*jag);float q=y-yc;if(q<.012*(1.-u)+.006*j2&&q>-th){a=1.;float l=clamp(1.+q/max(th,.004),0.,1.);c=mix(vec3(.022,.030,.013),vec3(.115,.125,.042),l*(.45+.55*j2)*(.55+.45*u));c=mix(c,vec3(.17,.12,.04),step(.86,h21(vec2(fi,9.)))*.5*l);}}s.a=c;s.m=a;s.h=.5;s.r=.9;`,
+ betula: `float x=uv.x*2.-1.,y=uv.y;float a=0.;vec3 c=vec3(.2);float w=.02+.012*(1.-y);if(abs(x+.03*sin(y*7.))<w&&y<.8){a=1.;c=vec3(.50,.47,.40)*(.5+.6*step(.35,vn(vec2(1.,y*60.),vec2(99.))));}
+  float n=fbm(uv+.2,7.,3),m=vn(uv*vec2(60.,90.),vec2(999.)),k=vn(uv*vec2(26.,40.)+3.,vec2(999.));float d=length(vec2(x*1.12,(y-.60)*2.25));float f=d+(n-.5)*1.05+(m-.5)*.38;if(f<.70&&m+k*.8>.62){a=1.;float l=smoothstep(.75,.1,d)*.35+k*.8;c=mix(vec3(.11,.085,.018),vec3(.46,.27,.045),l*(.55+.45*m));}s.a=c;s.m=a;s.h=.5;s.r=.85;`,
  pine: `vec2 p=uv*2.-1.;float a=0.;vec3 c=vec3(.08,.10,.035);float hh=0.;
   for(int i=0;i<46;i++){float fi=float(i);float t=fi/46.;vec2 b=vec2(0.,-.96+t*1.8);float sd=mod(fi,2.)*2.-1.;float an=sd*(.55+.5*h21(vec2(fi,1.)))*(1.-.35*t);vec2 dir=vec2(sin(an),cos(an));float L=(1.-t*.82)*(.6+.35*h21(vec2(fi,4.)));vec2 q=p-b;float u=dot(q,dir);float d=abs(dot(q,vec2(dir.y,-dir.x)))-.0;
    if(u>0.&&u<L){float s1=u/L;float nw=.15*(1.-s1*.55);float cmb=abs(fract(u*24.+d*9.)-.5)*2.;float ok=step(d,nw*(.35+.65*cmb)*smoothstep(0.,.1,s1));if(ok>.5){a=1.;float l=.5+.6*h21(floor(vec2(u*24.,fi)));c=mix(vec3(.045,.075,.022),vec3(.16,.19,.055),l*(.35+.65*s1));}}if(d<.012&&u>0.&&u<L){a=1.;c=vec3(.10,.065,.035);}}
