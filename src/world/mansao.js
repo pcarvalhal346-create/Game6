@@ -16,7 +16,7 @@ export const mansao = () => ({
   spawns: { porta: { x: 0, z: -1.4, ry: 0 }, cave: { x: X(330), z: Z(222), ry: Math.PI } }, stairs: [{ R: E0, k: 0 }, { R: E1, k: 1 }],
   models: ['moldura_h', 'moldura_v', 'moldura_o', 'poltrona', 'cadeira', 'livros', 'jarra', 'vaso', 'pufe', 'planta1', 'caixote', 'sofa3', 'banqueta', 'mesa_red', 'mesinha', 'pedestal', 'sofa2'],
   ground: (x, z) => inside(E0, x, z) ? escadaGround(E0, 0, x, z) : inside(E1, x, z) ? escadaGround(E1, 1, x, z) : 0,
-  walk: (x, z) => !(inside(E0, x, z, .3) && z < E0[3] - 1.7) && !(inside(E1, x, z, .3) && z < E1[3] - 1.7),
+  nav: (x, z) => !(inside(E0, x, z, .3) && z < E0[3] - 1.7) && !(inside(E1, x, z, .3) && z < E1[3] - 1.7),
   rooms: [
     // ------------------------------------------------ RÉS DO CHÃO
     { id: 'atrio', name: 'Átrio', r: R(230, 398, 400, 750), h: 4.5, floor: 'checker', ceil: 'plaster', step: 'pedra', lmSize: 512, floorO: { wet: .35 },
@@ -54,10 +54,9 @@ export const mansao = () => ({
         C.lustre(r, r.cx, Z(590), { y: 2.3, R: .5, n: 6, i: 9 }); C.arandela(r, 's', X(142), 2.05, { duo: 1 }); C.arandela(r, 'e', Z(708), 2.05); r.mdl('livros', X(150), 0, Z(548), 1, { solid: 0 }); P.papers(r, X(160), Z(560), 1.6, 1.2, 9); P.decal(r, 'blood', X(150), Z(650), .8);
         r.enemy('bi_z1', 'zumbi', X(120), Z(560), { st: 'wander', skin: 3 }).enemy('bi_z2', 'zumbi', X(165), Z(680), { st: 'fake', wake: 'bi_det', skin: 1 }); r.doc('baltasar', r.cx - .35, .775, Z(598), 1.2); r.doc('fundacao', X(116) + .05, .56, Z(714) + .1, .4); r.item('bi_det', 'detector', r.cx + .85, .78, Z(604)); r.item('bi_car', 'cartuchos', X(208) - .5, .02, Z(700), 4); r.item('bi_pol', 'polvora_a', X(76), .02, Z(552));
       } },
-    { id: 'escada0', name: 'Escada', r: E0, floor: 'parquet', wall: 'damask', ceil: 'plaster', step: 'madeira', lmSize: 512, ...escadaDef(0), wallO: { tint: [1.0, .78, .56] }, wins: [{ s: 'n', a: X(300) - .15, w: 1.5, y: 2.9, h: 2.3, i: 2.2, nc: 1, ft: [.42, .38, .34] }],
+    { id: 'escada0', name: 'Escada', r: E0, floor: 'parquet', wall: 'damask', ceil: 'plaster', step: 'madeira', lmSize: 512, ...escadaDef(0), wallO: { bands: [{ to: 3.72, mat: 'stone', tint: [.9, .88, .84] }, { to: 99, mat: 'damask', tint: [1, .78, .56] }] }, wins: [{ s: 'n', a: X(300) - .15, w: 1.5, y: 2.9, h: 2.3, i: 2.2, nc: 1, ft: [.42, .38, .34] }],
       build(r, g) {
         escada(r, 0); C.quadro(r, 'w', Z(290), 3.3, 'moldura_v', D.portrait('BALTASAR FILHO', '1931'), 1.5); C.quadro(r, 'e', Z(290), 5.2, 'moldura_h', D.portrait('OS VILHENA', '1908'), 1.5);
-        r.use('grade_cave', r.cx + 1.35, 1.1, r.z1 - 1.78, 'Grade da cave', { rad: 1.35 });
       } },
     { id: 'cozinha', name: 'Cozinha', r: R(368, 232, 528, 390), h: 3.65, floor: 'walltile', ceil: 'plaster', step: 'ladrilho', floorO: { wet: .5, tint: [.62, .55, .47] }, wins: [W('n', 420), W('n', 484), W('e', 320)],
       build(r) {
@@ -97,7 +96,7 @@ export const mansao = () => ({
         // caixa de música
         r.g.push(X(704) - .35, .79, r.z1 - .7, .2); r.g.mat('walnut', {}, [1, .9, .8]).box(.26, .11, .18, 0, 0, 0, { bev: .008 }).box(.26, .02, .18, 0, .14, -.09, { rx: -1.1, bev: .006 }); r.g.mat('velvet', {}, VERM).box(.22, .004, .14, 0, .11, 0, { bev: 0 }); r.g.pop(); r.use('caixa_musica', X(704) - .35, .9, r.z1 - .7, 'Caixa de música'); r.doc('henrique', X(704), .8, r.z1 - .62, .1); r.item('q2_mun', 'mun9', X(650) + .3, .02, r.z0 + .9, 10); r.item('q2_kit', 'penso', r.x0 + .42, .56, Z(614) + 1.3);
       } },
-    { id: 'escada1', name: 'Escada', r: E1, floor: 'parquet', wall: 'damask', ceil: 'plaster', step: 'madeira', lmSize: 512, ...escadaDef(1), wallO: { tint: [1.0, .78, .56] }, wins: [{ s: 'n', a: X(300) - .15 + DX, w: 1.5, y: 2.9 - F, h: 2.3, i: 2.2, nc: 1, ft: [.42, .38, .34] }],
+    { id: 'escada1', name: 'Escada', r: E1, floor: 'parquet', wall: 'damask', ceil: 'plaster', step: 'madeira', lmSize: 512, ...escadaDef(1), wallO: { bands: [{ to: 3.72, mat: 'stone', tint: [.9, .88, .84] }, { to: 99, mat: 'damask', tint: [1, .78, .56] }] }, wins: [{ s: 'n', a: X(300) - .15 + DX, w: 1.5, y: 2.9 - F, h: 2.3, i: 2.2, nc: 1, ft: [.42, .38, .34] }],
       build(r) { escada(r, 1); C.quadro(r, 'w', Z(290), 3.3 - F, 'moldura_v', D.portrait('BALTASAR FILHO', '1931'), 1.5); C.quadro(r, 'e', Z(290), 5.2 - F, 'moldura_h', D.portrait('OS VILHENA', '1908'), 1.5); r.mdl('jarra', r.x0 + .3, 0, r.z1 - .3, 0); } },
     { id: 'escritorio', name: 'Escritório', r: R(914, 232, 1065, 446), h: 3.65, floor: 'parquet', ceil: 'plaster', step: 'madeira', wins: [W('n', 958), W('n', 1018), W('e', 300), W('e', 388)],
       build(r) {
@@ -121,7 +120,7 @@ export const mansao = () => ({
       } },
   ],
   doors: [
-    { id: 'm_esc', a: 'atrio', b: 'escada0', x: X(300), z: Z(394), w: 1.25, h: 2.4, kind: 'double' }, { id: 'm_sal', a: 'atrio', b: 'salao', x: X(226), z: Z(452), w: 1.15, h: 2.3 }, { id: 'm_bib', a: 'atrio', b: 'biblio', x: X(226), z: Z(550), w: 1.15, h: 2.3, lock: 'chave_corvo' }, { id: 'm_coz', a: 'atrio', b: 'cozinha', x: X(384), z: Z(394), w: 1.05, h: 2.2 }, { id: 'm_des', a: 'atrio', b: 'despensa', x: X(404), z: Z(550), w: 1.0, h: 2.2, lock: 'corrente' }, { id: 'm_seg', a: 'atrio', b: 'segura', x: X(404), z: Z(658), w: 1.05, h: 2.2 },
+    { id: 'm_esc', a: 'atrio', b: 'escada0', x: X(300), z: Z(394), w: 1.25, h: 2.4, kind: 'double' }, { id: 'm_cave', a: 'escada0', b: 'escada0', x: (E0[0] + E0[2]) / 2 + 1.35, z: E0[3] - 1.78, w: 2.4, h: 2.1, kind: 'gate2', axis: 'z', mid: 1, lock: 'chave_cave' }, { id: 'm_sal', a: 'atrio', b: 'salao', x: X(226), z: Z(452), w: 1.15, h: 2.3 }, { id: 'm_bib', a: 'atrio', b: 'biblio', x: X(226), z: Z(550), w: 1.15, h: 2.3, lock: 'chave_corvo' }, { id: 'm_coz', a: 'atrio', b: 'cozinha', x: X(384), z: Z(394), w: 1.05, h: 2.2 }, { id: 'm_des', a: 'atrio', b: 'despensa', x: X(404), z: Z(550), w: 1.0, h: 2.2, lock: 'corrente' }, { id: 'm_seg', a: 'atrio', b: 'segura', x: X(404), z: Z(658), w: 1.05, h: 2.2 },
     { id: 'm_sb', a: 'salao', b: 'biblio', x: X(135), z: Z(486), w: 1.05, h: 2.2, lock: 'lado:biblio' }, { id: 'm_cd', a: 'cozinha', b: 'despensa', x: X(464), z: Z(394), w: 1.0, h: 2.1, lock: 'lado:despensa' },
     { id: 'm_esc1', a: 'corredor', b: 'escada1', x: X(834), z: Z(394), w: 1.25, h: 2.4, kind: 'double' }, { id: 'm_q1', a: 'corredor', b: 'quarto1', x: X(764), z: Z(441), w: 1.05, h: 2.2 }, { id: 'm_q2', a: 'corredor', b: 'quarto2', x: X(764), z: Z(531), w: 1.05, h: 2.2, lock: 'chave_corvo' }, { id: 'm_escr', a: 'corredor', b: 'escritorio', x: X(910), z: Z(423), w: 1.05, h: 2.2, lock: 'chave_lua' }, { id: 'm_arq', a: 'corredor', b: 'arquivo', x: X(910), z: Z(568), w: 1.0, h: 2.2, lock: 'chave_lua' }, { id: 'm_wc', a: 'corredor', b: 'wc', x: X(910), z: Z(654), w: 1.0, h: 2.2 }, { id: 'm_var', a: 'corredor', b: 'varanda', x: X(834), z: Z(754), w: 1.3, h: 2.4, kind: 'double' },
   ],

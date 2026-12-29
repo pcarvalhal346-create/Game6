@@ -173,7 +173,7 @@ void main(){
  // lanterna
  #ifndef DAY
  {vec3 tl=uFlP-vW;float d=length(tl);vec3 L=tl/d;float c=dot(-L,uFlD);if(c>uFlK.x-.12&&uFlC.x>0.){float hot=smoothstep(uFlK.x,uFlK.y,c);float spill=smoothstep(uFlK.x-.12,uFlK.y,c);
-  float ring=1.+.03*sin(c*90.);float at=(hot*hot*ring+spill*.13)/(1.+d*d*.055+d*.12)*1.18*d/(d+.95);
+  float ring=1.+.03*sin(c*90.);float at=(hot*hot*ring+spill*.13)/(1.+d*d*.055+d*.12)*1.12*d*d/(d*d+2.8);
   #ifdef VIEW
   float sh=1.;at*=.0;
   #else
