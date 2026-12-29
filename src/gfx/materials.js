@@ -62,7 +62,7 @@ uniform sampler3D uPA,uPB,uPD;uniform vec3 uRMin,uRSz;
 #ifdef TRI
 varying vec3 vB;varying vec3 vBN;varying vec2 vAux;
 #endif
-#if defined(TRI)||defined(MIX)
+#if defined(TRI)||defined(MIX)||defined(WORN)
 uniform sampler2D tA2,tN2;
 #endif
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -87,6 +87,9 @@ void main(){
   vec2 uv=bw.z>.5?q.xy:(bw.x>.5?q.zy:q.xz);if(vAux.x>.5)uv*=UV2;
  #else
   vec2 uv=vUv*uMat.x;A=texture2D(tA,uv);M=texture2D(tN,uv);
+  #ifdef WORN
+  {vec2 q=vW.xz*.061+vW.y*vec2(.037,.052);float k=texture2D(uNoise,q).g*.8+texture2D(uNoise,q*5.3+.37).g*.2;k=smoothstep(.505,.517,k);if(k>.004){vec4 A2=texture2D(tA2,uv),M2=texture2D(tN2,uv);A=mix(A,A2,k);M=mix(M,M2,k);}}
+  #endif
   #ifdef MIX
   {vec4 A2=texture2D(tA2,uv),M2=texture2D(tN2,uv);float k=vCol.a+(texture2D(uNoise,vW.xz*.11).g-.5)*.9;k=smoothstep(.4,.6,k+(M2.w-M.w)*.3);A=mix(A,A2,k);M=mix(M,M2,k);}
   #endif
@@ -235,7 +238,7 @@ export const studio = () => roomUniforms({ a: const3D(.95, .92, .85, 0), d: cons
 const PARAM = { // rugosidade, sujidade, metal, relevo
   gun: { bump: .8 }, brass: { bump: 1.2 }, fabric: { bump: .9 }, plaster: { grime: .9 }, paint: { grime: .9 }, concrete: { grime: 1 }, stone: { grime: .8, bump: 1.25 }, checker: { grime: .5 }, marble: { grime: .5 }, walltile: { grime: .55 },
 };
-const cache = new Map();
+const cache = new Map(); const WORN = { plaster: 'plaster0', paint: 'paint0', panel: 'panel0' };
 export function clearMaterials() { for (const m of cache.values()) m.dispose(); cache.clear(); }
 export function makeMat(name, room, o = {}) {
   const key = room ? (room._id || (room._id = Math.random().toString(36).slice(2))) + name + JSON.stringify(o) : null;
@@ -248,6 +251,7 @@ export function makeMat(name, room, o = {}) {
     ...G, ...(room || roomUniforms()), tA: { value: t.A }, tN: { value: t.N }, uMat: { value: new THREE.Vector4((o.scale || 1) * (o.tri ? t.scale : 1), o.rough || 1, o.grime ?? P.grime ?? .6, o.metal ?? 1) },
     uBump: { value: o.bump ?? P.bump ?? 1 }, uEm: { value: o.em ?? 1 }, uTint: { value: new THREE.Color(...(o.tint || [1, 1, 1])) },
   };
+  if (WORN[name] && !o.card && !o.tri) { const c = MATS[WORN[name]]; d.WORN = 1; u.tA2 = { value: t.A }; u.tN2 = { value: t.N }; u.tA = { value: c.A }; u.tN = { value: c.N }; }
   if (o.tri || o.mix) { const t2 = MATS[o.mat2 || 'fabric']; u.tA2 = { value: t2.A }; u.tN2 = { value: t2.N }; }
   const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, defines: d, side: o.double ? THREE.DoubleSide : THREE.FrontSide });
   if (o.blend) { m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }

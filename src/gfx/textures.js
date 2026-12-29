@@ -32,9 +32,9 @@ S brickS(vec2 uv,vec2 grid){vec2 p=uv*grid;p.x+=.5*mod(floor(p.y),2.);vec2 id=mo
 const M = {
  plaster: [2.6, `float n=fbm(uv,3.,7),g=fbm(uv+.3,24.,4),st=fbm2(uv,vec2(9.,2.),5);
   vec3 c=mix(vec3(.50,.48,.41),vec3(.60,.58,.50),n);c=mix(c,vec3(.27,.23,.16),smoothstep(.52,.8,st)*.6);
-  float pe=smoothstep(.585,.605,fbm(uv+.13,3.,7)+g*.03);S b=brickS(uv,vec2(8.,20.));
-  float ed=smoothstep(.56,.59,fbm(uv+.13,3.,7)+g*.03)-pe;float cr=crack(uv,4.,.018);
-  c=mix(c,vec3(.72,.69,.61),ed*.6);c*=1.-cr*.7;s.a=mix(c*(.8+.35*g),b.a*.85,pe);s.h=mix(.8+g*.05-cr*.25+n*.06,b.h*.45,pe);s.r=mix(.88,.95,pe);`],
+  float k=fbm(uv+.13,3.,7)+(fbm(uv+.5,16.,5)-.5)*.17+(g-.5)*.05;float ce=smoothstep(.648,.656,k),pe=smoothstep(.700,.708,k);S b=brickS(uv,vec2(8.,20.));
+  float ed=smoothstep(.625,.65,k)-ce;float cr=crack(uv,4.,.018);vec3 cm=vec3(.30,.27,.225)*(.55+.75*g);cm=mix(cm,b.a*.8,.25+.35*smoothstep(.65,.70,k));vec3 bk=mix(vec3(dot(b.a,vec3(.33))),b.a,.72)*.66;
+  c=mix(c,vec3(.64,.61,.53),ed*.35);c*=1.-cr*.7;s.a=mix(mix(c*(.8+.35*g),cm,ce),bk,pe);s.h=mix(mix(.8+g*.05-cr*.25+n*.06,.52+g*.12,ce),b.h*.42,pe);s.r=mix(.88,.96,ce);`],
  paint: [2.6, `float n=fbm(uv,3.,6),g=fbm(uv+.3,30.,4),st=fbm2(uv+.2,vec2(14.,2.),5);vec3 c=vec3(.52,.55,.50)*(.86+.24*n);
   c=mix(c,vec3(.22,.17,.10),smoothstep(.55,.85,st)*.65);float f=fbm(uv+.6,5.,7);float pe=smoothstep(.62,.63,f+g*.02);float ed=smoothstep(.60,.62,f+g*.02)-pe;
   vec3 u=vec3(.40,.38,.34)*(.7+.5*g);float cr=crack(uv,3.,.014);c=mix(c,vec3(.66,.67,.6),ed*.7);s.a=mix(c,u,pe)*(1.-cr*.7);s.h=mix(.8+g*.03,.62+g*.09,pe)-cr*.2;s.r=mix(.52+.2*st,.95,pe);`],
@@ -70,8 +70,9 @@ const M = {
   float sp=smoothstep(.68,.74,fbm2(uv+.7+rn,vec2(3.,60.),4));s.a=c*mix(.12,1.,b)*(1.-sp*.6);s.h=b*(.55+rn*.2)+g*.24-sp*.3-k*.06;s.r=.84+.1*g;`],
  bark: [1.6, `float g=fbm2(uv,vec2(3.,60.),6),n=fbm(uv,4.,6);float r=ridge(uv*vec2(1.,1.)+vec2(0.,(n-.5)*.05),6.,5);float l=fbm2(uv+vec2(0.,(n-.5)*.1),vec2(2.,24.),5);vec3 c=mix(vec3(.135,.115,.095),vec3(.30,.265,.225),l)*(.5+.85*g);
   float cr=smoothstep(.60,.72,fbm2(uv+.3,vec2(2.,34.),5));c=mix(c,vec3(.42,.38,.32),smoothstep(.55,.8,n)*.3);s.a=c*(1.-cr*.5);s.h=.6+l*.3+g*.2-cr*.35+r*.1;s.r=.88;`],
- paintmetal: [1.4, `float n=fbm(uv,4.,7),g=fbm(uv,60.,3);float e=n+(g-.5)*.05;float ch=smoothstep(.57,.585,e);float ru=smoothstep(.555,.6,e);float sc=smoothstep(.985,1.,ridge(uv*vec2(1.,1.),7.,1))*.3;
-  vec3 c=vec3(.5)*(.88+.2*fbm(uv+.3,8.,5));vec3 rc=mix(vec3(.21,.085,.035),vec3(.38,.18,.08),fbm(uv+.1,20.,5));s.a=mix(c,rc,ch);s.a=mix(s.a,vec3(.2,.1,.05),(ru-ch)*.6);s.h=.7-ch*.16+g*.035*(1.+ch*3.);s.r=mix(.42+.18*fbm(uv+.7,9.,4),.9,ch);s.m=0.;`],
+ paintmetal: [1.4, `float n=fbm(uv,4.,7),g=fbm(uv,60.,3),f=fbm(uv+.37,16.,6);float m=smoothstep(.50,.70,fbm(uv+.21,3.,6));float k=f+(g-.5)*.10+m*.16;float ch=max(smoothstep(.775,.787,k),smoothstep(.765,.78,n+(f-.5)*.35));float ru=max(smoothstep(.72,.785,k),smoothstep(.70,.77,n+(f-.5)*.35));
+  float st=fbm2(uv+.5,vec2(26.,2.),6);vec3 c=vec3(.5)*(.84+.24*fbm(uv+.3,8.,5));c*=mix(vec3(1.),vec3(.62,.50,.36),smoothstep(.52,.80,st)*.75);c*=1.-.25*smoothstep(.45,.7,fbm(uv+.8,5.,6));
+  vec3 rc=mix(vec3(.10,.050,.028),vec3(.27,.125,.055),fbm(uv+.1,24.,5));s.a=mix(c,mix(c*.55,vec3(.20,.105,.05),.6),(ru-ch*ru)*.7);s.a=mix(s.a,rc,ch);s.h=.7-ch*.13+g*.03*(1.+ch*3.);s.r=mix(.40+.22*fbm(uv+.7,9.,4),.92,ch);s.m=0.;`],
  rust: [1.4, `float n=fbm(uv,4.,7),g=fbm(uv+.3,40.,5);vec3 c=mix(vec3(.14,.065,.035),vec3(.40,.19,.08),smoothstep(.3,.7,g));c=mix(c,vec3(.10,.09,.085),smoothstep(.48,.66,n));s.a=c;s.h=.5+g*.4-n*.1;s.r=mix(.9,.55,smoothstep(.48,.66,n));s.m=smoothstep(.5,.7,n)*.6;`],
  steel: [1.2, `float g=fbm2(uv,vec2(3.,160.),5),n=fbm(uv+.4,5.,6);float sm=smoothstep(.4,.75,n);s.a=vec3(.46,.47,.48)*(.75+.25*g)*(1.-sm*.35);s.h=.5+g*.08;s.r=.26+.22*g+sm*.25;s.m=.9;`],
  gun: [.12, `float g=fbm(uv,50.,4),n=fbm(uv+.4,4.,6);float sc=pow(ridge(uv+vec2(.0,.3),5.,2),26.);s.a=mix(vec3(.095,.098,.108),vec3(.30,.30,.31),clamp(sc*.5+smoothstep(.6,.85,n)*.35,0.,1.));s.h=.5+g*.10-sc*.1;s.r=.30+.16*n+.1*g-sc*.08;s.m=.88;`],
@@ -87,8 +88,8 @@ const M = {
   vec3 c=mix(vec3(.17,.125,.08),vec3(.33,.26,.175),n)*(.6+.75*g);c=mix(c,mix(vec3(.22,.19,.155),vec3(.34,.31,.265),v.w)*(.6+.6*g),pb*.85);c=mix(c,vec3(.30,.26,.21)*(.6+.6*v2.w),p2*.6);s.a=c;s.h=n*.45+g*.2+pb*.3+p2*.12;s.r=.93;`],
  moss: [4., `float n=fbm(uv,5.,7),g=fbm(uv+.4,90.,4),l=fbm(uv+.2,40.,3);vec4 v=vor(uv*70.,vec2(70.),1.);vec3 c=mix(vec3(.13,.125,.05),vec3(.30,.27,.11),l)*(.5+.95*g);c=mix(c,vec3(.20,.14,.08)*(.6+g),smoothstep(.45,.62,n));c=mix(c,vec3(.42,.30,.12)*(.5+v.w),step(.86,v.z)*smoothstep(.05,.2,v.y)*.8);s.a=c;s.h=n*.3+g*.5+v.y*.3;s.r=.95;`],
  marble: [3., `vec2 G=vec2(3.);vec2 p=uv*G;vec2 id=floor(p),f=fract(p);float rn=h21(id);float n=fbm(uv+rn,4.,7),ve=pow(ridge(uv+rn+(vec2(n)-.5)*.3,3.,5),10.);vec2 e=min(f,1.-f);float b=smoothstep(.003,.012,min(e.x,e.y));float d=fbm(uv+.7,5.,7);vec3 c=mix(vec3(.42,.39,.34),vec3(.52,.49,.43),n)*(.85+.2*rn);c=mix(c,vec3(.17,.15,.13),ve*.7);c=mix(c,vec3(.19,.15,.10),smoothstep(.45,.8,d)*.6);float cr=crack(uv,4.,.01);s.a=c*mix(.25,1.,b)*(1.-cr*.7);s.h=b*.6-cr*.2+n*.03;s.r=mix(.8,.13+.5*smoothstep(.35,.75,d),b);`],
- panel: [2.4, `vec2 G=vec2(2.,3.);vec2 p=uv*G;vec2 id=floor(p),f=fract(p);vec2 e=min(f,1.-f)/G*3.;float ed=min(e.x,e.y);float b=smoothstep(.008,.022,ed);vec2 sc=abs(abs((f-.5)/G*3.)-(.5/G*3.-.07));float bolt=1.-smoothstep(.012,.02,length(sc));float n=fbm(uv,3.,7),g=fbm(uv,60.,3),st=fbm2(uv+.2,vec2(18.,2.),5);vec3 c=vec3(.44,.46,.455)*(.9+.14*h21(id));c=mix(c,vec3(.21,.15,.09),smoothstep(.5,.85,st)*.7);float ch=smoothstep(.64,.66,n+(g-.5)*.05);c=mix(c,vec3(.24,.12,.06)*(.6+g),ch);s.a=c*mix(.12,1.,b)*(1.-bolt*.45);s.h=b*.7+bolt*.12+g*.02-ch*.1;s.r=mix(.36+.3*n,.9,ch);s.m=.15;`],
- plate: [1.2, `vec2 p=uv*12.;vec2 c=floor(p);vec2 f=fract(p)-.5;float k=mod(c.x+c.y,2.);vec2 q=k>.5?vec2(f.x+f.y,f.x-f.y):vec2(f.x-f.y,f.x+f.y);q*=.7071;float d=length(q*vec2(1.,3.6));float b=1.-smoothstep(.26,.38,d);float n=fbm(uv,4.,7),g=fbm(uv,50.,4);float ru=smoothstep(.5,.72,n);s.a=mix(vec3(.25,.255,.26)*(.8+.3*g)+b*.07,vec3(.20,.10,.05)*(.6+g),ru);s.h=b*.55+g*.08;s.r=mix(.40-b*.1,.9,ru);s.m=mix(.75,.1,ru);`],
+ panel: [2.4, `vec2 G=vec2(2.,3.);vec2 p=uv*G;vec2 id=floor(p),f=fract(p);vec2 e=min(f,1.-f)/G*3.;float ed=min(e.x,e.y);float b=smoothstep(.008,.022,ed);vec2 sc=abs(abs((f-.5)/G*3.)-(.5/G*3.-.07));float bolt=1.-smoothstep(.012,.02,length(sc));float n=fbm(uv,3.,7),g=fbm(uv,60.,3),st=fbm2(uv+.2,vec2(18.,2.),5);vec3 c=vec3(.44,.46,.455)*(.9+.14*h21(id));c=mix(c,vec3(.21,.15,.09),smoothstep(.5,.85,st)*.7);float q=n+(fbm(uv+.6,22.,5)-.5)*.30+(g-.5)*.06+(1.-smoothstep(.0,.10,ed))*.06;float ch=smoothstep(.765,.78,q);c*=1.-.45*smoothstep(.66,.77,q);c=mix(c,vec3(.17,.085,.045)*(.6+g),ch);s.a=c*mix(.12,1.,b)*(1.-bolt*.45);s.h=b*.7+bolt*.12+g*.02-ch*.1;s.r=mix(.36+.3*n,.9,ch);s.m=.15;`],
+ plate: [1.2, `vec2 p=uv*12.;vec2 c=floor(p);vec2 f=fract(p)-.5;float k=mod(c.x+c.y,2.);vec2 q=k>.5?vec2(f.x+f.y,f.x-f.y):vec2(f.x-f.y,f.x+f.y);q*=.7071;float d=length(q*vec2(1.,3.6));float b=1.-smoothstep(.26,.38,d);float n=fbm(uv,4.,7),g=fbm(uv,50.,4);float ru=smoothstep(.60,.80,n+(g-.5)*.2);s.a=mix(vec3(.25,.255,.26)*(.8+.3*g)+b*.07,vec3(.20,.10,.05)*(.6+g),ru);s.h=b*.55+g*.08;s.r=mix(.40-b*.1,.9,ru);s.m=mix(.75,.1,ru);`],
  rooftile: [2., `vec2 G=vec2(10.,8.);vec2 p=uv*G;p.x+=.5*mod(floor(p.y),2.);vec2 id=mod(floor(p),G),f=fract(p);float rn=h21(id),g=fbm(uv,40.,4),n=fbm(uv,5.,6);float e=min(f.x,1.-f.x);float b=smoothstep(.0,.06,e)*smoothstep(0.,.08,f.y);vec3 c=mix(vec3(.13,.10,.085),vec3(.28,.17,.12),rn)*(.6+.7*g);c=mix(c,vec3(.16,.18,.09),smoothstep(.55,.75,n)*.6);s.a=c*mix(.2,1.,b);s.h=b*(.2+.6*(1.-f.y))+rn*.1+g*.1;s.r=.8;`],
  paper: [.5, `float n=fbm(uv,4.,6),g=fbm(uv,60.,3);float w=ridge(uv,3.,3);s.a=mix(vec3(.60,.54,.40),vec3(.42,.33,.20),smoothstep(.45,.75,n))*(.9+.15*g);s.h=.5+pow(w,6.)*.4;s.r=.9;`],
  plastic: [.4, `float n=fbm(uv,5.,6),g=fbm(uv,90.,2);s.a=vec3(.5)*(.88+.2*n);s.h=.5+g*.12;s.r=.42+.2*n;`],
@@ -131,8 +132,12 @@ void main(){S s=surf(vUv);float e=uTx;float hx=surf(vUv+vec2(e,0)).h-surf(vUv-ve
  vec3 n=normalize(vec3(-hx*uStr,-hy*uStr,1.));float cav=clamp(.35+s.h*.95,0.,1.);
  oA=vec4(sqrt(clamp(s.a,0.,1.)),clamp(s.m,0.,1.));oN=vec4(n.xy*.5+.5,clamp(s.r,.04,1.),cav);}`;
 
-const BIG = new Set(['plaster','paint','brick','concrete','stone','cobble','slab','checker','walltile','parquet','planks','marble','panel','dirt','moss','bark']);
-const STR = { cobble: 9, stone: 8, brick: 6, bark: 8, planks: 6, gun: 1.1, steel: 1.2, walnut: 1.5, flesh: 5, gore: 6, skin: 2.4, fabric: 2.2, leather: 3, checker: 3.5, walltile: 4, brass: 2.6, plaster: 5, concrete: 6, dirt: 9, moss: 7, slab: 6, rooftile: 6 };
+// versões limpas: a parede mistura limpo/estragado por máscara de grande escala
+M.plaster0 = [M.plaster[0], M.plaster[1].replace('float ce=smoothstep(.648,.656,k),pe=smoothstep(.700,.708,k);', 'k-=.5;float ce=0.,pe=0.;')];
+M.paint0 = [M.paint[0], M.paint[1].replace('float f=fbm(uv+.6,5.,7);', 'float f=0.;')];
+M.panel0 = [M.panel[0], M.panel[1].replace('float ch=smoothstep(.765,.78,q);', 'float ch=0.;q-=.3;')];
+const BIG = new Set(['plaster','paint','plaster0','paint0','panel0','brick','concrete','stone','cobble','slab','checker','walltile','parquet','planks','marble','panel','dirt','moss','bark']);
+const STR = { cobble: 9, stone: 8, brick: 6, bark: 8, planks: 6, gun: 1.1, steel: 1.2, walnut: 1.5, flesh: 5, gore: 6, skin: 2.4, fabric: 2.2, leather: 3, checker: 3.5, walltile: 4, brass: 2.6, plaster: 5, plaster0: 5, concrete: 6, dirt: 9, moss: 7, slab: 6, rooftile: 6 };
 
 export async function bakeTextures(renderer, size, aniso, tick) {
   const g = new THREE.Scene(); void g;

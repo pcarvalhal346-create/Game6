@@ -59,8 +59,8 @@ export function bakeRoom(renderer, room, q) {
     for (const [a, b] of q4) { P.push((r.ax + a) / size * 2 - 1, (r.ay + b) / size * 2 - 1, 0); O.push(...r.o); U.push(...r.u); V.push(...r.v); ST.push(a / r.aw, b / r.ah, .4 / r.aw, .4 / r.ah); }
   }
   const geo = new THREE.BufferGeometry(); const at = (n, a, s) => geo.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), s)); at('position', P, 3); at('o', O, 3); at('u', U, 3); at('v', V, 3); at('st', ST, 4);
-  if (!progs.lm) progs.lm = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, depthTest: false, depthWrite: false, uniforms: uni, vertexShader: `precision highp float;in vec3 position,o,u,v;in vec4 st;out vec3 vo,vu,vv;out vec4 vs;void main(){vo=o;vu=u;vv=v;vs=st;gl_Position=vec4(position.xy,0.,1.);}`, fragmentShader: COMMON + `in vec3 vo,vu,vv;in vec4 vs;void main(){vec2 s=clamp(vs.xy,vs.zw,1.-vs.zw);vec3 n=normalize(cross(vu,vv));vec3 p=vo+vu*s.x+vv*s.y+n*.015;vec4 A,D;vec3 B;trace(p,n,false,A,B,D);oA=A;oB=vec4(B,1.);oD=D;}` });
-  progs.lm.uniforms = uni; progs.lm.uniformsNeedUpdate = true;
+  if (!progs.lm) progs.lm = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, depthTest: false, depthWrite: false, uniforms: cpU(uni), vertexShader: `precision highp float;in vec3 position,o,u,v;in vec4 st;out vec3 vo,vu,vv;out vec4 vs;void main(){vo=o;vu=u;vv=v;vs=st;gl_Position=vec4(position.xy,0.,1.);}`, fragmentShader: COMMON + `in vec3 vo,vu,vv;in vec4 vs;void main(){vec2 s=clamp(vs.xy,vs.zw,1.-vs.zw);vec3 n=normalize(cross(vu,vv));vec3 p=vo+vu*s.x+vv*s.y+n*.015;vec4 A,D;vec3 B;trace(p,n,false,A,B,D);oA=A;oB=vec4(B,1.);oD=D;}` });
+  setU(progs.lm, uni);
   const sc = new THREE.Scene(), cam = new THREE.Camera(); const mesh = new THREE.Mesh(geo, progs.lm); mesh.frustumCulled = false; sc.add(mesh);
   renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(sc, cam);
   // --- sondas
@@ -68,11 +68,13 @@ export function bakeRoom(renderer, room, q) {
   const o3 = { ...opt, count: 1 }; const p3 = new THREE.WebGL3DRenderTarget(n[0], n[1], n[2], o3);
   for (let i = 0; i < 2; i++) { const t = new THREE.Data3DTexture(null, n[0], n[1], n[2]); t.isRenderTargetTexture = true; p3.textures.push(t); }
   p3._setTextureOptions(o3);
-  if (!progs.pr) progs.pr = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: uni, vertexShader: `precision highp float;in vec3 position;out vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`, fragmentShader: COMMON + `in vec2 vUv;uniform float uZ;uniform vec3 uD;void main(){vec3 c=vec3(vUv,uZ);vec3 k=clamp((c-.5/uD)/(1.-1./uD),0.,1.);vec3 p=mix(rMin+.12,rMax-.12,k);vec4 A,D;vec3 B;trace(p,vec3(0,1,0),true,A,B,D);oA=A;oB=vec4(B,1.);oD=D;}` });
-  const up = { ...uni, uZ: { value: 0 }, uD: { value: v3(n) } }; progs.pr.uniforms = up;
+  if (!progs.pr) progs.pr = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, uniforms: cpU({ ...uni, uZ: { value: 0 }, uD: { value: v3(n) } }), vertexShader: `precision highp float;in vec3 position;out vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}`, fragmentShader: COMMON + `in vec2 vUv;uniform float uZ;uniform vec3 uD;void main(){vec3 c=vec3(vUv,uZ);vec3 k=clamp((c-.5/uD)/(1.-1./uD),0.,1.);vec3 p=mix(rMin+.12,rMax-.12,k);vec4 A,D;vec3 B;trace(p,vec3(0,1,0),true,A,B,D);oA=A;oB=vec4(B,1.);oD=D;}` });
+  const up = { ...uni, uZ: { value: 0 }, uD: { value: v3(n) } }; setU(progs.pr, up);
   const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); mesh.geometry = tri; mesh.material = progs.pr;
-  for (let z = 0; z < n[2]; z++) { up.uZ.value = (z + .5) / n[2]; progs.pr.uniformsNeedUpdate = true; renderer.setRenderTarget(p3, z); renderer.render(sc, cam); }
+  for (let z = 0; z < n[2]; z++) { progs.pr.uniforms.uZ.value = (z + .5) / n[2]; progs.pr.uniformsNeedUpdate = true; renderer.setRenderTarget(p3, z); renderer.render(sc, cam); }
   renderer.setRenderTarget(null); geo.dispose(); tri.dispose(); tB.dispose(); tL.dispose();
   return { lm: rt, probe: p3, n, dispose() { rt.dispose(); p3.dispose(); } };
 }
-const progs = {};
+const progs = {}; const cpU = u => { const o = {}; for (const k in u) o[k] = { value: u[k].value }; return o; };
+// o renderer guarda a referência inicial dos uniformes: mudar valores, nunca o objecto
+const setU = (m, u) => { for (const k in u) m.uniforms[k].value = u[k].value; m.uniformsNeedUpdate = true; };

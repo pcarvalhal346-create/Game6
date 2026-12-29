@@ -81,7 +81,7 @@ export class Enemy {
   dispose() { this.a.dispose(); }
 }
 export class Matriz extends Enemy { // confronto final em três fases
-  constructor(game, room) { super(game, { id: 'matriz_boss', k: 'enxerto', x: 0, z: -40, st: 'idle', ry: 0, boss: 1, scale: 1.55 }, room); this.rad = .75; this.phase = 0; this.php = 230 * game.diff.hp; this.max = this.php; this.set('sleep'); this.a.play('kneel'); this.at = 0; this.open = 0; this.sumT = 14; }
+  constructor(game, room) { super(game, { id: 'matriz_boss', k: 'enxerto', x: 0, z: -40, st: 'idle', ry: 0, boss: 1, scale: 1.55 }, room); this.rad = .75; this.phase = 0; this.php = 420 * game.diff.hp; this.max = this.php; this.set('sleep'); this.a.play('kneel'); this.at = 0; this.open = 0; this.sumT = 14; }
   see() { return 1; } hear() { } alertQuiet() { this.set('chase'); } stalk() { }
   begin() { if (this.state !== 'sleep') return; this.set('roar', 2.4); this.a.play('scream', { restart: 1 }); this.snd('roar', { v: 1, r: .7, max: 90 }); this.game.pl.shake = .9; }
   stunned(t) { if (this.state === 'dead') return; this.open = t; this.set('down'); this.a.play('kneel'); this.snd('shriek', { v: 1, r: .6, max: 90 }); }
