@@ -5,7 +5,7 @@ import * as THREE from 'three';
 const COMMON = /* glsl */`
 precision highp float;precision highp int;
 layout(location=0) out vec4 oA;layout(location=1) out vec4 oB;layout(location=2) out vec4 oD;
-uniform sampler2D tB,tL;uniform int nB,nL,uN;uniform vec3 rMin,rMax,aW,aF,aC;uniform float uOpen;
+uniform sampler2D tB,tL;uniform int nB,nL,uN;uniform vec3 rMin,rMax,aW,aF,aC;uniform float uOpen;uniform vec4 uWH;
 #define TAU 6.2831853
 float vdc(uint b){b=(b<<16u)|(b>>16u);b=((b&0x55555555u)<<1u)|((b&0xAAAAAAAAu)>>1u);b=((b&0x33333333u)<<2u)|((b&0xCCCCCCCCu)>>2u);b=((b&0x0F0F0F0Fu)<<4u)|((b&0xF0F0F0F0u)>>4u);b=((b&0x00FF00FFu)<<8u)|((b&0xFF00FF00u)>>8u);return float(b)*2.3283064365386963e-10;}
 vec2 ham(int i,int n){return vec2((float(i)+.5)/float(n),vdc(uint(i)));}
@@ -33,7 +33,7 @@ void trace(vec3 p,vec3 n,bool probe,out vec4 A,out vec3 B,out vec4 D){A=vec4(0);
  for(int i=0;i<uN;i++){vec2 h=ham(i,uN);vec3 rd;if(probe){float z=1.-2.*h.x,r=sqrt(1.-z*z);rd=vec3(r*cos(TAU*h.y),z,r*sin(TAU*h.y));}else{float r=sqrt(h.x);rd=normalize(T*r*cos(TAU*h.y)+Bt*r*sin(TAU*h.y)+n*sqrt(1.-h.x));}
   float t=1e5;vec3 hn=vec3(0,1,0),al=aW;for(int j=0;j<128;j++){if(j>=nB)break;float q;vec3 nn;if(box(j,p,rd,q,nn)&&q<t){t=q;hn=nn;al=texelFetch(tB,ivec2(2,j),0).rgb;}}
   vec3 m=1./(rd+1e-6);vec3 te=max((rMin-p)*m,(rMax-p)*m);float ts=min(te.x,min(te.y,te.z));
-  bool sky=false;if(ts<t){t=ts;if(te.y<=te.x&&te.y<=te.z){hn=vec3(0,-sign(rd.y),0);al=rd.y>0.?aC:aF;if(rd.y>0.&&uOpen>.5)sky=true;}else if(te.x<te.z)hn=vec3(-sign(rd.x),0,0);else hn=vec3(0,0,-sign(rd.z));}
+  bool sky=false;if(ts<t){t=ts;if(te.y<=te.x&&te.y<=te.z){hn=vec3(0,-sign(rd.y),0);al=rd.y>0.?aC:aF;if(rd.y>0.&&uOpen>.5)sky=true;}else if(te.x<te.z){hn=vec3(-sign(rd.x),0,0);if(uOpen>.5&&p.y+rd.y*ts>(rd.x<0.?uWH.z:uWH.w))sky=true;}else{hn=vec3(0,0,-sign(rd.z));if(uOpen>.5&&p.y+rd.y*ts>(rd.z<0.?uWH.x:uWH.y))sky=true;}}
   if(sky){gA.a+=1.;continue;}
   vec4 a2=vec4(0);vec3 b2=vec3(0);vec3 sv=g_dir;lights(p+rd*max(t-.02,0.),hn,false,1,false,a2,b2,1.);g_dir=sv;
   // segunda reflexão aproximada + oclusão por proximidade
@@ -49,7 +49,7 @@ export function bakeRoom(renderer, room, q) {
   const LT = { fire: 0, elec: 1, win: 2 };
   const ls = room.lights.slice(0, 24).map(l => { const s = l.s ?? .08; const u = l.u || [s, 0, s * .4], v = l.v || [0, s * .5, s]; const d = l.dir || [0, -1, 0]; return [l.x, l.y, l.z, l.i, ...l.c, LT[l.k], ...u, 0, ...v, 0, ...d, l.cos ?? (l.k === 'win' ? -1 : -2)]; });
   const tB = mkTex(boxes, 3), tL = mkTex(ls, 5); const v3 = a => new THREE.Vector3(...a);
-  const uni = { tB: { value: tB }, tL: { value: tL }, nB: { value: boxes.length }, nL: { value: ls.length }, uN: { value: q.rays }, rMin: { value: v3(room.min) }, rMax: { value: v3(room.max) }, uOpen: { value: room.open ? 1 : 0 }, aW: { value: v3(room.albedo.w) }, aF: { value: v3(room.albedo.f) }, aC: { value: v3(room.albedo.c) } };
+  const uni = { tB: { value: tB }, tL: { value: tL }, nB: { value: boxes.length }, nL: { value: ls.length }, uN: { value: q.rays }, rMin: { value: v3(room.min) }, rMax: { value: v3(room.max) }, uOpen: { value: room.open ? 1 : 0 }, uWH: { value: new THREE.Vector4(...(room.wh || [1e3, 1e3, 1e3, 1e3])) }, aW: { value: v3(room.albedo.w) }, aF: { value: v3(room.albedo.f) }, aC: { value: v3(room.albedo.c) } };
   const size = room.size;
   const opt = { count: 3, type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
   // --- lightmap

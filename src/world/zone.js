@@ -4,8 +4,9 @@ import { Geo, toGeo } from '../gfx/geo.js';
 import { makeMat, signMat, roomUniforms, skyProbe, G } from '../gfx/materials.js';
 import { bakeRoom } from '../gfx/lightbake.js';
 import { clamp, damp, rng } from '../util.js';
+import { loadModels, placeModels, model } from '../models/mdl.js';
 
-const ALB = { plaster: [.45, .42, .36], paint: [.38, .4, .36], brick: [.3, .16, .11], concrete: [.28, .28, .27], stone: [.27, .24, .2], cobble: [.13, .125, .12], slab: [.24, .23, .21], checker: [.22, .21, .18], walltile: [.45, .46, .41], parquet: [.18, .11, .06], planks: [.23, .2, .17], bark: [.18, .15, .11], marble: [.36, .33, .28], panel: [.35, .36, .35], plate: [.18, .18, .18], dirt: [.2, .16, .11] };
+const ALB = { plaster: [.45, .42, .36], paint: [.38, .4, .36], brick: [.3, .16, .11], concrete: [.28, .28, .27], stone: [.27, .24, .2], cobble: [.13, .125, .12], slab: [.24, .23, .21], checker: [.22, .21, .18], walltile: [.45, .46, .41], parquet: [.18, .11, .06], planks: [.23, .2, .17], bark: [.18, .15, .11], marble: [.36, .33, .28], panel: [.35, .36, .35], plate: [.18, .18, .18], dirt: [.2, .16, .11], ashlar: [.22, .2, .17], wains: [.09, .055, .035], oak: [.09, .055, .035], damask: [.34, .32, .27], concf: [.13, .13, .12], moss: [.07, .07, .03], leaves: [.1, .07, .03], boards: [.09, .07, .05] };
 export class Room {
   constructor(zone, d) {
     Object.assign(this, { h: 3, y: 0, floor: 'concrete', wall: 'concrete', ceil: 'concrete', doors: [], wins: [], lamps: [], lights: [], rects: [], quads: [], inter: [], spawns: [], dyn: [] }, d); this.zone = zone; [this.x0, this.z0, this.x1, this.z1] = d.r;
@@ -29,15 +30,15 @@ export class Room {
   onWall(s, a, y, off, fn) { const p = s === 'n' ? [a, this.z0 + off, 0] : s === 's' ? [a, this.z1 - off, Math.PI] : s === 'w' ? [this.x0 + off, a, Math.PI / 2] : [this.x1 - off, a, -Math.PI / 2]; return this.g.at(p[0], y, p[1], p[2], fn); }
   shell() {
     if (this.sky) return; const { x0, z0, x1, z1, h, w, d } = this; const fo = this.floorO || {}, co = this.ceilO || {}, wo = this.wallO || {};
-    this.surf([x0, 0, z1], [w, 0, 0], [0, 0, -d], this.floor, { ...fo });
+    if (!this.noFloor) this.surf([x0, 0, z1], [w, 0, 0], [0, 0, -d], this.floor, { ...fo });
     if (!this.open && this.vault) { const r = w / 2, sp = this.vault, N = 9; let pa = null; for (let i = 0; i <= N; i++) { const a = Math.PI * i / N; const p = [this.cx - Math.cos(a) * r, h + Math.sin(a) * sp]; if (pa) { const len = Math.hypot(p[0] - pa[0], p[1] - pa[1]); this.surf([pa[0], pa[1], z1], [0, 0, -d], [p[0] - pa[0], p[1] - pa[1], 0], this.ceil, { ...co, uv0: [0, i * len] }); } pa = p; } }
     else if (!this.open) this.surf([x0, h, z0], [w, 0, 0], [0, 0, d], this.ceil, { dens: .6, ...co });
     for (const s of ['n', 's', 'w', 'e']) {
-      if (this.noWall?.includes(s)) continue; const W = this.wallInfo(s); const holes = []; const add = (a, wd, y0, y1) => { const c = (a - W.a0) * W.sg; holes.push([c - wd / 2, y0, c + wd / 2, y1]); };
+      if (this.noWall?.includes(s)) continue; const W = this.wallInfo(s); const holes = []; const add = (a, wd, y0, y1) => { const c = (a - W.a0) * W.sg; holes.push([c - wd / 2, y0 - B0, c + wd / 2, y1 - B0]); }; const B0 = this.y0 || 0;
       for (const p of this.doors) if (p.side(this) === s) add(p.axis === 'z' ? p.x : p.z, p.w, 0, p.h); for (const q of this.wins) if (q.s === s) add(q.a, q.w, q.y, q.y + q.h);
-      const H = this.vault && (s === 'n' || s === 's') ? h + this.vault : h; this.surf(W.o, W.u, [0, H, 0], this.wall, { holes, ...wo, ...(this['wall_' + s] || {}) });
+      const H = (this.vault && (s === 'n' || s === 's') ? h + this.vault : this['h_' + s] || h) - B0; W.o[1] = B0; this.surf(W.o, W.u, [0, H, 0], this.wall, { holes, ...wo, ...(this['wall_' + s] || {}) });
       // colisores da parede
-      if (!this.noCol) { const cuts = holes.filter(q => q[1] < .5).sort((a, b) => a[0] - b[0]); let c = 0; const T = .3; const seg = (a, b) => { if (b - a < .01) return; const m = (a + b) / 2, t = W.a0 + m * W.sg; const cx = s === 'n' || s === 's' ? t : (s === 'w' ? x0 - T / 2 : x1 + T / 2), cz = s === 'n' ? z0 - T / 2 : s === 's' ? z1 + T / 2 : t; const L = (b - a) / 2; this.zone.addCol({ x: cx, z: cz, hx: s === 'n' || s === 's' ? L : T / 2, hz: s === 'n' || s === 's' ? T / 2 : L, ry: 0, y0: 0, y1: 20, wall: 1 }); }; for (const q of cuts) { seg(c, q[0]); c = q[2]; } seg(c, W.len); }
+      if (!this.noCol) { const cuts = holes.filter(q => q[1] + B0 < .5 && q[3] + B0 > 1.2).sort((a, b) => a[0] - b[0]); let c = 0; const T = .3; const seg = (a, b) => { if (b - a < .01) return; const m = (a + b) / 2, t = W.a0 + m * W.sg; const cx = s === 'n' || s === 's' ? t : (s === 'w' ? x0 - T / 2 : x1 + T / 2), cz = s === 'n' ? z0 - T / 2 : s === 's' ? z1 + T / 2 : t; const L = (b - a) / 2; this.zone.addCol({ x: cx, z: cz, hx: s === 'n' || s === 's' ? L : T / 2, hz: s === 'n' || s === 's' ? T / 2 : L, ry: 0, y0: 0, y1: 20, wall: 1 }); }; for (const q of cuts) { seg(c, q[0]); c = q[2]; } seg(c, W.len); }
       if (this.trim && !this.open) { const g = this.g; g.mat(this.trim.m || 'planks', {}, this.trim.t || [.5, .4, .3]); const cuts = holes.filter(q => q[1] < .1).sort((a, b) => a[0] - b[0]); let c = 0; const T = (a, b) => { if (b - a > .05) this.onWall(s, W.a0 + (a + b) / 2 * W.sg, 0, .012, () => g.box(b - a, this.trim.h || .16, .03, 0, 0, 0, { bev: .006, nob: 1 })); }; for (const q of cuts) { T(c, q[0] - .1); c = q[2] + .1; } T(c, W.len); }
     }
     for (const q of this.wins) this.window(q);
@@ -62,8 +63,8 @@ export class Room {
       let size = this.lmSize || q.lm; if (this.open) size = Math.max(256, size); let dens = this.lmDens || q.lmd; for (; ;) { if (pack(this.rects, size, dens)) break; dens *= .9; }
       occ.sort((a, b) => b.hx * b.hy * b.hz - a.hx * a.hy * a.hz); const al = k => ALB[k] || [.3, .3, .3]; const m3 = (a, t = [1, 1, 1]) => a.map((v, i) => v * t[i]);
       const top = this.h + (this.vault || 0); const wb = this.wallO?.bands;
-      this.bake = bakeRoom(renderer, { min: [this.x0, 0, this.z0], max: [this.x1, top, this.z1], open: !!this.open, occ, lights: this.lights, rects: this.rects, size, albedo: { w: m3(al(wb ? wb[wb.length - 1].mat : this.wall), wb ? wb[wb.length - 1].tint : this.wallO?.tint), f: m3(al(this.floor), this.floorO?.tint), c: m3(al(this.ceil), this.ceilO?.tint) } }, q);
-      const u = this.u; [u.uLA.value, u.uLB.value, u.uLD.value] = this.bake.lm.textures;[u.uPA.value, u.uPB.value, u.uPD.value] = this.bake.probe.textures; u.uRMin.value.set(this.x0, 0, this.z0); u.uRSz.value.set(this.w, top, this.d);
+      this.bake = bakeRoom(renderer, { min: [this.x0, this.y0 || 0, this.z0], max: [this.x1, top, this.z1], wh: ['n', 's', 'w', 'e'].map(s => this.noWall?.includes(s) ? (this.edge?.[s] ?? 0) : this['h_' + s] || 1e3), open: !!this.open, occ, lights: this.lights, rects: this.rects, size, albedo: { w: m3(al(wb ? wb[wb.length - 1].mat : this.wall), wb ? wb[wb.length - 1].tint : this.wallO?.tint), f: m3(al(this.floor), this.floorO?.tint), c: m3(al(this.ceil), this.ceilO?.tint) } }, q);
+      const u = this.u; [u.uLA.value, u.uLB.value, u.uLD.value] = this.bake.lm.textures;[u.uPA.value, u.uPB.value, u.uPD.value] = this.bake.probe.textures; u.uRMin.value.set(this.x0, this.y0 || 0, this.z0); u.uRSz.value.set(this.w, top - (this.y0 || 0), this.d);
       const bufs = new Map(); for (const k of this.quads) {
         const key = k.mat + JSON.stringify(k.opts); let b = bufs.get(key); if (!b) bufs.set(key, b = { name: k.mat, opts: k.opts, p: [], n: [], u: [], c: [], l: [], i: [] }); const r = k.rc; const n = new THREE.Vector3().crossVectors(k.U, k.V); const base = b.p.length / 3;
         for (const [a, e] of [[k.a0, k.b0], [k.a1, k.b0], [k.a1, k.b1], [k.a0, k.b1]]) { b.p.push(r.o[0] + k.U.x * a + k.V.x * e, r.o[1] + k.U.y * a + k.V.y * e, r.o[2] + k.U.z * a + k.V.z * e); b.n.push(n.x, n.y, n.z); const s = 1; const uu = a + k.uv0[0] + r.o[0] * .37 + r.o[2] * .73, vv = e + k.uv0[1]; b.u.push((k.flip ? vv : uu) * s, (k.flip ? uu : vv) * s); b.c.push(...k.tint, k.wet || 1); b.l.push((r.ax + a / r.W * r.aw) / size, (r.ay + e / r.H * r.ah) / size); }
@@ -74,10 +75,12 @@ export class Room {
     for (const m of g.build((n, o) => this.mat(n, o))) this.group.add(m);
     for (const sg of this.signs || []) { const c = document.createElement('canvas'); c.width = sg.px || 256; c.height = Math.round(c.width * sg.h / sg.w); sg.draw(c.getContext('2d'), c.width, c.height); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; const m = new THREE.Mesh(new THREE.PlaneGeometry(sg.w, sg.h), signMat(t, this.u, { ...(this.zone.day ? { day: 1 } : {}), bump: .4, ...(sg.o || {}) })); const n = m.geometry.attributes.position.count; m.geometry.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(n * 4).fill(1), 4)); m.geometry.setAttribute('aLm', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
       if (sg.p) { m.position.set(...sg.p); m.rotation.set(sg.rx || 0, sg.ry || 0, 0, 'YXZ'); } else { const p = sg.s === 'n' ? [sg.a, this.z0 + .015, 0] : sg.s === 's' ? [sg.a, this.z1 - .015, Math.PI] : sg.s === 'w' ? [this.x0 + .015, sg.a, Math.PI / 2] : [this.x1 - .015, sg.a, -Math.PI / 2]; m.position.set(p[0], sg.y, p[1]); m.rotation.set(0, p[2], sg.rz || 0, 'YXZ'); } this.group.add(m); if (sg.ref) this[sg.ref] = m; }
-    this.after?.(this, q); this.quads = null; this.g.bufs = null; this.g.solids = null;
+    if (this.mdls) placeModels(this, this.mdls); this.after?.(this, q); this.quads = null; this.g.bufs = null; this.g.solids = null;
   }
   mat(name, o = {}) { const { wscale, ...r } = o; const t = r.card ? 1 : (MSC[name] || 1); return makeMat(name, this.u, { ...r, ...(r.tri ? {} : { scale: (wscale || 1) * t }), ...(this.zone.day ? { day: 1 } : {}) }); }
   update(dt, t) { const e = this.elec; let v = e.base; if (e.fl > 0 && v > 0) { const n = Math.sin(t * 13 + e.seed) * Math.sin(t * 31.7 + e.seed * 2) * Math.sin(t * 5.1 + e.seed); v *= n > (.62 - e.fl * .8) ? .12 + .3 * Math.random() : 1; } e.v = damp(e.v, v, v < e.v ? 40 : 18, dt); this.u.uElec.value = e.v; }
+  // mobília digitalizada: colisor automático pela caixa do modelo
+  mdl(n, x, y, z, ry = 0, o = {}) { (this.mdls = this.mdls || []).push({ n, x, y, z, ry, ...o }); const d = model(n); if (d && o.solid !== 0) { const s = Array.isArray(o.s) ? o.s : [o.s || 1, o.s || 1, o.s || 1], b = d.b, k = o.k || .92; this.g.push(x, y, z, ry); this.g.solid((b[3] - b[0]) * s[0] * k, (b[4] - b[1]) * s[1] * (o.kh || 1), (b[5] - b[2]) * s[2] * k, 0, b[1] * s[1], 0, 0, { col: o.col, occ: o.occ, bul: o.bul }); this.g.pop(); } return this; }
   // conteúdo jogável
   item(id, k, x, y, z, n) { this.inter.push({ t: 'item', id, k, x, y, z, n }); return this; }
   doc(id, x, y, z, ry = 0) { this.inter.push({ t: 'doc', id, x, y, z, ry }); return this; }
@@ -132,7 +135,7 @@ export class Zone {
   constructor(def, renderer, q) { this.def = def; this.id = def.id; this.scene = new THREE.Scene(); this.r = renderer; this.q = q; this.day = def.day; this.cols = []; this.grid = new Map(); this.room = {}; this.doors = []; this.time = 0; this.navDirty = true; this.big = []; }
   groundY(x, z) { return this.def.ground ? this.def.ground(x, z) : 0; }
   async build(tick) {
-    const D = this.def; const rs = D.rooms; for (const r of rs) this.room[r.id] = new Room(this, r); this.rooms = Object.values(this.room);
+    const D = this.def; const rs = D.rooms; if (D.models) await loadModels(D.models); for (const r of rs) this.room[r.id] = new Room(this, r); this.rooms = Object.values(this.room);
     for (const d of D.doors || []) this.doors.push(new Door(this, d)); this.door = Object.fromEntries(this.doors.map(d => [d.id, d]));
     let i = 0; for (const r of this.rooms) { r.build?.(r, r.g, this); r.shell(); r.finish(this.r, this.q); this.scene.add(r.group); i++; if (tick) await tick(i / this.rooms.length, r.name); }
     for (const d of this.doors) d.build(); D.after?.(this); this.buildNav();

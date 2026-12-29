@@ -1,6 +1,7 @@
 // Texturas PBR 100% procedurais, "cozidas" na GPU no arranque.
 // Cada material produz 2 texturas: A = albedo (gama 2.0) + metal/alpha, N = normal.xy + rugosidade + cavidade.
 import * as THREE from 'three';
+import { PHOTO, PCARD } from './photo.js';
 
 export const NOISE = /* glsl */`
 precision highp float;
@@ -143,17 +144,43 @@ M.panel0 = [M.panel[0], M.panel[1].replace('float ch=smoothstep(.765,.78,q);', '
 const BIG = new Set(['plaster','paint','plaster0','paint0','panel0','brick','concrete','stone','cobble','slab','checker','walltile','parquet','planks','marble','panel','dirt','moss','bark']);
 const STR = { cobble: 9, stone: 8, brick: 6, bark: 8, planks: 6, gun: 1.1, steel: 1.2, walnut: 1.5, flesh: 5, gore: 6, skin: 2.4, fabric: 2.2, leather: 3, checker: 3.5, walltile: 4, brass: 2.6, plaster: 5, plaster0: 5, concrete: 6, dirt: 9, moss: 7, slab: 6, rooftile: 6 };
 
+// --- registo: cada material só ocupa memória gráfica enquanto a zona actual o usa
+let R0 = null, SIZE = 768, ANISO = 4, STAMP = 1, DIRTY = false, BUSY = null; const LIST = []; const TEXURL = new URL('../../assets/tex/', import.meta.url);
+function define(name, card, w, h, scale, o) {
+  const wr = card ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; const rt = new THREE.WebGLRenderTarget(w, h, { count: 2, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: name === 'forest' ? THREE.RepeatWrapping : wr, wrapT: wr, anisotropy: ANISO });
+  const e = { name, card, A: rt.textures[0], N: rt.textures[1], scale: 1 / scale, rt, ok: false, used: 0, pin: false, ...o }; LIST.push(e); (card ? CARDS : MATS)[name] = e;
+}
+export function defineModel(name, w, h, cut) { if (MATS['mdl_' + name]) return; const k = SIZE < 700 ? .5 : 1; define('mdl_' + name, false, w * k, h * k, 1, { photo: 1, file: name, dir: '../mdl/', metal: -1, cut }); }
+export function useTex(e, pin) { if (!e?.rt) return; e.used = STAMP; if (pin) e.pin = true; if (!e.ok) DIRTY = true; }
+export const texDirty = () => DIRTY && !BUSY; export const texStats = () => LIST.filter(e => e.ok).map(e => [e.name, e.rt.width * e.rt.height * 8 * 1.33 / 1e6]);
+export const newStamp = () => { STAMP++; };
+const image = u => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('imagem ' + u)); i.src = u; });
+const photoTex = async f => { const t = new THREE.Texture(await image(new URL(f, TEXURL).href)); t.flipY = true; t.premultiplyAlpha = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; return t; };
+const PFS = `precision highp float;layout(location=0) out vec4 oA;layout(location=1) out vec4 oN;in vec2 vUv;uniform sampler2D a,n;uniform float m,u,card,cut;
+void main(){vec4 c=texture(a,vUv);if(card>.5){float e=u*2.;float l0=dot(texture(a,vUv-vec2(e,0)).rgb-texture(a,vUv+vec2(e,0)).rgb,vec3(.4)),l1=dot(texture(a,vUv-vec2(0,e)).rgb-texture(a,vUv+vec2(0,e)).rgb,vec3(.4));oA=vec4(pow(c.rgb,vec3(1.1)),c.a);oN=vec4(clamp(vec2(l0,l1)*1.2,-.6,.6)*.5+.5,.82,.55+.45*dot(c.rgb,vec3(.33)));return;}
+ float v=clamp(vUv.y,u,1.-u);vec4 q=texture(n,vec2(vUv.x,.5+v*.5));vec4 w=texture(n,vec2(vUv.x,v*.5));oA=vec4(pow(c.rgb,vec3(1.1)),cut>.5?c.a:m<-.5?w.g:m);oN=vec4(q.xy,max(q.z,.04),w.r);}`;
+async function fill(e) {
+  if (e.photo) {
+    const f = (e.dir || '') + (e.file || e.name); const [a, n] = await Promise.all(e.card ? [photoTex(f + '.webp')] : [photoTex(f + '_a.webp'), photoTex(f + '_n.webp')]);
+    const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: PFS, uniforms: { a: { value: a }, n: { value: n || a }, m: { value: e.metal || 0 }, u: { value: .5 / e.rt.height }, card: { value: e.card ? 1 : 0 }, cut: { value: e.cut ? 1 : 0 } }, depthTest: false, depthWrite: false }); fsQuad(R0, m, e.rt); m.dispose(); a.dispose(); n?.dispose();
+  } else {
+    const sz = e.rt.width; const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: src(e.body, e.card), uniforms: { uTx: { value: 1 / sz }, uStr: { value: (STR[e.name] || 4) * sz / 1024 * 1.6 } }, depthTest: false, depthWrite: false }); fsQuad(R0, m, e.rt); m.dispose();
+  }
+  e.ok = true; R0.setRenderTarget(null);
+}
+// pinta o que falta e liberta o que já ninguém usa
+export function loadTextures(tick) {
+  if (BUSY) return BUSY.then(() => loadTextures(tick));
+  BUSY = (async () => { DIRTY = false; for (const e of LIST) if (e.ok && !e.pin && e.used !== STAMP) { e.rt.dispose(); e.ok = false; } const Q = LIST.filter(e => !e.ok && (e.used === STAMP || e.pin)); const n = Q.length; let i = 0; const go = async () => { while (Q.length) { const e = Q.shift(); try { await fill(e); } catch (err) { if (e.tries) throw err; e.tries = 1; Q.push(e); } i++; if (tick) await tick(i / n); } }; await Promise.all([go(), go(), go()]); R0.setRenderTarget(null); })();
+  return BUSY.finally(() => { BUSY = null; });
+}
+const PIN = ['gun', 'walnut', 'steel', 'brass', 'leather', 'fabric', 'cord', 'linen', 'paper', 'plastic', 'paintmetal', 'skin', 'flesh', 'rust', 'planks'], PINC = ['blood', 'drag', 'hole'];
 export async function bakeTextures(renderer, size, aniso, tick) {
-  const g = new THREE.Scene(); void g;
-  const one = (name, body, sz, card, scale) => {
-    const rt = new THREE.WebGLRenderTarget(sz, sz, { count: 2, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: card ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping, wrapT: card ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping, anisotropy: aniso });
-    const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: src(body, card), uniforms: { uTx: { value: 1 / sz }, uStr: { value: (STR[name] || 4) * sz / 1024 * 1.6 } }, depthTest: false, depthWrite: false });
-    fsQuad(renderer, m, rt); m.dispose();
-    (card ? CARDS : MATS)[name] = { A: rt.textures[0], N: rt.textures[1], scale: 1 / scale, rt };
-  };
-  let i = 0; const tot = Object.keys(M).length + Object.keys(C).length;
-  for (const k in M) { one(k, M[k][1], BIG.has(k) ? size : size >> 1, false, M[k][0]); if (tick) await tick(++i / tot); }
-  for (const k in C) { one(k, C[k], k === 'web' || k === 'hole' ? 256 : 512, true, 1); if (tick) await tick(++i / tot); }
+  R0 = renderer; SIZE = size; ANISO = aniso; const small = new Set(['leather', 'velvet', 'linen', 'cord', 'steel', 'brass', 'moss', 'dirt', 'marble', 'rust', 'paintmetal']);
+  for (const k in PHOTO) { const z = small.has(k) ? Math.min(512, size) : size; define(k, false, z, z, PHOTO[k][0], { photo: 1, metal: PHOTO[k][1] }); }
+  for (const k in M) if (!PHOTO[k]) { const z = BIG.has(k) ? size : size >> 1; define(k, false, z, z, M[k][0], { body: M[k][1] }); }
+  for (const k in PCARD) define(k, true, PCARD[k][0], PCARD[k][1], 1, { photo: 1 }); for (const k in C) { const z = k === 'web' || k === 'hole' ? 256 : 512; define(k, true, z, z, 1, { body: C[k] }); }
+  for (const k of PIN) useTex(MATS[k], true); for (const k of PINC) useTex(CARDS[k], true); await loadTextures(tick);
   // ruído genérico RGBA
   const rt = new THREE.WebGLRenderTarget(256, 256, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping });
   const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VS, fragmentShader: `${NOISE}out vec4 o;in vec2 vUv;void main(){o=vec4(fbm(vUv,5.,6),fbm(vUv+.31,9.,5),fbm(vUv+.57,3.,7),h21(floor(vUv*256.)));}`, depthTest: false, depthWrite: false });

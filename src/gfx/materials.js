@@ -1,6 +1,6 @@
 // Shader único ("uber") com GGX, lightmaps direccionais em 2 camadas, volume de sondas, lanterna/sol com sombra, chuva e poças.
 import * as THREE from 'three';
-import { MATS, CARDS } from './textures.js';
+import { MATS, CARDS, useTex } from './textures.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const G = {
@@ -95,6 +95,7 @@ void main(){
   #endif
  #endif
  #ifdef CUT
+ {vec2 tx=vUv*uMat.x*vec2(textureSize(tA,0));vec2 tdx=dFdx(tx),tdy=dFdy(tx);float mp=max(0.,.5*log2(max(max(dot(tdx,tdx),dot(tdy,tdy)),1e-6)));A.a*=1.+mp*.24;}
  if(A.a<.42)discard;A.a=0.;
  #endif
  float alpha=1.;
@@ -243,14 +244,14 @@ export const skyProbe = (k = 1, dx = 0, dy = .35, dz = 0) => { const u = roomUni
 export const studio = () => roomUniforms({ a: const3D(.95, .92, .85, 0), d: const3D(-.35, .5, .45, 1) });
 
 const PARAM = { // rugosidade, sujidade, metal, relevo
-  gun: { bump: .8 }, brass: { bump: 1.2 }, fabric: { bump: .9 }, plaster: { grime: .9 }, paint: { grime: .9 }, concrete: { grime: 1 }, stone: { grime: .8, bump: 1.25 }, checker: { grime: .5 }, marble: { grime: .5 }, walltile: { grime: .55 },
+  gun: { bump: .8 }, brass: { bump: 1.2 }, fabric: { bump: .9 }, plaster: { grime: .9 }, paint: { grime: .9 }, concrete: { grime: 1 }, stone: { grime: .8, bump: 1.25 }, checker: { grime: .5 }, marble: { grime: .5 }, walltile: { grime: .5 }, damask: { grime: .8 }, wains: { grime: .5 }, oak: { grime: .5 }, ashlar: { grime: .7, bump: 1.1 }, parquet: { grime: .6 }, planks: { grime: .7 }, concf: { grime: .7 }, boards: { grime: .6 }, brick: { grime: .8, bump: 1.2 }, cobble: { bump: 1.2 }, rug: { grime: .3 },
 };
-const cache = new Map(); const WORN = { plaster: 'plaster0', paint: 'paint0', panel: 'panel0' };
+const cache = new Map(); const WORN = { plaster: 'plaster0', paint: 'paint0', panel: 'panel0', damask: 'damask0' };
 export function clearMaterials() { for (const m of cache.values()) m.dispose(); cache.clear(); }
 export function makeMat(name, room, o = {}) {
   const key = room ? (room._id || (room._id = Math.random().toString(36).slice(2))) + name + JSON.stringify(o) : null;
   if (key && cache.has(key)) return cache.get(key);
-  const t = o.card ? CARDS[name] : MATS[name]; if (!t) throw new Error('material? ' + name);
+  const t = o.card ? CARDS[name] : MATS[name]; if (!t) throw new Error('material? ' + name); useTex(t);
   const P = PARAM[name] || {}; const d = {};
   for (const k of ['LM', 'SHELL', 'WET', 'TRI', 'SKIN', 'CUT', 'DOUBLE', 'EMIS', 'VIEW', 'BLEND', 'GLASS', 'DAY', 'FACEUP', 'MIX']) if (o[k.toLowerCase()]) d[k] = 1;
   if (o.wind) d.WIND = o.wind.toFixed(3); if (o.tri) d.UV2 = (o.uv2 || 1).toFixed(2);
@@ -258,8 +259,8 @@ export function makeMat(name, room, o = {}) {
     ...G, ...(room || roomUniforms()), tA: { value: t.A }, tN: { value: t.N }, uMat: { value: new THREE.Vector4((o.scale || 1) * (o.tri ? t.scale : 1), o.rough || 1, o.grime ?? P.grime ?? .6, o.metal ?? 1) },
     uBump: { value: o.bump ?? P.bump ?? 1 }, uEm: { value: o.em ?? 1 }, uTint: { value: new THREE.Color(...(o.tint || [1, 1, 1])) },
   };
-  if (WORN[name] && !o.card && !o.tri) { const c = MATS[WORN[name]]; d.WORN = 1; u.tA2 = { value: t.A }; u.tN2 = { value: t.N }; u.tA = { value: c.A }; u.tN = { value: c.N }; }
-  if (o.tri || o.mix) { const t2 = MATS[o.mat2 || 'fabric']; u.tA2 = { value: t2.A }; u.tN2 = { value: t2.N }; }
+  if (WORN[name] && !o.card && !o.tri) { const c = MATS[WORN[name]]; useTex(c); d.WORN = 1; u.tA2 = { value: t.A }; u.tN2 = { value: t.N }; u.tA = { value: c.A }; u.tN = { value: c.N }; }
+  if (o.tri || o.mix) { const t2 = MATS[o.mat2 || 'fabric']; useTex(t2); u.tA2 = { value: t2.A }; u.tN2 = { value: t2.N }; }
   const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, defines: d, side: o.double ? THREE.DoubleSide : THREE.FrontSide });
   if (o.blend) { m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
   if (o.cut) m.side = THREE.DoubleSide;
@@ -289,4 +290,4 @@ float k=uTime*1.7+w.x*.35+w.z*.27;float s=aCol.a;w.x+=(sin(k)+.5*sin(k*2.7+w.y))
 gl_Position=projectionMatrix*viewMatrix*w;}`;
 export const depthMat = new THREE.ShaderMaterial({ vertexShader: DV, fragmentShader: 'void main(){gl_FragColor=vec4(1.);}', side: THREE.DoubleSide });
 const cd = {};
-export function cutDepth(card, wind) { const k = card + wind; return cd[k] || (cd[k] = new THREE.ShaderMaterial({ vertexShader: DV, fragmentShader: 'uniform sampler2D tA;varying vec2 vUv;void main(){if(texture2D(tA,vUv).a<.42)discard;gl_FragColor=vec4(1.);}', uniforms: { tA: { value: CARDS[card].A }, uTime: G.uTime }, defines: wind ? { WIND: wind.toFixed(3) } : {}, side: THREE.DoubleSide })); }
+export function cutDepth(card, wind) { const k = card + wind; useTex(CARDS[card]); return cd[k] || (cd[k] = new THREE.ShaderMaterial({ vertexShader: DV, fragmentShader: 'uniform sampler2D tA;varying vec2 vUv;void main(){if(texture2D(tA,vUv).a<.42)discard;gl_FragColor=vec4(1.);}', uniforms: { tA: { value: CARDS[card].A }, uTime: G.uTime }, defines: wind ? { WIND: wind.toFixed(3) } : {}, side: THREE.DoubleSide })); }
