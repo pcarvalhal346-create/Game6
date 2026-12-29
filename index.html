@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>SURDINA</title>
+<meta name="claude:search" content="SURDINA, jogo de terror e sobrevivência em primeira pessoa, em português, para telemóvel na horizontal. Three.js, tudo procedural.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#050505">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div id="touch"></div>
+  <div id="joy"><i></i></div>
+
+  <div id="hud" class="hid">
+    <div id="gauge"><svg viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/><circle class="hp" cx="32" cy="32" r="27"/><path class="ecg" d="M12 33h10l3-7 5 15 5-19 4 11h13"/></svg></div>
+    <div id="cross"><i></i><i></i><i></i><i></i></div>
+    <div id="hitdir"></div>
+    <div id="use" class="act" data-b="use"><b></b><span></span></div>
+    <div id="struggle"><b>TOCA REPETIDAMENTE</b><i><u></u></i></div>
+    <div id="boss"><b>A MATRIZ</b><i><u></u></i></div>
+    <div id="timer"></div>
+    <div id="ammo" class="act" data-b="weapon"><img alt=""><span><b>0</b><i>0</i></span></div>
+    <div class="act rb" id="b-fire" data-b="fire"><svg><use href="#i-fire"/></svg></div>
+    <div class="act rb" id="b-aim" data-b="aim"><svg><use href="#i-aim"/></svg></div>
+    <div class="act rb" id="b-reload" data-b="reload"><svg><use href="#i-reload"/></svg></div>
+    <div class="act rb" id="b-crouch" data-b="crouch"><svg><use href="#i-crouch"/></svg></div>
+    <div class="act rb" id="b-knife" data-b="knife"><svg><use href="#i-knife"/></svg></div>
+    <div class="act rb sm" id="b-light" data-b="light"><svg><use href="#i-light"/></svg></div>
+    <div class="act rb sm" id="b-detector" data-b="detector"><svg><use href="#i-radar"/></svg></div>
+    <div class="act rb sm" id="b-heal" data-b="heal"><svg><use href="#i-heal"/></svg></div>
+    <div class="act rb sm" id="b-bag" data-b="bag"><svg><use href="#i-bag"/></svg></div>
+    <div class="act rb sm" id="b-map" data-b="map"><svg><use href="#i-map"/></svg></div>
+    <div class="act rb sm" id="b-pause" data-b="pause"><svg><use href="#i-pause"/></svg></div>
+  </div>
+  <div id="toast"></div>
+  <div id="place"></div>
+  <div id="sub"></div>
+  <div id="screen" class="hid"></div>
+  <div id="modal" class="hid"></div>
+  <div id="black"></div>
+  <div id="load"><div class="logo"></div><p id="ltip"></p><div class="bar"><i></i></div><small id="lmsg">A preparar</small></div>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-fire" viewBox="0 0 48 48"><path d="M24 5c4 5 5 9 5 14v20H19V19c0-5 1-9 5-14zM18 41h12v3H18z"/></symbol>
+  <symbol id="i-aim" viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="3" d="M24 11a13 13 0 1 0 0 26 13 13 0 0 0 0-26zM24 4v11M24 33v11M4 24h11M33 24h11"/></symbol>
+  <symbol id="i-reload" viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="3.4" d="M38 24a14 14 0 1 1-5-11"/><path d="M36 5v12H24z"/><path d="M20 18h8v13h-8z"/></symbol>
+  <symbol id="i-crouch" viewBox="0 0 48 48"><circle cx="30" cy="11" r="5"/><path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M27 19l-9 9 11 5-5 9M18 28l-8 4v9M28 21l5 7 6-1"/></symbol>
+  <symbol id="i-knife" viewBox="0 0 48 48"><path d="M40 6c2 10-5 19-15 25l-5-5zM18 28l5 5-3 3 2 2-3 3-3-3-6 6-4-4 6-6-3-3 3-3 2 2z"/></symbol>
+  <symbol id="i-light" viewBox="0 0 48 48"><path d="M5 19h14l7-5v20l-7-5H5zM30 14l12-6M31 24h13M30 34l12 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="3" d="M6 36a18 18 0 0 1 36 0zM15 36a9 9 0 0 1 18 0"/><circle cx="31" cy="22" r="3"/><path stroke="currentColor" stroke-width="3" d="M24 36L14 20"/></symbol>
+  <symbol id="i-heal" viewBox="0 0 48 48"><path d="M19 7h10v12h12v10H29v12H19V29H7V19h12z"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" d="M6 16h36v23H6zM17 16v-6h14v6M6 26h36M20 23h8v7h-8z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 48 48"><path fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round" d="M6 12l12-4 12 5 12-4v27l-12 4-12-5-12 4zM18 8v27M30 13v27"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 48 48"><path d="M12 9h8v30h-8zM28 9h8v30h-8z"/></symbol>
+</defs></svg>
+<noscript>É preciso JavaScript para jogar.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
