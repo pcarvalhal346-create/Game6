@@ -24,9 +24,9 @@ const CACHE = {}, TEX = {};
 const img = (u, sc) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { if (sc >= 1) return ok(i); const c = document.createElement('canvas'); c.width = Math.round(i.width * sc); c.height = Math.round(i.height * sc); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(c); }; i.onerror = () => no(new Error('imagem ' + u)); i.src = u; });
 const tex = i => { const t = new THREE.Texture(i); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t; };
 const BASEURL = new URL('../../assets/mon/', import.meta.url);
-export async function loadMonsters(kinds, q = 1) { // 'tipo' ou 'tipo:pele'; descarrega só o que a zona usa e liberta o resto
+export async function loadMonsters(kinds, q = 1, keep) { // 'tipo' ou 'tipo:pele'; descarrega só o que a zona usa e liberta o resto
   const want = new Set(); for (const k of kinds) { const [n, s] = k.split(':'); if (!KIND[n]) continue; if (s === undefined) KIND[n].f.forEach(f => want.add(f)); else want.add(skinFile(n, +s)); }
-  for (const k in TEX) if (!want.has(k)) { TEX[k].A.dispose(); TEX[k].N.dispose(); delete TEX[k]; delete MATS['mon_' + k]; }
+  if (!keep) for (const k in TEX) if (!want.has(k)) { TEX[k].A.dispose(); TEX[k].N.dispose(); delete TEX[k]; delete MATS['mon_' + k]; }
   await Promise.all([...want].flatMap(f => [CACHE[f] ? 0 : fetch(new URL(f + '.bin', BASEURL)).then(r => r.arrayBuffer()).then(b => { CACHE[f] = parse(b); }), TEX[f] ? 0 : Promise.all([img(new URL(f + '_a.webp', BASEURL), q), img(new URL(f + '_n.webp', BASEURL), q)]).then(([a, n]) => { TEX[f] = { A: tex(a), N: tex(n), scale: 1 }; MATS['mon_' + f] = TEX[f]; })]));
 }
 function parse(ab) {
