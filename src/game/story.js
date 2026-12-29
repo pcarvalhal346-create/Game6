@@ -2,8 +2,8 @@
 import { AU } from './audio.js';
 import { PZ } from './puzzles.js';
 import { ITEMS, DOCS } from './items.js';
-import { Actor } from '../models/characters.js';
-import { Enemy, Matriz } from './enemies.js';
+import { Actor } from '../models/monsters.js';
+import { Enemy, Barao } from './enemies.js';
 import { G } from '../gfx/materials.js';
 
 export const TIPS = { moinho: 'Novembro de 1946. A rádio de Valdrava calou-se há dezassete dias.', tuneis: 'Agachado, os teus passos quase não se ouvem.', cidade: 'As encapuzadas são cegas. Um tiro diz-lhes tudo.', hospital: 'Duas doses de pólvora fina fazem munições para a pistola.', lab: 'Guarda a caçadeira para o que não cai à primeira.', alvorada: 'Escuta.' };
@@ -18,7 +18,7 @@ export class Story {
     if (id === 'tuneis') { if (!F.vulto) { const r = g.zone.room.bunker, a = this.vulto = new Actor('enxerto', r, {}); a.root.position.set(0, 0, 1.35); a.root.scale.setScalar(1.28); g.zone.scene.add(a.root); } if (!F.tun) { F.tun = 1; g.after(1, () => g.ui.sub('O velho tinha razão. Há um bunker por baixo do moinho.', 3.5)); this.obj('Atravessa as galerias até à igreja.'); } }
     if (id === 'cidade') { if (!F.cid) { F.cid = 1; this.obj('Encontra maneira de entrar no Hospital de São Vito.'); } }
     if (id === 'hospital') { if (F.gerador) this.genLoop(); if (!F.hos) { F.hos = 1; this.obj('Procura o gabinete da Inês na Ala Leste.'); } }
-    if (id === 'lab') { if (!F.lab) { F.lab = 1; this.obj('Encontra a Inês.'); } const c = g.zone.room.controlo; this.ines = null; if (c) { const a = this.ines = new Actor('ines', c, {}); a.root.position.set(15.5, 0, -11.6); a.root.rotation.y = -.5; g.zone.scene.add(a.root); if (F.ines_salva) a.play('kneel'); } if (!F.matriz && g.zone.room.matriz) { this.boss = new Matriz(g, g.zone.room.matriz); g.enemies.push(this.boss); } this.ressN = {}; if (F.matriz) this.escape(true); }
+    if (id === 'lab') { if (!F.lab) { F.lab = 1; this.obj('Encontra a Inês.'); } const c = g.zone.room.controlo; this.ines = null; if (c) { const a = this.ines = new Actor('ines', c, {}); a.root.position.set(15.5, 0, -11.6); a.root.rotation.y = -.5; g.zone.scene.add(a.root); if (F.ines_salva) a.play('kneel'); } if (!F.matriz && g.zone.room.matriz) { this.boss = new Barao(g, g.zone.room.matriz, [0, -40, 0]); g.enemies.push(this.boss); } this.ressN = {}; if (F.matriz) this.escape(true); }
     if (id === 'alvorada') { F.alv = 1; g.S.obj = 'Caminha.'; if (F.ines_salva) { const r = g.zone.room.campo, a = this.ines = new Actor('ines', r, { day: 1 }); a.root.position.set(-1, 0, 12); g.zone.scene.add(a.root); } g.after(2, () => { g.ui.sub('A chuva parou. Não há sinos, nem pássaros. Só vento.', 4); if (F.ines_salva) g.ui.sub('Tomás. Diz qualquer coisa. Qualquer coisa. Já se pode.', 4.5, 'Inês:'); else g.ui.sub('Trauteio a canção da mãe até ao fim. Ninguém responde.', 4.5); }); }
     if (F.energia_esq && id === 'cidade') this.stalker('cidade'); if (F.energia_hosp && id === 'hospital') this.stalker('hospital');
   }

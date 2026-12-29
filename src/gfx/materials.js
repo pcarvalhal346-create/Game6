@@ -120,7 +120,13 @@ void main(){
  #ifdef WET
   float pud=smoothstep(.50,.60,nz.b*.62+nz2.r*.62-M.w*.16+(vCol.a-.5)*.35)*step(.7,Ng.y);float damp=clamp(vCol.a*1.3,0.,1.);
   alb*=mix(1.,.42,damp);rough=mix(rough,rough*.42,damp);rough=mix(rough,.045,pud);alb*=mix(1.,.55,pud);ao=mix(ao,1.,pud);
-  vec3 wn=vec3(0,1,0);if(uRain>.01&&dist<16.){vec2 rp=ripple(vW.xz*4.5,uTime)*uRain*(1.-dist/16.);wn=normalize(vec3(rp.x*.22,1.,rp.y*.22));N=normalize(N+vec3(rp.x,0,rp.y)*.12);}
+  vec3 wn=vec3(0,1,0);
+  #ifdef SECO
+  if(false){
+  #else
+  if(uRain>.01&&dist<16.){
+  #endif
+ vec2 rp=ripple(vW.xz*4.5,uTime)*uRain*(1.-dist/16.);wn=normalize(vec3(rp.x*.22,1.,rp.y*.22));N=normalize(N+vec3(rp.x,0,rp.y)*.12);}
   N=normalize(mix(N,wn,pud*.96));refl=clamp(pud*.95+damp*.16,0.,1.);
  #endif
  #ifndef TRI
@@ -244,7 +250,7 @@ export const skyProbe = (k = 1, dx = 0, dy = .35, dz = 0) => { const u = roomUni
 export const studio = () => roomUniforms({ a: const3D(.95, .92, .85, 0), d: const3D(-.35, .5, .45, 1) });
 
 const PARAM = { // rugosidade, sujidade, metal, relevo
-  gun: { bump: .8 }, brass: { bump: 1.2 }, fabric: { bump: .9 }, plaster: { grime: .9 }, paint: { grime: .9 }, concrete: { grime: 1 }, stone: { grime: .8, bump: 1.25 }, checker: { grime: .5 }, marble: { grime: .5 }, walltile: { grime: .5 }, damask: { grime: .8 }, wains: { grime: .5 }, oak: { grime: .5 }, ashlar: { grime: .7, bump: 1.1 }, parquet: { grime: .6 }, planks: { grime: .7 }, concf: { grime: .7 }, boards: { grime: .6 }, brick: { grime: .8, bump: 1.2 }, cobble: { bump: 1.2 }, rug: { grime: .3 },
+  gun: { bump: .8 }, brass: { bump: 1.2 }, fabric: { bump: .9 }, plaster: { grime: .6 }, paint: { grime: .9 }, concrete: { grime: 1 }, stone: { grime: .8, bump: 1.25 }, checker: { grime: .5 }, marble: { grime: .5 }, walltile: { grime: .5 }, damask: { grime: .45 }, wains: { grime: .5 }, oak: { grime: .5 }, ashlar: { grime: .7, bump: 1.1 }, parquet: { grime: .6 }, planks: { grime: .7 }, concf: { grime: .7 }, boards: { grime: .6 }, brick: { grime: .8, bump: 1.2 }, cobble: { bump: 1.2 }, rug: { grime: .3 },
 };
 const cache = new Map(); const WORN = { plaster: 'plaster0', paint: 'paint0', panel: 'panel0', damask: 'damask0' };
 export function clearMaterials() { for (const m of cache.values()) m.dispose(); cache.clear(); }
@@ -253,7 +259,7 @@ export function makeMat(name, room, o = {}) {
   if (key && cache.has(key)) return cache.get(key);
   const t = o.card ? CARDS[name] : MATS[name]; if (!t) throw new Error('material? ' + name); useTex(t);
   const P = PARAM[name] || {}; const d = {};
-  for (const k of ['LM', 'SHELL', 'WET', 'TRI', 'SKIN', 'CUT', 'DOUBLE', 'EMIS', 'VIEW', 'BLEND', 'GLASS', 'DAY', 'FACEUP', 'MIX']) if (o[k.toLowerCase()]) d[k] = 1;
+  for (const k of ['LM', 'SHELL', 'WET', 'TRI', 'SKIN', 'CUT', 'DOUBLE', 'EMIS', 'VIEW', 'BLEND', 'GLASS', 'DAY', 'FACEUP', 'MIX', 'SECO']) if (o[k.toLowerCase()]) d[k] = 1;
   if (o.wind) d.WIND = o.wind.toFixed(3); if (o.tri) d.UV2 = (o.uv2 || 1).toFixed(2);
   const u = {
     ...G, ...(room || roomUniforms()), tA: { value: t.A }, tN: { value: t.N }, uMat: { value: new THREE.Vector4((o.scale || 1) * (o.tri ? t.scale : 1), o.rough || 1, o.grime ?? P.grime ?? .6, o.metal ?? 1) },

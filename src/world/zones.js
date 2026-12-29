@@ -4,6 +4,8 @@ import { P, jag } from '../models/props.js';
 import { D } from './draw.js';
 import { noise3, smooth, clamp, rng } from '../util.js';
 import { G } from '../gfx/materials.js';
+import { mansao } from './mansao.js';
+import { quinta } from './quinta.js';
 
 const N = (f, t) => ({ to: t, ...f });
 void N; void G;
@@ -206,5 +208,5 @@ export const lab = () => ({
     { id: 'l_1', a: 'descon', b: 'hall', x: 0, z: -.15, kind: 'lab', w: 1.6, h: 2.3 }, { id: 'l_ctl', a: 'hall', b: 'controlo', x: 9.15, z: -8, kind: 'lab', w: 1.2, h: 2.2 }, { id: 'l_maq', a: 'hall', b: 'maquinas', x: -9.15, z: -8, kind: 'lab', w: 1.2, h: 2.2 }, { id: 'l_som', a: 'hall', b: 'eclusa', x: 0, z: -16.45, kind: 'lab', w: 1.6, h: 2.3, lock: 'som' }, { id: 'l_mat', a: 'eclusa', b: 'matriz', x: 0, z: -24.45, kind: 'lab', w: 2, h: 2.5 }, { id: 'l_fuga', a: 'matriz', b: 'fuga', x: 0, z: -46.15, kind: 'lab', w: 1.8, h: 2.4, lock: 'matriz_morta' },
   ],
 });
-export const ZONES = { moinho: () => moinho(false), alvorada: () => moinho(true), tuneis, cidade, hospital, lab };
+export const ZONES = { mansao, quinta: () => quinta('dia'), noite: () => quinta('noite'), alva: () => quinta('alva'), moinho: () => moinho(false), alvorada: () => moinho(true), tuneis, cidade, hospital, lab };
 void clamp;
