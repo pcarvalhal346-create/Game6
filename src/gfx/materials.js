@@ -142,7 +142,7 @@ void main(){
  #ifdef DAY
  base+=uSky*vec3(1.05,.92,.76)*.11*(.35+.65*ld.a);
  #ifdef SKIN
- base*=1.9;
+ base*=3.0;
  #endif
  #endif
  vec3 irr;

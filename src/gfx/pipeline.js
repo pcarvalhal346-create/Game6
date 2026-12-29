@@ -64,8 +64,8 @@ void main(){float m=texture(tC,vUv).a;if(m<.03){o=vec4(0);return;}float d=lin(vU
       comp: mk(`uniform sampler2D tC,tF,tB,tS,uNoise;uniform vec4 uA,uB2,uC2;uniform float uT,uAsp,uSSR,uBr;uniform vec2 uTx;
 vec3 aces(vec3 x){mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777);mat3 b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=a*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.432951)+.238081);return b*x;}
 void main(){vec2 c=vUv-.5;float r2=dot(c*vec2(uAsp/1.7,1.),c*vec2(uAsp/1.7,1.));vec2 u=vUv;
- if(uA.x>.001||uB2.w>.001){u+=c*r2*(uA.x*.10+uB2.w*.25)*sin(uT*9.+vUv.y*7.)*.5;}
- vec2 ca=c*r2*.006*uA.w*(1.+uA.x*5.+uB2.w*12.);vec3 col;col.r=texture(tC,u+ca).r;col.g=texture(tC,u).g;col.b=texture(tC,u-ca).b;
+ if(uA.x>.001){u+=c*r2*uA.x*.10*sin(uT*9.+vUv.y*7.)*.5;}
+ vec2 ca=c*r2*.006*uA.w*(1.+uA.x*5.+uB2.w*1.5);vec3 col;col.r=texture(tC,u+ca).r;col.g=texture(tC,u).g;col.b=texture(tC,u-ca).b;
  vec4 f=texture(tF,u);
  if(uSSR>.5){vec4 s=texture(tS,u)*.4+(texture(tS,u+uTx*vec2(1.5,2.5))+texture(tS,u-uTx*vec2(1.5,2.5))+texture(tS,u+uTx*vec2(-1.,4.))+texture(tS,u-uTx*vec2(-1.,4.)))*.15;col=col*(1.-min(s.a*.9,.9))+s.rgb;}
  col*=mix(1.,f.a,.85);col+=f.rgb;vec3 bl=texture(tB,u).rgb;col+=bl*uBr;

@@ -9,7 +9,7 @@ const E = new THREE.Euler(0, 0, 0, 'YXZ'); const v3 = (x = 0, y = 0, z = 0) => n
 const VS = 'varying vec2 q;uniform mat4 uVP;void main(){q=uv;vec4 w=modelMatrix*vec4(position,1.);gl_Position=uVP*viewMatrix*w;gl_Position.z=-gl_Position.w+(gl_Position.z+gl_Position.w)*.012;}';
 export const GUNS = {
   pistola: { mag: 7, ammo: 'mun9', dmg: 21, cd: .26, rel: 1.75, spread: [.030, .0035], noise: 24, kick: .030, hip: [.088, -.106, -.335, .02, .045, 0], ads: [0, -.0655, -.27, 0, 0, 0], fov: 50 },
-  espingarda: { mag: 2, ammo: 'cartuchos', dmg: 15, pel: 9, cd: .42, rel: 2.5, spread: [.060, .042], noise: 32, kick: .085, hip: [.112, -.128, -.285, .02, .055, 0], ads: [0, -.0555, -.24, 0, 0, 0], fov: 54 },
+  espingarda: { mag: 2, ammo: 'cartuchos', dmg: 15, pel: 9, cd: .42, rel: 2.5, spread: [.060, .042], noise: 32, kick: .085, hip: [.112, -.128, -.285, .02, .055, 0], ads: [0, -.0715, -.304, .045, 0, 0], fov: 54 },
   faca: { dmg: 24, cd: .62, noise: 3, hip: [.15, -.155, -.34, 0, 0, 0], ads: [.13, -.14, -.33, 0, 0, 0], fov: 62 },
   incendiaria: { cd: .9, noise: 6, hip: [.15, -.15, -.33, 0, 0, 0], ads: [.13, -.12, -.33, 0, 0, 0], fov: 60 },
 };
