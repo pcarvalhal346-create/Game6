@@ -5,14 +5,14 @@ export const FATOS = {
     { n: 'Farda dos bombeiros', d: 'Azul-escura, engomada pela mãe. Estava de folga. Agora já não.', c: { 1: { cor: [.115, .145, .235] }, 2: { cor: [.085, .095, .135] } } },
     { n: 'Casaco do pai', d: 'Cabedal castanho, com um lenço de pano num bolso. O Vilhena usava-o nas voltas aos doentes.', c: { 1: { cor: [.330, .195, .115] }, 2: { cor: [.150, .150, .155] } } },
     { n: 'Fita antiga', d: 'Como ficaria numa bobina dos anos trinta.', sepia: 1 },
-    { n: 'Pijama e pantufas', d: 'Casaco de flanela com um botão a menos. O plano para essa noite era canja, chinelos e nada de rádio.', c: { 1: { cor: [.46, .085, .095], pano: 'xadrez' }, 2: { cor: [.70, .76, .84], pano: 'riscas' }, 3: { cor: [.66, .47, .30] } }, pompom: [.86, .80, .70] },
+    { n: 'Pijama e pantufas', d: 'Casaco de flanela com um botão a menos. O plano para essa noite era canja, chinelos e nada de rádio.', c: { 1: { cor: [.46, .085, .095], pano: 'xadrez' }, 2: { cor: [.70, .76, .84], pano: 'riscas' }, 3: { cor: [.66, .47, .30] } }, pompom: [1.75, 1.45, 1.1] },
   ],
   ines: [
     { n: 'Farda da ambulância', d: 'A sessenta e um, turno da noite. O casaco era para ter sido do irmão.' },
     { n: 'Casaco do irmão', d: 'Dois números acima. Estava no banco do carro dele, com as chaves.', c: { 1: { cor: [.330, .300, .205] }, 2: { cor: [.225, .295, .410] } } },
     { n: 'Farda de Inverno', d: 'Vermelho-escuro, faixas novas. Só saiu do armário depois de tudo acabar.', c: { 1: { cor: [.470, .095, .065], faixas: 1 }, 2: { cor: [.110, .115, .140], faixas: 1 } } },
     { n: 'Fita antiga', d: 'Como ficaria numa bobina dos anos trinta.', sepia: 1 },
-    { n: 'Pijama às flores', d: 'Prenda da dona Pulquéria, que nunca pergunta o número a ninguém. Não mete medo a uma mosca.', c: { 1: { cor: [.47, .40, .62], pano: 'flores' }, 2: { cor: [.47, .40, .62], pano: 'flores' }, 3: { cor: [.78, .42, .50] } }, pompom: [.95, .78, .82] },
+    { n: 'Pijama às flores', d: 'Prenda da dona Pulquéria, que nunca pergunta o número a ninguém. Não mete medo a uma mosca.', c: { 1: { cor: [.47, .40, .62], pano: 'flores' }, 2: { cor: [.47, .40, .62], pano: 'flores' }, 3: { cor: [.78, .42, .50] } }, pompom: [1.8, 1.1, 1.25] },
   ],
 };
 export const FATO = { quimze: 0, ines: 0 }; // o que cada um veste

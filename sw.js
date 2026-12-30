@@ -1,9 +1,9 @@
 // Jogo sem internet. Cada ficheiro fica guardado com a sua marca (sha-256): uma versão nova só troca o que mudou,
 // e nunca se misturam ficheiros de versões diferentes. A lista é escrita por ferramentas/offline.mjs.
-/* lista */ const V = '460197cfe1', F = {
+/* lista */ const V = 'e26f22f5f5', F = {
   "index.html": ["1d370869c03e",6],
   "manifest.json": ["f1b551acd17f",1],
-  "style.css": ["d7cbf8b442eb",41],
+  "style.css": ["62d2377d2e51",41],
   "assets/icone-180.png": ["769a5adddd92",35],
   "assets/icone-192.png": ["51dc714b46d8",39],
   "assets/icone-512.png": ["5ea4257e7b86",123],
@@ -256,11 +256,11 @@
   "src/main.js": ["bd6de1e80a68",51],
   "src/models/casa.js": ["01ad2f4234e8",31],
   "src/models/espantalho.js": ["0fd63ba49b04",12],
-  "src/models/fatos.js": ["9574237da5af",9],
+  "src/models/fatos.js": ["3be74259eecc",9],
   "src/models/fora.js": ["e8e59c60b872",26],
   "src/models/maos.js": ["796ba3addba5",10],
   "src/models/mdl.js": ["6515b8352594",3],
-  "src/models/monsters.js": ["7c0c4fc77348",37],
+  "src/models/monsters.js": ["3bbcffc202b5",37],
   "src/models/props.js": ["fb2edb59d535",44],
   "src/models/quartel.js": ["754717e2752a",10],
   "src/models/ragdoll.js": ["531c58b84e2c",12],
