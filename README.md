@@ -16,6 +16,17 @@ python3 -m http.server 8000
 
 Os módulos JavaScript não carregam a partir de `file://`. No GitHub Pages funciona tal como está.
 
+### Instalar no iPhone
+
+Precisa de um endereço próprio com HTTPS, por exemplo o GitHub Pages deste repositório.
+
+1. Abre o endereço no Safari e toca em Partilhar, o quadrado com a seta para cima.
+2. Escolhe «Adicionar ao ecrã principal».
+3. Abre o jogo pelo ícone. Fica em ecrã inteiro.
+4. Deixa-o no menu com Wi‑Fi até acabar de guardar os 40 MB. A partir daí joga-se sem internet.
+
+As gravações feitas no Safari não passam para o ícone. Quando há versão nova, o jogo descarrega só o que mudou e usa-a na vez seguinte.
+
 | | Telemóvel | Teclado e rato |
 |---|---|---|
 | Andar | lado esquerdo do ecrã | WASD |
@@ -61,7 +72,11 @@ src/world/             quartel, vila, casa, quinta, mansão, cave, menu, colisõ
 src/game/              jogador, inimigos, enigmas, história, cenas, inventário, interface, som, controlos
 assets/                texturas, modelos e título; origem e licenças em assets/CREDITOS.md
 vendor/                three.js r180 (licença MIT)
+sw.js                  jogo sem internet: lista de ficheiros e respectivas marcas
+ferramentas/           offline.mjs, que escreve essa lista
 ```
+
+Depois de mexer em qualquer ficheiro do jogo é preciso correr `node ferramentas/offline.mjs`. Sem isso, quem tem o jogo instalado fica com a versão anterior.
 
 A luz indirecta de cada sala é calculada na placa gráfica quando a zona carrega. Em tempo real correm a lanterna, os clarões, as velas e o sol, com sombras.
 
