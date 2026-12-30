@@ -99,7 +99,7 @@ void main(){
  #else
   vec2 uv=vUv*uMat.x;A=texture2D(tA,uv);M=texture2D(tN,uv);
   #ifdef WORN
-  {vec2 q=vW.xz*.061+vW.y*vec2(.037,.052);float k=texture2D(uNoise,q).g*.8+texture2D(uNoise,q*5.3+.37).g*.2;k=smoothstep(.553,.566,k);if(k>.004){vec4 A2=texture2D(tA2,uv),M2=texture2D(tN2,uv);A=mix(A,A2,k);M=mix(M,M2,k);}}
+  {vec2 q=vW.xz*.061+vW.y*vec2(.037,.052);float k=texture2D(uNoise,q).g*.8+texture2D(uNoise,q*5.3+.37).g*.2;k=smoothstep(USO,USO+.013,k);if(k>.004){vec4 A2=texture2D(tA2,uv),M2=texture2D(tN2,uv);A=mix(A,A2,k);M=mix(M,M2,k);}}
   #endif
   #ifdef MIX
   {vec4 A2=texture2D(tA2,uv),M2=texture2D(tN2,uv);float k=vCol.a+(texture2D(uNoise,vW.xz*.11).g-.5)*.9;k=smoothstep(.4,.6,k+(M2.w-M.w)*.3);A=mix(A,A2,k);M=mix(M,M2,k);}
@@ -163,6 +163,9 @@ void main(){
  #endif
  #ifdef DAY
  base+=uSky*vec3(1.02,.94,.84)*(.12*(.35+.65*ld.a)+.12*(.75+.25*N.y));
+ #ifdef WIND
+ base+=uSky*.22; // a folhagem deixa passar a luz do céu
+ #endif
  #ifdef SKIN
  base*=3.0;
  #endif
@@ -281,7 +284,7 @@ export function makeMat(name, room, o = {}) {
     ...G, ...(room || roomUniforms()), tA: { value: t.A }, tN: { value: t.N }, uMat: { value: new THREE.Vector4((o.scale || 1) * (o.tri ? t.scale : 1), o.rough || 1, o.grime ?? P.grime ?? .6, o.metal ?? 1) },
     uBump: { value: o.bump ?? P.bump ?? 1 }, uEm: { value: o.em ?? 1 }, uTint: { value: new THREE.Color(...(o.tint || [1, 1, 1])) },
   };
-  if (WORN[name] && !o.card && !o.tri) { const c = MATS[WORN[name]]; useTex(c); d.WORN = 1; u.tA2 = { value: t.A }; u.tN2 = { value: t.N }; u.tA = { value: c.A }; u.tN = { value: c.N }; }
+  if (WORN[name] && !o.card && !o.tri) { const c = MATS[WORN[name]]; useTex(c); d.WORN = 1; d.USO = (o.uso || .553).toFixed(3); u.tA2 = { value: t.A }; u.tN2 = { value: t.N }; u.tA = { value: c.A }; u.tN = { value: c.N }; }
   if (o.tri || o.mix) { const t2 = MATS[o.mat2 || 'fabric']; useTex(t2); u.tA2 = { value: t2.A }; u.tN2 = { value: t2.N }; }
   const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, defines: d, side: o.double ? THREE.DoubleSide : THREE.FrontSide });
   if (o.blend) { m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }

@@ -9,10 +9,10 @@ import { naMao } from '../models/maos.js';
 
 const I = ITEM3D; const K = (c, s) => g => I.chave(g, c, s);
 export const MODEL = {
-  ...I, chave_casa: K([.34, .30, .27], 0), chave_corvo: K([.62, .46, .24], 1), chave_lua: K([1.1, 1.12, 1.2], 0), chave_cave: K([.8, .84, .9], 2), chave_armaria: K([1.0, .82, .5], 2), chave_servico: K([.9, .88, .84], 0),
+  ...I, chave_casa: K([.34, .30, .27], 0), chave_corvo: K([.62, .46, .24], 1), chave_lua: K([1.1, 1.12, 1.2], 0), chave_cave: K([.8, .84, .9], 2), chave_armaria: K([1.0, .82, .5], 2), chave_servico: K([.9, .88, .84], 0), chave_torre: K([.24, .22, .21], 1), chave_estudio: K([.95, .86, .66], 2),
   reagente_a: g => I.reagente(g, [.95, .50, .10]), reagente_b: g => I.reagente(g, [.18, .75, .32]), penso: g => { I.ligadura(g); g.mat('plastic', {}, [.34, .15, .05]).cyl(.020, .020, .03, .02, .032, 0, { seg: 16 }); },
 };
-const LAY = { pistola: 'side', espingarda: 'side', silenciador: 'side', alicate: 'flat', papel: 'flat', chave: 'flat', chave_casa: 'flat', chave_corvo: 'flat', chave_lua: 'flat', chave_cave: 'flat', chave_armaria: 'flat', chave_servico: 'flat', manivela: 'flat', fusivel: 'none', detector: 'flat' };
+const LAY = { pistola: 'side', espingarda: 'side', silenciador: 'side', alicate: 'flat', papel: 'flat', chave: 'flat', chave_casa: 'flat', chave_corvo: 'flat', chave_lua: 'flat', chave_cave: 'flat', chave_armaria: 'flat', chave_servico: 'flat', chave_torre: 'flat', chave_estudio: 'flat', manivela: 'flat', fusivel: 'none', detector: 'flat' };
 const ms = n => MATS[n]?.scale || 1;
 const cache = {};
 export function itemGeo(k, seed = 5) { const g = new Geo(seed); g.vary = .03; MODEL[k](g); return g; }

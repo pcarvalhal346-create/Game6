@@ -30,10 +30,11 @@ Os módulos JavaScript não carregam a partir de `file://`. No GitHub Pages func
 
 - Duas campanhas. A do QuimZé, três noites depois, com armas. A da Inês, na própria noite, com uma pistola quase vazia, portas que se ouvem antes de abrir e uma febre a contar. Cada uma tem as suas gravações e o seu final.
 - A quinta e a mansão completas, desenhadas a partir das plantas: estrada, pátio, estábulo, casa do caseiro, jardins, estufa, dois pisos da casa, cave, canil e túnel. De dia, de noite e ao amanhecer.
-- Dezanove cenas cinematográficas, algumas pelas câmaras de vigilância.
+- A vila de Valdrava, no último capítulo: rua, largo, café com a rádio local, escola primária, igreja com torre sineira, cemitério e quintais, numa manhã de nevoeiro.
+- Vinte e três cenas cinematográficas, algumas pelas câmaras de vigilância.
 - Criaturas 3D com esqueleto de 56 ossos, animação com cinemática inversa e queda por física. Caçam pelo som.
 - A Ronda, que não morre e passa às onze, e o Barão, um chefe em três fases que só o som abre.
-- Enigmas: rodas, caixa de música, cofre, circuito eléctrico, válvulas e fechadura sonora. As respostas estão no mundo e nos documentos.
+- Enigmas: rodas, caixa de música, cofre, circuito eléctrico, válvulas, fechadura sonora, gaveta da escola e quadro da torre. As respostas estão no mundo e nos documentos.
 - Mala metálica em grelha com rotação, combinação e exame em 3D, retrato com cardiograma, arcas, documentos e mapa.
 - Gravação em fita, em três ranhuras, mais uma automática.
 - Quatro níveis de gráficos, resolução dinâmica, sensibilidade, volume e três dificuldades.
@@ -46,7 +47,7 @@ As gravações ficam no navegador (`localStorage`), só nesse dispositivo.
 src/main.js            ciclo do jogo, zonas, gravação, combate, eventos
 src/gfx/               texturas, materiais, luz pré-calculada, pós-processamento, céu e chuva
 src/models/            criaturas, física dos corpos, mãos, armas, mobília, espantalho
-src/world/             quinta, mansão, cave, menu, colisões, navegação e visibilidade
+src/world/             quinta, mansão, cave, vila, menu, colisões, navegação e visibilidade
 src/game/              jogador, inimigos, enigmas, história, cenas, inventário, interface, som, controlos
 assets/                texturas, modelos e título; origem e licenças em assets/CREDITOS.md
 vendor/                three.js r180 (licença MIT)

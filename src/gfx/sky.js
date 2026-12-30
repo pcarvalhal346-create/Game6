@@ -29,6 +29,12 @@ void main(){vec3 r=normalize(d);float el=r.y;float az=atan(r.x,r.z);vec3 c;
  c=mix(c,uFog.rgb*1.5+uFlash*.05,smoothstep(.10,-.05,el)*.7);
 #else
  float sd=max(dot(r,uSunD),0.);vec3 zen,hor;
+ #ifdef VALE
+ vec2 q=r.xz/(max(el,0.)+.30);float m0=fb(q*.7+uTime*.008),m1=fb(q*1.9+m0*1.6-uTime*.012);float vl=smoothstep(.2,.85,m0*.62+m1*.44);
+ c=mix(vec3(.40,.44,.49),vec3(.70,.72,.73),vl)*(.80+.28*smoothstep(.0,.6,el));c+=uSunC*(pow(sd,120.)*.55+pow(sd,14.)*.22+pow(sd,3.)*.07)*(.55+.45*vl);
+ for(int k=0;k<2;k++){float hh=.085+float(k)*-.045+.065*fb(vec2(az*(k==0?1.6:3.2),float(k)*7.+1.))+.010*fb(vec2(az*(k==0?46.:80.),3.));float s=smoothstep(hh+.004,hh-.004,el);c=mix(c,mix(uFog.rgb*1.12,vec3(.17,.21,.20),k==0?.16:.34),s*.85);}
+ c=mix(c,uFog.rgb*1.12,smoothstep(.13,-.02,el)*.8);
+ #else
  #ifdef DAWN
  zen=vec3(.13,.24,.46);hor=vec3(.98,.60,.36);
  #else
@@ -42,6 +48,7 @@ void main(){vec3 r=normalize(d);float el=r.y;float az=atan(r.x,r.z);vec3 c;
  #endif
  c=mix(c,cc+uSunC*.10*pow(sd,5.),cl*.88);
  float hh=.03+.028*fb(vec2(az*5.,1.))+.022*fb(vec2(az*22.,3.));float tr=smoothstep(hh+.003,hh-.003,el-.0);vec3 far=mix(uFog.rgb*.9,vec3(.12,.16,.13),.45);c=mix(c,far,tr);
+ #endif
 #endif
  gl_FragColor=vec4(c,0.);}` });
   const s = new THREE.Mesh(new THREE.SphereGeometry(80, 40, 24), m); s.frustumCulled = false; s.renderOrder = -10; s.matrixAutoUpdate = false; return s;

@@ -15,6 +15,7 @@ const LOOK = {
   segura: { w: .35, s: [.010, .002, -.006], m: [.024, .008, -.018], h: [.040, .018, -.040], c: .04, sat: 1.06, vd: .2, preto: [.014, .010, .006], halo: 1.2 },
   cave: { w: 0, s: [-.018, .016, .010], m: [-.014, .014, -.004], h: [.010, .026, -.022], c: .20, sat: .90, vd: 0, preto: [.003, .010, .008], halo: .7 },
   canil: { w: 0, s: [.014, -.004, .012], m: [.018, -.006, -.002], h: [.034, .010, -.020], c: .24, sat: .98, vd: .5, preto: [.010, .004, .008], halo: 1.1 },
+  vale: { w: .8, s: [-.006, .010, .016], m: [-.004, .004, .004], h: [.018, .012, -.016], c: .14, sat: .90, vd: .3, preto: [.010, .013, .014], halo: 1.0 },
   dia: { w: 1, s: [-.006, .008, .008], m: [.012, .004, -.016], h: [.030, .018, -.036], c: .12, sat: 1.04, vd: .22, preto: [.012, .012, .008], halo: .6 },
   alva: { w: .55, s: [.002, -.004, .030], m: [.020, -.006, .004], h: [.052, .012, -.046], c: .13, sat: 1.05, vd: .4, preto: [.010, .006, .016], halo: 1.2 },
   capa: { w: 0, s: [-.016, .002, .026], m: [-.012, .000, .012], h: [.012, .010, .000], c: .12, sat: .86, vd: .3, preto: [.004, .007, .012], halo: .8 },
@@ -32,4 +33,4 @@ export function lut(name, day) {
   const t = new THREE.Data3DTexture(d, N, N, N); t.format = THREE.RGBAFormat; t.type = THREE.HalfFloatType; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping; t.unpackAlignment = 1; t.needsUpdate = true; t.halo = L.halo || 0; return memo[k] = t;
 }
 // escolhe a tabela para o sítio onde se está
-export function lookDe(zone, room, opt) { if (opt && opt !== 'cinema') return opt; const id = zone.id; if (zone.def.capa) return 'capa'; if (room?.safe) return 'segura'; if (id === 'cave') return room?.id === 'arena' ? 'canil' : 'cave'; if (zone.def.dawn) return 'alva'; if (zone.day) return 'dia'; return id === 'mansao' ? 'mansao' : 'noite'; }
+export function lookDe(zone, room, opt) { if (opt && opt !== 'cinema') return opt; const id = zone.id; if (zone.def.capa) return 'capa'; if (room?.safe) return 'segura'; if (id === 'cave') return room?.id === 'arena' ? 'canil' : 'cave'; if (zone.def.dawn) return 'alva'; if (zone.def.vale) return 'vale'; if (zone.day) return 'dia'; return id === 'mansao' ? 'mansao' : 'noite'; }

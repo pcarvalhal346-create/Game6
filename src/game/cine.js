@@ -7,6 +7,7 @@ import { AU } from './audio.js';
 import { clamp, damp, lerp, smooth, angDiff } from '../util.js';
 import { V, head, at, vig, title, LOGO } from './planos.js';
 import { CENAS_INES } from './cine_ines.js';
+import { CENAS_VILA } from './cine_vila.js';
 
 const QZ = 'QuimZé:', IN = 'Inês:', HV = 'Altifalante:', DL = 'Dra. Leal:';
 const mix3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
@@ -49,7 +50,7 @@ export class Cine {
   }
 }
 export const SCENES = {
-  ...CENAS_INES,
+  ...CENAS_INES, ...CENAS_VILA,
   // ---------------------------------------------------------------- chegada à quinta
   chegada(c) {
     const q = c.act('quimze', -21.9, 39.9, 1.9); q.eye = [0, 0]; const sol = [2.2, 1.45, .8];
