@@ -1,6 +1,6 @@
 // Jogo sem internet. Cada ficheiro fica guardado com a sua marca (sha-256): uma versão nova só troca o que mudou,
 // e nunca se misturam ficheiros de versões diferentes. A lista é escrita por ferramentas/offline.mjs.
-/* lista */ const V = '02f83e74ac', F = {
+/* lista */ const V = '363e82a895', F = {
   "index.html": ["a1c66da15b4e",6],
   "manifest.json": ["f1b551acd17f",1],
   "style.css": ["0caebce46ae4",41],
@@ -219,7 +219,7 @@
   "src/game/cine_mansao.js": ["4f8f0d0fda33",6],
   "src/game/cine_quartel.js": ["e719e36d9bc5",7],
   "src/game/cine_vila.js": ["5c71aa048548",17],
-  "src/game/comando.js": ["c1d24d1339b7",12],
+  "src/game/comando.js": ["345243f3abf0",12],
   "src/game/efeitos.js": ["4402290650c0",13],
   "src/game/enemies.js": ["328cf4810484",32],
   "src/game/extras.js": ["86f90cd228de",13],
@@ -234,12 +234,12 @@
   "src/game/pecas.js": ["f9f00020c218",7],
   "src/game/planos.js": ["f273cdc065b2",1],
   "src/game/player.js": ["e571d6ccc100",12],
-  "src/game/puzzles.js": ["7c6f3fb358dd",15],
+  "src/game/puzzles.js": ["4b953d4fe582",16],
   "src/game/sinais.js": ["5fa3131237bb",8],
   "src/game/story.js": ["1ef6d3b81a79",21],
   "src/game/story_casa.js": ["1bd7922d4543",7],
   "src/game/story_cave.js": ["2624c607ab97",20],
-  "src/game/story_ines.js": ["5da5b20a447e",29],
+  "src/game/story_ines.js": ["d71c29e8b8ee",29],
   "src/game/story_quartel.js": ["03927c363006",6],
   "src/game/story_vila.js": ["c759b6b5404a",16],
   "src/game/ui.js": ["2c105ac78b6f",37],

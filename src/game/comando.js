@@ -3,7 +3,7 @@
 import { AU } from './audio.js';
 
 const BOT = { 0: 'use', 1: 'crouch', 2: 'reload', 3: 'weapon', 4: 'knife', 5: 'detector', 6: 'aimhold', 7: 'fire', 8: 'bag', 9: 'pause', 12: 'light', 13: 'map', 14: 'heal', 15: 'weapon' };
-const VOLTA = /^(Voltar|Fechar|Sair|Continuar|Feito|Ficar|Cancelar|Percebi|Afastar)$/, NOME = { a: 'A', x: '✕' };
+const VOLTA = /^(Voltar|Fechar|Sair|Continuar|Feito|Ficar|Cancelar|Percebi|Afastar|Pausa)$/, NOME = { a: 'A', x: '✕' };
 const zona = (x, y, m = .15) => { const l = Math.hypot(x, y); if (l < m) return [0, 0, 0]; const k = Math.min(1, (l - m) / (.96 - m)); return [x / l * k, y / l * k, k]; };
 let tic = null; // iPhone: o interruptor do sistema dá um toque curto quando muda de lado
 const toque = () => { if (tic === null) { tic = 0; const i = document.createElement('input'); i.type = 'checkbox'; if ('switch' in i) { i.setAttribute('switch', ''); const l = document.createElement('label'); l.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0;pointer-events:none'; l.setAttribute('aria-hidden', 'true'); i.tabIndex = -1; l.append(i); document.body.append(l); tic = l; } } tic && tic.click(); };
