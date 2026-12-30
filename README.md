@@ -1,9 +1,8 @@
-# SURDINA
+# UNSUNG
 
-Jogo de terror e sobrevivência em primeira pessoa, feito em Three.js para telemóvel na horizontal.
-Tudo é gerado por código: geometria, texturas, personagens, luz, som e música. Não há um único ficheiro de imagem, modelo ou áudio.
+Terror e sobrevivência em primeira pessoa, em português, feito em Three.js para telemóvel na horizontal.
 
-Tomás recebe uma carta da irmã, Inês, a pedir-lhe que não venha. Vem na mesma. Da colina de um moinho desce às galerias de Valdrava, atravessa a cidade em tempestade, a esquadra e o hospital, e chega ao laboratório onde alguém ensinou um som a mexer-se dentro das pessoas. Elas não vêem bem. Ouvem.
+Novembro de 1998, Quinta da Surdina. O QuimZé, afinador de pianos, procura a irmã, Inês, uma paramédica que atendeu ali uma chamada falsa. A mansão de 1887 assenta numa nascente que não faz eco, e o que vive na água usa as pessoas como ouvidos. Elas não vêem bem. Ouvem.
 
 ## Jogar
 
@@ -29,12 +28,14 @@ Os módulos JavaScript não carregam a partir de `file://`. No GitHub Pages func
 
 ## O que tem
 
-- Seis zonas ligadas: colina do moinho, bunker e galerias, praça e esquadra, hospital, laboratório e um final ao amanhecer, com dois desfechos.
-- Enigmas: símbolos, fechaduras de combinação, circuito eléctrico, válvulas, arquivo, consola de tom. As respostas estão no mundo e nos documentos.
-- Mala em grelha com rotação, combinação e exame de objectos em 3D, arcas, documentos e mapa que se preenche.
-- Inimigos que caçam pelo som, uma perseguidora que não fica morta e um boss em três fases.
+- A quinta e a mansão completas, desenhadas a partir das plantas: estrada, pátio, estábulo, casa do caseiro, jardins, estufa, dois pisos da casa, cave, canil e túnel. De dia, de noite e ao amanhecer.
+- Nove cenas cinematográficas e dois finais.
+- Criaturas 3D com esqueleto de 56 ossos, animação com cinemática inversa e queda por física. Caçam pelo som.
+- O Osvaldo, que não morre e faz a ronda, e o Barão, um chefe em três fases que só o som abre.
+- Enigmas: rodas, caixa de música, cofre, circuito eléctrico, válvulas e fechadura sonora. As respostas estão no mundo e nos documentos.
+- Mala metálica em grelha com rotação, combinação e exame em 3D, retrato com cardiograma, arcas, documentos e mapa.
 - Gravação em fita, em três ranhuras, mais uma automática.
-- Quatro níveis de gráficos, resolução dinâmica, sensibilidade, volume e dificuldade.
+- Quatro níveis de gráficos, resolução dinâmica, sensibilidade, volume e três dificuldades.
 
 As gravações ficam no navegador (`localStorage`), só nesse dispositivo.
 
@@ -43,12 +44,13 @@ As gravações ficam no navegador (`localStorage`), só nesse dispositivo.
 ```
 src/main.js            ciclo do jogo, zonas, gravação, combate, eventos
 src/gfx/               texturas, materiais, luz pré-calculada, pós-processamento, céu e chuva
-src/models/            personagens, armas e adereços
-src/world/             zonas, colisões, navegação e visibilidade por portais
-src/game/              jogador, inimigos, enigmas, história, inventário, interface, som, controlos
+src/models/            criaturas, física dos corpos, mãos, armas, mobília, espantalho
+src/world/             quinta, mansão, cave, menu, colisões, navegação e visibilidade
+src/game/              jogador, inimigos, enigmas, história, cenas, inventário, interface, som, controlos
+assets/                texturas, modelos e título; origem e licenças em assets/CREDITOS.md
 vendor/                three.js r180 (licença MIT)
 ```
 
-A luz indirecta de cada sala é calculada na placa gráfica quando a zona carrega. Em tempo real só correm a lanterna, os clarões e o sol, com sombras.
+A luz indirecta de cada sala é calculada na placa gráfica quando a zona carrega. Em tempo real correm a lanterna, os clarões, as velas e o sol, com sombras.
 
 Para forçar um nível de gráficos ao abrir: `index.html?q=baixo`, `medio`, `alto` ou `ultra`.
