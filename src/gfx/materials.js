@@ -8,6 +8,7 @@ export const G = {
   uSky: { value: V3(.05, .07, .1) }, uFire: { value: 1 },
   uFlP: { value: V3() }, uFlD: { value: V3(0, 0, -1) }, uFlC: { value: V3() }, uFlK: { value: new THREE.Vector2(.80, .97) },
   uShM: { value: new THREE.Matrix4() }, uShT: { value: null }, uShTx: { value: 1 / 1024 },
+  uShC: { value: null }, uShP: { value: new THREE.Vector4(.902, .06, 30, 0) }, // cor = distância à luz; P = foco, tamanho da luz, alcance, 1 se for sol
   uPtP: { value: [new THREE.Vector4(0, 0, 0, 1), new THREE.Vector4(0, 0, 0, 1)] }, uPtC: { value: [V3(), V3()] },
   uSunD: { value: V3(0, 1, 0) }, uSunC: { value: V3() },
   uFog: { value: new THREE.Vector4(.01, .012, .015, .02) }, uRain: { value: 0 },
@@ -53,7 +54,7 @@ precision highp float;precision highp sampler3D;precision highp sampler2DShadow;
 varying vec3 vW;varying vec3 vN;varying vec2 vUv;varying vec2 vLm;varying vec4 vCol;
 uniform sampler2D tA,tN,uNoise;uniform vec4 uMat;uniform float uBump,uEm;uniform vec3 uTint;
 uniform float uTime,uFire,uElec,uRain;uniform vec3 uSky,uFlP,uFlD,uFlC,uSunD,uSunC,uVKey;uniform vec2 uFlK;uniform vec4 uFog;
-uniform mat4 uShM;uniform sampler2DShadow uShT;uniform float uShTx;uniform vec4 uPtP[2];uniform vec3 uPtC[2];
+uniform mat4 uShM;uniform sampler2DShadow uShT;uniform sampler2D uShC;uniform vec4 uShP;uniform float uShTx;uniform vec4 uPtP[2];uniform vec3 uPtC[2];
 #ifdef LM
 uniform sampler2D uLA,uLB,uLD;
 #else
@@ -70,8 +71,18 @@ vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yz
 vec2 ripple(vec2 p,float t){vec2 n=vec2(0);for(int i=0;i<2;i++){vec2 q=p*(1.+float(i)*.6)+float(i)*3.7;vec2 id=floor(q),f=fract(q)-.5;float r=h21(id);float ph=fract(t*(.9+r*.5)+r*7.);vec2 c=f-(h22(id)-.5)*.5;float d=length(c)+1e-4;n+=c/d*sin((d-ph*.42)*46.)*smoothstep(.09,.0,abs(d-ph*.42))*(1.-ph);}return n;}
 vec3 bumpN(vec3 N,vec2 uv,vec3 nm){vec3 p=vW;vec3 dp1=dFdx(p),dp2=dFdy(p);vec2 du1=dFdx(uv),du2=dFdy(uv);vec3 a=cross(dp2,N),b=cross(N,dp1);vec3 T=a*du1.x+b*du2.x,B=a*du1.y+b*du2.y;float im=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-12));return normalize(T*im*nm.x+B*im*nm.y+N*nm.z);}
 float ggx(vec3 N,vec3 V,vec3 L,float r,float f0,out float F){vec3 H=normalize(L+V);float a=r*r,a2=a*a;float nh=max(dot(N,H),0.),nl=max(dot(N,L),0.),nv=max(dot(N,V),.05),vh=max(dot(V,H),0.);float d=nh*nh*(a2-1.)+1.;float D=a2/(PI*d*d+1e-6);float k=a*.5+.03;float vis=.25/((nl*(1.-k)+k)*(nv*(1.-k)+k));F=f0+(1.-f0)*pow(1.-vh,5.);return min(D*vis,60.);}
-float shadow(vec3 p){vec4 s=uShM*vec4(p,1.);if(s.w<=0.)return 1.;vec3 c=s.xyz/s.w*.5+.5;if(any(lessThan(c.xy,vec2(.002)))||any(greaterThan(c.xy,vec2(.998)))||c.z>1.)return 1.;
- float t=uShTx*1.3;float v=texture(uShT,vec3(c.xy+vec2(-t,-t*.4),c.z))+texture(uShT,vec3(c.xy+vec2(t*.4,-t),c.z))+texture(uShT,vec3(c.xy+vec2(t,t*.4),c.z))+texture(uShT,vec3(c.xy+vec2(-t*.4,t),c.z));return v*.25;}
+// sombra com penumbra: nítida junto do objecto que a faz, cada vez mais macia com a distância
+float shadow(vec3 p,float nl){vec4 s=uShM*vec4(p,1.);if(s.w<=0.)return 1.;vec3 c=s.xyz/s.w*.5+.5;if(any(lessThan(c.xy,vec2(.002)))||any(greaterThan(c.xy,vec2(.998)))||c.z>1.)return 1.;
+#if PCSS>0
+ bool sol=uShP.w>.5;float dr=sol?c.z*uShP.z:s.w,m=sol?1./uShP.x:dr/uShP.x;float inc=min(sqrt(max(0.,1.-nl*nl))/max(nl,.22),3.);
+ float sr=sol?uShP.y*9./m:min(uShP.y*(dr/.8-1.)/m,.032);sr=max(sr,uShTx*2.);float fo=sol?1.:0.;float lim=dr-.012-sr*m*inc*(.55+.4*fo)-uShTx*m*inc*.7*fo;float rot=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ float db=0.,nb=0.;for(int i=0;i<PCSB;i++){float a=rot+float(i)*2.39996;vec2 e=textureLod(uShC,c.xy+vec2(cos(a),sin(a))*sqrt(float(i)/float(PCSB))*sr,0.).rg;float d=(e.r+e.g/255.)*uShP.z;if(d<lim){db+=d;nb+=1.;}}
+ float t=uShTx*1.35;if(nb>0.){db/=nb;t=clamp(sol?uShP.y*(dr-db)/m:uShP.y*(dr-db)/(db*m),uShTx*1.35,sr);}
+ float b=(t*(.6+.25*fo)+uShTx*.9*fo)*m*inc+.002;float z=c.z-(sol?b/uShP.z:b*.1508/(dr*dr));float v=0.;for(int i=0;i<PCSS;i++){float a=rot+float(i)*2.39996;v+=texture(uShT,vec3(c.xy+vec2(cos(a),sin(a))*sqrt((float(i)+.5)/float(PCSS))*t,z));}return v/float(PCSS);
+#else
+ float t=uShTx*1.3;float v=texture(uShT,vec3(c.xy+vec2(-t,-t*.4),c.z))+texture(uShT,vec3(c.xy+vec2(t*.4,-t),c.z))+texture(uShT,vec3(c.xy+vec2(t,t*.4),c.z))+texture(uShT,vec3(c.xy+vec2(-t*.4,t),c.z));return v*.25;
+#endif
+}
 void main(){
  vec3 V=normalize(cameraPosition-vW);float dist=length(cameraPosition-vW);
  vec3 N=normalize(vN);
@@ -181,7 +192,7 @@ void main(){
   #ifdef VIEW
   float sh=1.;at*=.0;
   #else
-  float sh=shadow(vW+Ng*(.012+.004*d)+L*.02);
+  float ngl=dot(Ng,L);float sh=ngl<-.3?0.:shadow(vW+Ng*(.012+.004*d)+L*.02,ngl);
   #endif
   float nl=dot(N,L);
   #ifdef SKIN
@@ -206,7 +217,7 @@ void main(){
   #ifdef VIEW
   float sh=.9;
   #else
-  float sh=shadow(vW+Ng*.05+L*.03);
+  float ngl=dot(Ng,L);float sh=ngl<-.3?0.:shadow(vW+Ng*.05+L*.03,ngl);
   #endif
   float sp=ggx(N,V,L,max(rough,.12),f0,F);vec3 Fr=F0+(1.-F0)*F*.96;
   vec3 sc=dif*(.7+.3*ao);
@@ -256,13 +267,14 @@ export const studio = () => roomUniforms({ a: const3D(.95, .92, .85, 0), d: cons
 const PARAM = { // rugosidade, sujidade, metal, relevo
   gun: { bump: .8 }, brass: { bump: 1.2 }, fabric: { bump: .9 }, plaster: { grime: .6 }, paint: { grime: .9 }, concrete: { grime: 1 }, stone: { grime: .8, bump: 1.25 }, checker: { grime: .5 }, marble: { grime: .5 }, walltile: { grime: .5 }, damask: { grime: .45 }, wains: { grime: .5 }, oak: { grime: .5 }, ashlar: { grime: .7, bump: 1.1 }, parquet: { grime: .6 }, planks: { grime: .7 }, concf: { grime: .7 }, boards: { grime: .6 }, brick: { grime: .8, bump: 1.2 }, cobble: { bump: 1.2 }, rug: { grime: .3 },
 };
+export const Q = { pcss: 8, pcsb: 5 }; // amostras da penumbra, conforme a qualidade
 const cache = new Map(); const WORN = { plaster: 'plaster0', paint: 'paint0', panel: 'panel0', damask: 'damask0' };
 export function clearMaterials() { for (const m of cache.values()) m.dispose(); cache.clear(); }
 export function makeMat(name, room, o = {}) {
   const key = room ? (room._id || (room._id = Math.random().toString(36).slice(2))) + name + JSON.stringify(o) : null;
   if (key && cache.has(key)) return cache.get(key);
   const t = o.card ? CARDS[name] : MATS[name]; if (!t) throw new Error('material? ' + name); useTex(t);
-  const P = PARAM[name] || {}; const d = {};
+  const P = PARAM[name] || {}; const d = { PCSS: Q.pcss, PCSB: Q.pcsb };
   for (const k of ['LM', 'SHELL', 'WET', 'TRI', 'SKIN', 'CUT', 'DOUBLE', 'EMIS', 'VIEW', 'BLEND', 'GLASS', 'DAY', 'FACEUP', 'MIX', 'SECO']) if (o[k.toLowerCase()]) d[k] = 1;
   if (o.wind) d.WIND = o.wind.toFixed(3); if (o.tri) d.UV2 = (o.uv2 || 1).toFixed(2);
   const u = {
@@ -298,6 +310,7 @@ vec4 w=modelMatrix*vec4(transformed,1.);
 float k=uTime*1.7+w.x*.35+w.z*.27;float s=aCol.a;w.x+=(sin(k)+.5*sin(k*2.7+w.y))*WIND*s;w.z+=cos(k*.8+1.)*WIND*.6*s;
 #endif
 gl_Position=projectionMatrix*viewMatrix*w;}`;
-export const depthMat = new THREE.ShaderMaterial({ vertexShader: DV, fragmentShader: 'void main(){gl_FragColor=vec4(1.);}', side: THREE.DoubleSide });
+const DF = 'uniform vec4 uShP;vec4 dist(){float d=clamp((uShP.w>.5?gl_FragCoord.z*uShP.z:1./gl_FragCoord.w)/uShP.z,0.,.9999)*255.;return vec4(floor(d)/255.,fract(d),0.,1.);}';
+export const depthMat = new THREE.ShaderMaterial({ vertexShader: DV, fragmentShader: DF + 'void main(){gl_FragColor=dist();}', uniforms: { uShP: G.uShP }, side: THREE.DoubleSide });
 const cd = {};
-export function cutDepth(card, wind) { const k = card + wind; useTex(CARDS[card]); return cd[k] || (cd[k] = new THREE.ShaderMaterial({ vertexShader: DV, fragmentShader: 'uniform sampler2D tA;varying vec2 vUv;void main(){if(texture2D(tA,vUv).a<.42)discard;gl_FragColor=vec4(1.);}', uniforms: { tA: { value: CARDS[card].A }, uTime: G.uTime }, defines: wind ? { WIND: wind.toFixed(3) } : {}, side: THREE.DoubleSide })); }
+export function cutDepth(card, wind) { const k = card + wind; useTex(CARDS[card]); return cd[k] || (cd[k] = new THREE.ShaderMaterial({ vertexShader: DV, fragmentShader: DF + 'uniform sampler2D tA;varying vec2 vUv;void main(){if(texture2D(tA,vUv).a<.42)discard;gl_FragColor=dist();}', uniforms: { tA: { value: CARDS[card].A }, uTime: G.uTime, uShP: G.uShP }, defines: wind ? { WIND: wind.toFixed(3) } : {}, side: THREE.DoubleSide })); }

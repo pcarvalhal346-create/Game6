@@ -53,4 +53,11 @@ vendor/                three.js r180 (licença MIT)
 
 A luz indirecta de cada sala é calculada na placa gráfica quando a zona carrega. Em tempo real correm a lanterna, os clarões, as velas e o sol, com sombras.
 
+A imagem final junta quatro efeitos:
+
+- Sombras suaves: nítidas junto ao objecto e cada vez mais esbatidas à distância.
+- Partículas iluminadas pela cena: pó, neblina, folhas, cinza, pingos, fumo, faíscas, sangue, vidro e vapor.
+- Desfoque de movimento da câmara, da arma e dos monstros. Regula-se em Opções (Desligado, Suave, Cinema).
+- Cor de cinema própria de cada zona. Em Opções há também Natural, Fria e Noir.
+
 Para forçar um nível de gráficos ao abrir: `index.html?q=baixo`, `medio`, `alto` ou `ultra`.
