@@ -14,6 +14,7 @@ export const ITEMS = {
   frasco: { n: 'Frasco de soro', w: 1, h: 1, max: 3, t: 'arma', d: 'Vidro fino, soro fisiológico. Atirado para longe, parte-se com estrondo. Eles vão ver o que foi, e tu vais para o outro lado.' },
   silenciador: { n: 'Silenciador', w: 2, h: 1, t: 'peca', d: 'Rosca no cano da pistola. Contra quem caça pelo ouvido, vale mais do que balas.' },
   mira: { n: 'Mira de ponto vermelho', w: 1, h: 1, t: 'peca', fem: 1, d: 'Monta-se na pistola. O ponto fica onde a bala vai parar, mesmo com a mão a tremer.' },
+  relogio: { n: 'Relógio de bolso', w: 1, h: 1, t: 'peca', d: 'Ainda trabalha. Trinta segundos a mais.' },
   carregador: { n: 'Carregador de doze', w: 1, h: 2, t: 'peca', d: 'Monta-se na pistola. Mais cinco balas antes do silêncio.' },
   coronha: { n: 'Coronha de arame', w: 3, h: 1, t: 'peca', fem: 1, d: 'Monta-se na pistola e encosta-se ao ombro. A arma quase não salta e dispara mais depressa.' },
   cartucheira: { n: 'Cartucheira de couro', w: 2, h: 1, t: 'peca', fem: 1, d: 'Aperta-se na coronha da caçadeira. Com os cartuchos à mão, recarrega-se num instante.' },
