@@ -42,7 +42,7 @@ export const GAL = [
 ];
 
 export class Montra { // actor sozinho diante da câmara, no campo do menu
-  constructor(g) { this.g = g; this.a = null; this.n = 0; this.rot = .35; this.vr = 0; this.ry = .35; this.cam = new THREE.PerspectiveCamera(30, 2, .05, 400); this.gesto = 'idle'; this.t = 0; this.h = 1.75; this.alt = .9; }
+  constructor(g) { this.g = g; this.a = null; this.n = 0; this.rot = .35; this.vr = 0; this.ry = .35; this.cam = new THREE.PerspectiveCamera(30, 2, .05, 400); this.gesto = 'idle'; this.t = 0; this.h = 1.75; this.alt = .9; const K = this.nv = g.ef?.A?.nevoa?.material.uniforms.uK; if (K) { this.nk = K.value; K.value = .10; } }
   get q() { return this.g.pl3.q.tex < 700 ? .5 : 1; }
   async mostra(k, s = 0) {
     const n = ++this.n, g = this.g; await loadMonsters(['mutante', k + ':' + s], this.q, true); if (n !== this.n || g.montra !== this) return; const v = this.a; this.a = new Actor(k, g._room, { skin: s }); this.k = k; const p = this.a.root.position; p.set(0, 0, -.9); g.zone.scene.add(this.a.root); this.a.alert = 0; v?.dispose(); this.gesto = 'idle'; this.t = 0; this.a.pose(.02, true);
@@ -54,9 +54,9 @@ export class Montra { // actor sozinho diante da câmara, no campo do menu
     const g = this.g, c = this.cam, Z = g.zone, a = this.a; this.t += dt; if (a) { if (this.t > (this.gesto === 'attack' ? 1.5 : 2.6) && !['idle', 'walk'].includes(this.gesto)) { this.gesto = 'idle'; a.play('idle'); } this.ry += angDiff(this.ry, this.rot) * Math.min(1, dt * 9); a.root.rotation.y = this.ry; a.pose(dt); }
     this.vh = damp(this.vh ?? this.h, this.h, 5, dt); this.va = damp(this.va ?? this.alt, this.alt, 5, dt); c.aspect = g.W / g.H; const tg = Math.tan(c.fov * Math.PI / 360), d = Math.max(this.vh * 1.42 / (2 * tg), this.larg ? this.larg / (2 * tg * c.aspect * .5) : 0); c.position.set(0, this.va + .02, -.9 + d); c.rotation.set(-.02, 0, 0); c.updateProjectionMatrix(); c.updateMatrixWorld(true);
     const L = [[1.5, this.vh * 1.12, .9, 5.5, 3.8, 2.8, 1.9], [-1.5, this.vh * 1.15, -2.3, 5, 1.4, 2.0, 2.8]]; L.forEach(([x, y, z, r, ...k], i) => { G.uPtP.value[i].set(x, y, z, r); G.uPtC.value[i].set(...k); }); G.uFlC.value.set(0, 0, 0);
-    if (g.storm < 3) g.storm = 8; Z.update(dt); g.env(dt, c, g._room); g.fx.exposure = g.opt.bright * 1.05; g.fx.grain = g.opt.grain; g.pl3.dof(.45, d); g.lamps(c.position); g.pl3.vm = [0, 0]; g.pl3.rastos(a ? [a] : [], c); g.pl3.render(Z.scene, c, dt, { wet: 1, focus: a ? a.root.position : c.position, exposure: Z.def.ex });
+    if (g.storm < 3) g.storm = 8; Z.update(dt); g.env(dt, c, g._room); g.fx.ln = 0; g.fx.exposure = g.opt.bright * 1.05; g.fx.grain = g.opt.grain; g.pl3.dof(.45, d); g.lamps(c.position); g.pl3.vm = [0, 0]; g.pl3.rastos(a ? [a] : [], c); g.pl3.render(Z.scene, c, dt, { wet: 1, focus: a ? a.root.position : c.position, exposure: Z.def.ex });
   }
-  fecha() { this.n++; this.a?.dispose(); this.a = null; loadMonsters(['mutante'], this.q).catch(() => { }); }
+  fecha() { this.n++; if (this.nv) this.nv.value = this.nk; this.a?.dispose(); this.a = null; loadMonsters(['mutante'], this.q).catch(() => { }); }
 }
 
 export function painel(ui, aba = 'fatos') { // ecrã dos extras

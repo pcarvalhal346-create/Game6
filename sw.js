@@ -1,6 +1,6 @@
 // Jogo sem internet. Cada ficheiro fica guardado com a sua marca (sha-256): uma versão nova só troca o que mudou,
 // e nunca se misturam ficheiros de versões diferentes. A lista é escrita por ferramentas/offline.mjs.
-/* lista */ const V = 'f714494a68', F = {
+/* lista */ const V = '476aa23d62', F = {
   "index.html": ["a1c66da15b4e",6],
   "manifest.json": ["f1b551acd17f",1],
   "style.css": ["5da774f4bbfc",40],
@@ -222,7 +222,7 @@
   "src/game/comando.js": ["cbc830feaac5",10],
   "src/game/efeitos.js": ["4402290650c0",13],
   "src/game/enemies.js": ["328cf4810484",32],
-  "src/game/extras.js": ["724406e069b7",13],
+  "src/game/extras.js": ["86f90cd228de",13],
   "src/game/falas.js": ["064791dfa801",5],
   "src/game/falas_idx.js": ["6d5422b1851d",11],
   "src/game/icons.js": ["c11f40f88951",12],
