@@ -6,21 +6,24 @@ import { Actor } from '../models/monsters.js';
 import { Enemy, Barao } from './enemies.js';
 import { makeFire } from '../gfx/sky.js';
 import { Vila, TIPS_VILA, LOCK_VILA } from './story_vila.js';
+import { Quartel, TIPS_QUARTEL, LOCK_QUARTEL } from './story_quartel.js';
 
+const CAPITULOS = { quartel: Quartel, vila: Vila };
 export const TIPS = {
+  quartel: TIPS_QUARTEL,
   quinta: 'Novembro de 1998. A Inês fez o turno do irmão. Há três noites que ninguém a vê.', mansao: 'Eles não vêem. Ouvem. Agachado, os teus passos quase não fazem barulho.', noite: 'De noite, o jardim da estufa abre-se. Quem lá dorme também.',
   cave: 'Os três altifalantes de bronze chamavam o Barão à ração.', alva: 'Duzentas e doze pessoas.', vila: TIPS_VILA,
 };
 export const LOCKMSG = {
   corrente: 'Uma corrente da grossura do meu pulso. Do outro lado, alguém pede pão com muita educação.', energia: 'Porta eléctrica. Não há corrente na cave.', som: 'Uma fechadura que só abre com som. A consola fica ao lado.', barao: 'Estore blindado. Fecha por dentro do canil.', arena: 'Fechou-se atrás de mim.',
-  cadeado: 'Cadeado novo. Alguém fechou o portão depois de eu entrar.', jardim: 'Encravado. Talvez do outro lado, ou mais tarde.', chave_corvo: 'Trancada. Há um corvo gravado na fechadura.', chave_lua: 'Trancada. Há uma lua gravada na fechadura.', chave_cave: 'Portão de aço, fechadura nova. Desce para a cave.', ...LOCK_VILA,
+  cadeado: 'Cadeado novo. Alguém fechou o portão depois de eu entrar.', jardim: 'Encravado. Talvez do outro lado, ou mais tarde.', chave_corvo: 'Trancada. Há um corvo gravado na fechadura.', chave_lua: 'Trancada. Há uma lua gravada na fechadura.', chave_cave: 'Portão de aço, fechadura nova. Desce para a cave.', ...LOCK_VILA, ...LOCK_QUARTEL,
 };
 const LOCK_ITEM = { corrente: 'alicate' };
 export const keyOf = l => LOCK_ITEM[l] || l;
 const QZ = 'QuimZé:', IN = 'Inês:', DL = 'Dra. Leal:';
 
 export class Story {
-  constructor(game) { this.g = game; this.tips = TIPS; this.trancas = LOCKMSG; this.inicio = 'quinta'; }
+  constructor(game) { this.g = game; this.tips = TIPS; this.trancas = LOCKMSG; this.inicio = 'quartel'; }
   // o que cada campanha pode mudar
   prepara() { } porta() { return false; } rotulo() { return null; } fica() { return false; }
   final() { const s = this.g.S.flags.ines_salva; return s ? ['Os nomes', 'O QuimZé e a Inês leram duzentos e doze nomes ao microfone da Rádio Valdrava, às sete e meia da manhã. Demorou onze minutos. Um a um, deitaram-se todos à porta de casa. A Orfeu desmentiu antes do fim.'] : ['Duzentos e treze', 'O QuimZé leu a lista da irmã até ao último nome, e depois disse mais um. Os jornais falaram numa fuga de gás. Quem tinha o rádio ligado nessa manhã sabe que não foi.']; }
@@ -29,7 +32,7 @@ export class Story {
   say(t, s = 2.8, who) { this.g.ui.sub(t, s, who); }
   // --- ao preparar uma zona (antes de se ver)
   enter(id) {
-    const g = this.g, F = g.S.flags, Z = g.zone; this.esc = null; this.boss = null; this.ines = null; this.cd = {}; this.sumN = 0; this.floorT = 0; this.vila = id === 'vila' ? new Vila(this) : null; this.vila?.enter();
+    const g = this.g, F = g.S.flags, Z = g.zone; this.esc = null; this.boss = null; this.ines = null; this.cd = {}; this.sumN = 0; this.floorT = 0; this.cap = CAPITULOS[id] ? new CAPITULOS[id](this) : null; this.cap?.enter();
     if (id === 'mansao' && F.lua) this.stalker(0);
     if (id === 'cave') {
       const c = Z.room.celas; if (!F.barao && c.inesPos) { const a = this.ines = new Actor('ines', c, {}); a.root.position.set(c.inesPos[0], 0, c.inesPos[1]); Z.scene.add(a.root); if (F.ines_salva) a.play('sit'); }
@@ -40,7 +43,7 @@ export class Story {
   }
   // --- já dentro da zona, com imagem
   arrive(id) {
-    const g = this.g, F = g.S.flags; if (this.vila) return this.vila.arrive();
+    const g = this.g, F = g.S.flags; if (this.cap) return this.cap.arrive();
     if (id === 'quinta' && !F.intro) { F.intro = 1; return g.cine.play('chegada').then(() => { this.obj('Procura a Inês. A ambulância ficou na estrada da quinta.'); g.after(1.5, () => g.ui.toast(g.inp.touch ? 'Esquerda: andar. Direita: olhar.' : 'WASD andar, rato olhar, E interagir', null, g.inp.touch ? 'Empurra o manípulo até ao fim para correr.' : 'Shift corre, C agacha.')); }); }
     if (id === 'mansao' && !F.mans) { F.mans = 1; return g.cine.play('entrada').then(() => { this.obj('A Inês está na cave. Encontra maneira de lá chegar.'); this.say('Nunca lhe disse como me chamo.', 3); }); }
     if (id === 'noite' && !F.noite) { F.noite = 1; g.after(1, () => { g.lightning(); this.say('Três horas lá dentro e já é noite fechada.', 3); this.say('O armário das armas fica no estábulo. A estufa, para lá do jardim.', 4); }); }
@@ -58,7 +61,7 @@ export class Story {
     const g = this.g, e = g.enx, p = g.pl.pos; if (!e || g.zone.id !== 'mansao' || g.safe || e.state === 'down') { this.floorT = 0; return; } if (this.piso(e.x) === this.piso(p.x)) { this.floorT = 0; return; } this.floorT += dt; const pr = g.room?.id?.startsWith('escada'); if (this.floorT < 9 || pr) return; this.floorT = 0; const r = g.zone.room[this.piso(p.x) ? 'escada1' : 'escada0']; if (Math.hypot(r.cx - p.x, r.z1 - p.z) < 6) { this.floorT = 5; return; } e.x = r.cx + (this.piso(p.x) ? 1.3 : -1.3); e.z = r.z1 - .9; e.path = null; e.room = r; e.a.setRoom(r); e.home = [e.x, e.z + 3]; e.set('investigate'); e.goal = [p.x, p.z]; e.hu = 12; AU.play('stepbig', { k: 2, v: 1, p: e.pos() }); AU.play('growl', { quem: 'mutante', k: 3, v: 1, p: e.pos(), occ: 1, max: 60 });
   }
   update(dt) {
-    const g = this.g, F = g.S.flags, Z = g.zone, p = g.pl.pos; if (this.vila) return this.vila.update(dt); this.follow(dt);
+    const g = this.g, F = g.S.flags, Z = g.zone, p = g.pl.pos; if (this.cap) return this.cap.update(dt); this.follow(dt);
     if (Z.id === 'quinta' && !F.primeiro && g.room?.id === 'estabulo') { const e = g.enemies.find(q => q.id === 'q_z1'); if (e && e.state === 'feed' && e.dist() < 5.6 && Z.los(p, e)) { F.primeiro = 1; g.cine.play('primeiro', { e }); return; } if (e?.state === 'dead' || e?.state === 'chase') F.primeiro = 1; }
     if (this.ines) { const a = this.ines.root, I = this.ines; if (Z.id === 'alva') { const dx = p.x - a.position.x, dz = p.z - a.position.z, d = Math.hypot(dx, dz); a.rotation.y = Math.atan2(dx, dz); const s = d > 2.2 ? Math.min(3.4, d * .8) : 0; if (s) { const q = { x: a.position.x + dx / d * s * dt, z: a.position.z + dz / d * s * dt }; Z.collide(q, .25); a.position.x = q.x; a.position.z = q.z; } a.position.y = Z.groundY(a.position.x, a.position.z); I.play(s > 1.6 ? 'run' : s > .1 ? 'walk' : 'idle'); I.speed = s; const r = Z.roomAt(a.position.x, a.position.z); if (r) I.setRoom(r); a.visible = true; } else { const near = Math.hypot(p.x - a.position.x, p.z - a.position.z) < 6; if (!F.ines_salva && near) { const t = Math.atan2(p.x - a.position.x, p.z - a.position.z); a.rotation.y += Math.sin(t - a.rotation.y) * dt * 2; } a.visible = Z.vis?.has(I.room); } if (a.visible) I.pose(dt); }
     if (this.fires && Z.id === 'alva') { this.smk -= dt; if (this.smk <= 0) { this.smk = .22; const f = this.fires[Math.random() * this.fires.length | 0]; g.parts.emit({ x: f[0], y: f[1] + 2, z: f[2], vy: 3 + Math.random() * 2, vx: 1.2, l: 7, s: 1.6, gs: 1.1, r: .05, gr: .045, b: .045, a: .5, fi: 1 }); } }
@@ -66,7 +69,7 @@ export class Story {
     for (const k in this.cd || {}) if (this.cd[k] > 0) { this.cd[k] -= dt; if (this.cd[k] <= 0 && this.boss?.state !== 'dead') AU.play('sw', { v: .8 }); }
   }
   trig(id) {
-    const g = this.g, F = g.S.flags, Z = g.zone; if (F[id] && !['t_barao', 'fim', 'fim_tunel', 't_fuga'].includes(id)) return; F[id] = 1; if (this.vila) return this.vila.trig(id);
+    const g = this.g, F = g.S.flags, Z = g.zone; if (F[id] && !['t_barao', 'fim', 'fim_tunel', 't_fuga'].includes(id)) return; F[id] = 1; if (this.cap) return this.cap.trig(id);
     switch (id) {
       case 't_estrada': this.say('A ambulância dela. Portas abertas, motor frio.', 3.2); this.say('Inês?', 1.6, QZ); break;
       case 't_patio': AU.play('crow', { k: 0, v: .6 }); this.say('O guarda ainda tem a pistola na mão. Não chegou a usá-la.', 3.6); this.obj('Entra na mansão.'); break;
@@ -81,7 +84,7 @@ export class Story {
   }
   wakeBy(id, k) { const g = this.g; for (const e of g.enemies) if (e.o.wake === id && e.state === 'fake') g.after((k ?? .5) + Math.random() * .5, () => e.state === 'fake' && e.wake()); }
   picked(id, k) { // apanhar itens dispara acontecimentos
-    const g = this.g, F = g.S.flags; this.wakeBy(id); if (this.vila) return this.vila.picked(k);
+    const g = this.g, F = g.S.flags; this.wakeBy(id); if (this.cap) return this.cap.picked(k);
     switch (k) {
       case 'pistola': g.after(.6, () => this.say('Fiz a tropa. As mãos ainda se lembram.', 3)); break;
       case 'chave_casa': F.chave_casa_ok = 1; g.spawnCond(); g.after(1.4, () => { AU.play('shriek', { quem: 'mastim', tom: .82, v: 1, r: .7, p: { x: -19, y: 1, z: 7 }, max: 90, occ: 1 }); this.say('Um cão. Um cão enorme, no pátio.', 3); }); this.obj('Volta ao pátio e abre a porta da mansão.'); break;
@@ -96,7 +99,7 @@ export class Story {
     if ((k === 'reagente_a' || k === 'reagente_b') && g.inv.key('reagente_a') && g.inv.key('reagente_b')) { g.ui.toast('Tens os dois reagentes', k, 'Combina-os no separador Chaves.'); this.obj('Combina os reagentes e leva o soro à Inês.'); }
   }
   read(id) { // documentos que mudam o rumo
-    const g = this.g, F = g.S.flags; this.wakeBy(id, .9); if (this.vila) return this.vila.read(id); const T = { guarda: 'Procura a chave da mansão na casa do caseiro.', caseiro2: 'A chave da mansão está no estábulo, na parede do fundo.', mordomo: 'Encontra a cantiga no quarto da Rosa: Quarto 1, lá em cima.', cantiga: 'Põe as três rodas da lareira do salão na ordem da cantiga.', henrique: 'Toca a cantiga na caixa de música.', vilhena: 'Abre o cofre do escritório com o ano da primeira pedra.' }; const done = { guarda: F.chave_casa_ok, caseiro2: F.chave_casa_ok, mordomo: F.rodas, cantiga: F.rodas, henrique: F.lua, vilhena: F.cofre }; if (T[id] && !done[id]) this.obj(T[id]); const R = { projecto: ['Duas crianças. Eu e a Inês. A chamada era uma armadilha.', 4], socorro: ['Claro que vim.', 2.4], caseiro3: ['A Ronda é o doutor. O dono da casa.', 3], cantiga: ['Eu conheço isto. A mãe cantava-nos isto.', 3.4], lapide: ['Rosa e os meninos. Eu sou um dos meninos.', 3.8], formula: ['«Meus filhos.» Ele escreveu «meus filhos».', 3.8], ambulancia: ['Era o meu turno. Foi ela por mim.', 3], caseiro: ['Osvaldo…', 2] }[id]; if (id === 'formula') F.pai = 1; if (R && !F['li_' + id]) { F['li_' + id] = 1; g.after(.5, () => this.say(...R)); }
+    const g = this.g, F = g.S.flags; this.wakeBy(id, .9); if (this.cap) return this.cap.read(id); const T = { guarda: 'Procura a chave da mansão na casa do caseiro.', caseiro2: 'A chave da mansão está no estábulo, na parede do fundo.', mordomo: 'Encontra a cantiga no quarto da Rosa: Quarto 1, lá em cima.', cantiga: 'Põe as três rodas da lareira do salão na ordem da cantiga.', carta: 'Toca a cantiga na caixa de música.', vilhena: 'Abre o cofre do escritório com o ano da primeira pedra.' }; const done = { guarda: F.chave_casa_ok, caseiro2: F.chave_casa_ok, mordomo: F.rodas, cantiga: F.rodas, carta: F.lua, vilhena: F.cofre }; if (T[id] && !done[id]) this.obj(T[id]); const R = { projecto: ['Duas crianças. Eu e a Inês. A chamada era uma armadilha.', 4], socorro: ['Claro que vim.', 2.4], caseiro3: ['A Ronda é o doutor. O dono da casa.', 3], cantiga: ['Eu conheço isto. A mãe cantava-nos isto.', 3.4], lapide: ['Rosa e os meninos. Eu sou um dos meninos.', 3.8], formula: ['«Meus filhos.» Ele escreveu «meus filhos».', 3.8], ambulancia: ['Era o meu turno. Foi ela por mim.', 3], caseiro: ['Osvaldo…', 2] }[id]; if (id === 'formula') F.pai = 1; if (R && !F['li_' + id]) { F['li_' + id] = 1; g.after(.5, () => this.say(...R)); }
   }
   soro() { const g = this.g; if (g.S.flags.soro) return; g.S.flags.soro = 1; g.after(.4, () => this.say('Uma dose. Uma pessoa.', 3)); this.obj('Leva o soro à Inês, na cela 3.'); }
   power() { const g = this.g; AU.play('power', { v: 1 }); g.flashK = .3; for (const r of g.zone.rooms) if (!r.elec.base) { r.elec.base = 1; r.elec.v = 0; } }
@@ -110,12 +113,12 @@ export class Story {
   unlock(id, open = 1) { const g = this.g, d = g.zone.door[id]; if (!d) return; g.S.doors[id] = { u: 1, o: open }; d.lock = null; if (open && d.target <= 0) { d.toggle(g.pl.pos.x, g.pl.pos.z, 1); g.doorSound(d); } }
   // etiqueta dinâmica (null = esconder)
   label(i) {
-    const F = this.g.S.flags; if (this.vila) return this.vila.label(i); switch (i.id) {
+    const F = this.g.S.flags; if (this.cap) return this.cap.label(i); switch (i.id) {
       case 'rodas': return F.rodas ? null : i.label; case 'caixa_musica': return F.lua ? null : i.label; case 'cofre': return F.cofre ? null : i.label; case 'circuito': return F.energia ? null : F.fus ? 'Quadro do gerador' : 'Quadro do gerador, sem fusível'; case 'valvulas': return F.valvulas ? null : i.label; case 'consola_som': return F.som ? null : i.label; case 'frigo': return F.frigo ? null : i.label; case 'armario_armas': return F.arm ? null : i.label; case 'ines': return F.barao ? null : i.label;
       case 'porta_casa': return this.g.zone.id === 'alva' ? null : this.g.zone.id === 'noite' ? 'Entrar na mansão' : i.label; case 'portao': return this.g.zone.id === 'noite' ? i.label : null; case 'ress0': case 'ress1': case 'ress2': return !this.boss || ['dead', 'sleep'].includes(this.boss.state) || this.cd?.[i.id] > 0 ? null : i.label; default: return i.label; }
   }
   use(i) {
-    const g = this.g, F = g.S.flags, ui = g.ui, say = (t, s) => this.say(t, s || 2.8); const pz = (fn, ...a) => { g.pause('puzzle'); fn.call(PZ, ui, ...a); }; const back = f => r => { g.resume(); if (r) f(r); }; if (this.vila && !['gravar', 'arca'].includes(i.id)) return this.vila.use(i);
+    const g = this.g, F = g.S.flags, ui = g.ui, say = (t, s) => this.say(t, s || 2.8); const pz = (fn, ...a) => { g.pause('puzzle'); fn.call(PZ, ui, ...a); }; const back = f => r => { g.resume(); if (r) f(r); }; if (this.cap && !['gravar', 'arca'].includes(i.id)) return this.cap.use(i);
     switch (i.id) {
       // quinta
       case 'carro': if (g.zone.id === 'alva') break; say(g.zone.id === 'noite' ? 'Com o portão fechado, não vou a lado nenhum.' : 'Não saio daqui sem ela.'); break;

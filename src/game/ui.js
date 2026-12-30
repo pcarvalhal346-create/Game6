@@ -28,8 +28,9 @@ export class UI {
   cross(g, vis) { if (this._cg !== (g | 0)) { this._cg = g | 0; this.q.cross.style.setProperty('--g', g.toFixed(0) + 'px'); } if (this._cv !== vis) { this._cv = vis; this.q.cross.classList.toggle('no', !vis); } }
   toast(t, k, d) { const e = el('div', '', (k ? `<img src="${this.icon(k)}" alt="">` : '') + `<span>${t}${d ? `<small>${d}</small>` : ''}</span>`); const T = this.q.toast; T.append(e); while (T.children.length > 3) T.firstChild.remove(); setTimeout(() => e.classList.add('out'), d ? 4200 : 2300); setTimeout(() => e.remove(), d ? 4800 : 2900); }
   place(t, s) { const p = this.q.place; p.innerHTML = t + (s ? `<small>${s}</small>` : ''); p.classList.add('on'); clearTimeout(this._pl); this._pl = setTimeout(() => p.classList.remove('on'), 3200); }
-  sub(t, s = 3.5, who) { this.subQ = this.subQ || []; this.subQ.push([t, s, who]); if (!this._sq) this.nextSub(); }
-  nextSub() { const n = this.subQ.shift(); if (!n) { this._sq = 0; this.q.sub.textContent = ''; return; } this.q.sub.innerHTML = (n[2] ? `<b>${n[2]}</b> ` : '') + n[0]; const d = FALA.diz(n[0], n[2]); this._sq = d ? Math.max(n[1], d + .3) : n[1]; const p = this.subQ[0]; if (p && d) FALA.prepara(p[0], p[2]); }
+  sub(t, s = 3.5, who, pos) { this.subQ = this.subQ || []; this.subQ.push([t, s, who, pos]); if (!this._sq) this.nextSub(); }
+  nextSub() { const n = this.subQ.shift(); if (!n) { this._sq = 0; this.q.sub.textContent = ''; return; } this.q.sub.innerHTML = (n[2] ? `<b>${n[2]}</b> ` : '') + n[0]; const d = FALA.diz(n[0], n[2], n[3]); this._sq = d ? Math.max(n[1], d + .3) : n[1]; const p = this.subQ[0]; if (p && d) FALA.prepara(p[0], p[2]); }
+  fala() { return !!(this._sq || this.subQ?.length); }
   clearSubs() { this.subQ = []; this._sq = 0; this.q.sub.textContent = ''; FALA.cala(); }
   struggle(on) { $('#struggle').classList.toggle('on', on); } boss(v) { const b = $('#boss'); b.classList.toggle('on', v !== null); if (v !== null) $('u', b).style.width = v * 100 + '%'; } timer(s) { const t = $('#timer'); t.textContent = s === null ? '' : `${s / 60 | 0}:${String(Math.ceil(s) % 60).padStart(2, '0')}`; }
   fade(on, ms = 500) { const b = this.q.black; b.style.transitionDuration = ms + 'ms'; b.classList.toggle('on', on); return new Promise(r => setTimeout(r, ms + 30)); }

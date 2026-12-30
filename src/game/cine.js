@@ -9,6 +9,7 @@ import { clamp, damp, lerp, smooth, angDiff } from '../util.js';
 import { V, head, at, vig, title, LOGO } from './planos.js';
 import { CENAS_INES } from './cine_ines.js';
 import { CENAS_VILA } from './cine_vila.js';
+import { CENAS_QUARTEL } from './cine_quartel.js';
 
 const QZ = 'QuimZé:', IN = 'Inês:', HV = 'Altifalante:', DL = 'Dra. Leal:';
 const mix3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
@@ -31,7 +32,7 @@ export class Cine {
     run.busy = 0; ui.fade(false, 700); await fin; await this.finish();
   }
   next() {
-    const run = this.run; run.i++; run.t = 0; const s = run.s.shots[run.i]; if (!s) { this.end(); return; } this.shot = s; this.first = 1; this.g.ui.clearSubs(); this.g.ui.q.place.classList.remove('on'); const L = [s.sub].flat(1).length ? (Array.isArray(s.sub?.[0]) ? s.sub : s.sub ? [s.sub] : []) : []; let soma = 0, voz = 0; for (const q of L) { const d = FALA.dura(q[0], q[2]); if (d) voz = 1; soma += d ? Math.max(q[1] || 3, d + .3) : q[1] || 3; this.g.ui.sub(q[0], q[1] || 3, q[2]); } if (voz && soma > s.t) s.t = soma; /* o plano espera pelo fim da fala */ run.ev = (s.ev || []).map(e => [...e]); this.tv.innerHTML = s.tv ? `<b>${s.tv}</b><i>REC</i><span>ORFEU · ${this.g.S.camp === 'ines' ? '15' : '17'}-11-98</span>` : ''; this.tv.classList.toggle('on', !!s.tv); if (s.tv) AU.play('static', { v: .3 }); s.on?.(this); this.g.gcut = 1; if (s.cut) this.g.fx.fade = 0;
+    const run = this.run; run.i++; run.t = 0; const s = run.s.shots[run.i]; if (!s) { this.end(); return; } this.shot = s; this.first = 1; this.g.ui.clearSubs(); this.g.ui.q.place.classList.remove('on'); const L = [s.sub].flat(1).length ? (Array.isArray(s.sub?.[0]) ? s.sub : s.sub ? [s.sub] : []) : []; let soma = 0, voz = 0; for (const q of L) { const d = FALA.dura(q[0], q[2]); if (d) voz = 1; soma += d ? Math.max(q[1] || 3, d + .3) : q[1] || 3; this.g.ui.sub(q[0], q[1] || 3, q[2]); } if (voz && soma > s.t) s.t = soma; /* o plano espera pelo fim da fala */ run.ev = (s.ev || []).map(e => [...e]); this.tv.innerHTML = s.tv ? `<b>${s.tv}</b><i>REC</i><span>ORFEU · 15-11-98</span>` : ''; this.tv.classList.toggle('on', !!s.tv); if (s.tv) AU.play('static', { v: .3 }); s.on?.(this); this.g.gcut = 1; if (s.cut) this.g.fx.fade = 0;
   }
   end() { const r = this.run; if (!r || r.out) return; r.out = 1; r.done(); }
   async finish() {
@@ -52,7 +53,7 @@ export class Cine {
 }
 const BOCA = { quimze: 'QuimZé', ines: 'Inês' }; // quem mexe a boca com que voz
 export const SCENES = {
-  ...CENAS_INES, ...CENAS_VILA,
+  ...CENAS_INES, ...CENAS_VILA, ...CENAS_QUARTEL,
   // ---------------------------------------------------------------- chegada à quinta
   chegada(c) {
     const q = c.act('quimze', -21.9, 39.9, 1.9); q.eye = [0, 0]; const sol = [2.2, 1.45, .8];

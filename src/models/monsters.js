@@ -14,7 +14,7 @@ const QN = ['t1', 't2', 't3']; // cauda dos quadrúpedes ocupa 18..20
 const V = (a = 0, b = 0, c = 0) => new THREE.Vector3(a, b, c), UP = V(0, 1, 0);
 // tipo -> malha, escala, peles possíveis (pele, camisa, calças)
 export const KIND = {
-  zumbi: { f: ['zcaseiro', 'zmordomo', 'zaldeao', 'zcriada'], bump: 1, rough: 1 }, socorrista: { f: ['zsocorro'], bump: 1, rough: 1 }, ines: { f: ['ines'], bump: 1, rough: 1, live: 1 }, quimze: { f: ['quimze'], bump: 1, rough: 1, live: 1 },
+  zumbi: { f: ['zcaseiro', 'zmordomo', 'zaldeao', 'zcriada'], bump: 1, rough: 1 }, socorrista: { f: ['zsocorro'], bump: 1, rough: 1 }, chico: { f: ['zbombeiro'], bump: 1, rough: 1 }, zines: { f: ['zines'], bump: 1, rough: 1 }, carpideira: { f: ['zcarpideira'], bump: 1, rough: 1 }, sineiro: { f: ['zsineiro'], bump: 1, rough: 1 }, ines: { f: ['ines'], bump: 1, rough: 1, live: 1 }, leal: { f: ['leal'], bump: 1, rough: 1, live: 1 }, quimze: { f: ['quimze'], bump: 1, rough: 1, live: 1 },
   mutante: { f: ['mutante'], bump: 1, rough: 1, tall: 1 }, mastim: { f: ['mastim'], bump: 1, rough: 1, quad: 1 },
 };
 // variações baratas de cor: [camisa, calças, cabelo]
