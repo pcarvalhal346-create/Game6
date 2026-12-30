@@ -7,5 +7,5 @@ import { quartel } from './quartel.js';
 import { capa } from './capa.js';
 import { comInes } from './ines.js';
 import { comMerc } from './merc.js';
-export const ZONES = { quartel, quinta: () => quinta('dia'), mansao, noite: () => quinta('noite'), cave, alva: () => quinta('alva'), vila, capa };
-export const zona = (id, camp) => camp === 'merc' ? comMerc(id, ZONES[id]()) : camp === 'ines' ? comInes(id, ZONES[id]()) : ZONES[id](); // a Inês passa pelos mesmos sítios, dois dias antes
+export const ZONES = { quartel, quinta: () => quinta('dia'), mansao, noite: () => quinta('noite'), cave, alva: () => quinta('alva'), vila: () => vila('noite'), capa };
+export const zona = (id, camp) => camp === 'merc' ? comMerc(id, id === 'vila' ? vila('dia') : ZONES[id]()) : camp === 'ines' ? comInes(id, ZONES[id]()) : ZONES[id](); // a Inês passa pelos mesmos sítios, dois dias antes
