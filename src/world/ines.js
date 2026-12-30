@@ -59,7 +59,7 @@ const PLANO = {
   // ---------------------------------------------------------------- a cave, pelo túnel
   cave: {
     def: { start: { x: 30.6, z: 11.66, ry: PI / 2 }, spawns: { tunel: { x: 30.6, z: 11.66, ry: PI / 2 } }, kinds: ['zumbi:0', 'zumbi:2', 'zumbi:3', 'socorrista', 'mastim'] },
-    portas: { c_tun: { lock: 'manivela' }, c_esc: { lock: 'i_esc' } },
+    portas: { c_tun: { lock: 'manivela' }, c_esc: { lock: 'i_esc' }, c_lab: { lock: null }, c_cel: { lock: 'energia' } },
     salas: {
       tunel(r) { r.doc('i_tunel', r.x1 - 4.6, .02, r.cz + .3, 1.2); r.item('i_tu1', 'frasco', r.x0 + 4.2, .02, r.cz - .7, 2); },
       arena(r, g) {

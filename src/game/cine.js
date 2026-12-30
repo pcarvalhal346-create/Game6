@@ -10,6 +10,8 @@ import { V, head, at, vig, title, LOGO } from './planos.js';
 import { CENAS_INES } from './cine_ines.js';
 import { CENAS_VILA } from './cine_vila.js';
 import { CENAS_CASA } from './cine_casa.js';
+import { CENAS_MANSAO } from './cine_mansao.js';
+import { CENAS_CAVE } from './cine_cave.js';
 import { CENAS_QUARTEL } from './cine_quartel.js';
 
 const QZ = 'QuimZé:', IN = 'Inês:', HV = 'Altifalante:', DL = 'Dra. Leal:';
@@ -59,10 +61,10 @@ export const SCENES = {
   chegada(c) {
     const q = c.act('quimze', -21.9, 39.9, 1.9); q.eye = [0, 0]; const sol = [2.2, 1.45, .8];
     return { shots: [
-      { t: 6.2, a: [-33, 5.6, 47.5], b: [-27.4, 3.0, 45.6], la: [-14, 2.2, 36], lb: [-15.5, 1.6, 37.5], f: [40, 34], dof: .25, on() { title(c, 'Quinta da Surdina', 'Valdrava, Novembro de 1998'); AU.play('bird', { v: .3 }); } },
-      { t: 5.2, a: () => at(q, 1.75, 1.66, .5), b: () => at(q, 1.25, 1.67, .28), la: () => head(q, .06), f: 30, dof: 1, on() { c.key(0, [-23.5, 2.6, 42.4], sol, 7); q.look = [.25, .05]; }, up(k) { q.look[0] = lerp(.45, -.05, smooth(.2, .7, k)); }, sub: [['Era o meu turno. A Inês fez-me o favor.', 2.6, QZ], ['Há três noites que não volta.', 2.3, QZ]] },
-      { t: 6.0, a: [-20.6, .55, 41.3], b: [-13.0, .75, 39.4], la: [-14, 1.2, 37.2], lb: [-6.6, 1.35, 33.8], f: 38, dof: .5, on() { c.walk(q, -9.5, 35.4, 1.45); }, sub: [['A vila está vazia. Luzes acesas, mesas postas.', 3, QZ], ['Subiram todos para aqui.', 2.2, QZ]] },
-      { t: 5.4, a: [-9.2, 1.5, 36.4], b: [-7.4, 1.35, 35.0], la: [-5.2, 1.1, 33.2], f: [44, 36], dof: .7, on() { q.root.position.set(-11, 0, 36.8); q.go = null; AU.play('static', { v: .35 }); c.key(1, [-5.2, 1.7, 33.0], (k, t) => Math.sin(t * 7) > .2 ? [2.4, .2, .12] : [.1, .02, .02], 6); }, sub: [['A ambulância ficou.', 2.1, QZ], ['Ela não.', 2, QZ]] },
+      { t: 6.2, a: [-33, 5.6, 47.5], b: [-27.4, 3.0, 45.6], la: [-14, 2.2, 36], lb: [-15.5, 1.6, 37.5], f: [40, 34], dof: .25, on() { title(c, 'Quinta da Surdina', 'Domingo, 15 de Novembro de 1998, 07:05'); AU.play('bird', { v: .3 }); } },
+      { t: 5.2, a: () => at(q, 1.75, 1.66, .5), b: () => at(q, 1.25, 1.67, .28), la: () => head(q, .06), f: 30, dof: 1, on() { c.key(0, [-23.5, 2.6, 42.4], sol, 7); q.look = [.25, .05]; }, up(k) { q.look[0] = lerp(.45, -.05, smooth(.2, .7, k)); }, sub: [['Vínhamos aqui aos domingos, com o pai.', 2.6, QZ], ['Nunca nos deixou descer à cave.', 2.3, QZ]] },
+      { t: 6.0, a: [-20.6, .55, 41.3], b: [-13.0, .75, 39.4], la: [-14, 1.2, 37.2], lb: [-6.6, 1.35, 33.8], f: 38, dof: .5, on() { c.walk(q, -9.5, 35.4, 1.45); }, sub: [['As pegadas vêm todas da vila.', 2.4, QZ], ['Nenhuma volta para trás.', 2.2, QZ]] },
+      { t: 5.4, a: [-9.2, 1.5, 36.4], b: [-7.4, 1.35, 35.0], la: [-5.2, 1.1, 33.2], f: [44, 36], dof: .7, on() { q.root.position.set(-11, 0, 36.8); q.go = null; AU.play('static', { v: .35 }); c.key(1, [-5.2, 1.7, 33.0], (k, t) => Math.sin(t * 7) > .2 ? [2.4, .2, .12] : [.1, .02, .02], 6); }, sub: [['A ambulância dela.', 2.1, QZ], ['Sem ela.', 2, QZ]] },
       { t: 6.0, a: [-3.1, 1.1, 24.6], b: [-3.0, 1.5, 21.4], la: [-.6, 3.4, 0], lb: [0, 5.4, 0], f: [38, 32], dof: .2, on() { AU.play('crow', { v: .6 }); AU.play('bell', { v: .35, d: 2.2, r: .7 }); }, ev: [[2.4, () => title(c, LOGO)]] },
     ], end() { const p = c.g.zone.def.start; c.g.pl.place(p.x, p.z, p.ry); } };
   },
@@ -72,8 +74,8 @@ export const SCENES = {
     return { shots: [
       { t: 4.2, a: () => { const h = Math.atan2(c.g.pl.pos.x - x, c.g.pl.pos.z - z) - f; return P(3.0, 1.25, h); }, b: () => { const h = Math.atan2(c.g.pl.pos.x - x, c.g.pl.pos.z - z) - f; return P(2.3, 1.1, h); }, la: P(.1, .75, 0), f: 34, dof: .9, on() { c.key(0, P(1.7, 2.1, -1.2), [2.6, 1.5, .7], 5); c.key(1, P(2.2, 1.6, 2.6), [.35, .5, .7], 5); AU.play('flesh', { k: 2, v: .7 }); AU.play('flesh', { k: 2, v: .6, d: 1.3 }); AU.play('flesh', { k: 2, v: .7, d: 2.7 }); } },
       { t: 4.8, a: () => { const h = head(a, .04); return [h[0] + Math.sin(f + 1.35) * .95, h[1] + .10, h[2] + Math.cos(f + 1.35) * .95]; }, la: () => head(a, .05), f: [30, 24], dof: 1, hand: .6, up(k) { a.look[0] = 1.75 * smooth(.18, .72, k); a.eye = k > .6 ? [.1, 0] : null; if (k > .2 && a.anim === 'feed') a.t += .0; }, ev: [[.7, () => { AU.play('piano', { v: .7, r: .5, bus: 'mus' }); }], [2.9, () => AU.play('alert', { k: 3, v: .9 })]] },
-      { t: 2.0, a: () => at(q, 1.05, 1.62, .35), la: () => head(q, .05), f: 28, dof: 1, on() { c.key(0, at(q, 1.6, 2.1, -.8), [2.2, 1.3, .65], 5); q.look = [0, .05]; }, sub: ['Osvaldo? Sou eu, o QuimZé.', 1.9, QZ] },
-      { t: 2.6, a: P(1.9, .7, .75), b: P(2.3, .95, .6), la: () => head(a, 0), f: 36, dof: .8, hand: .9, on() { a.look[0] = 0; a.play('kneel'); AU.play('moan', { k: 6, v: 1 }); }, ev: [[1.0, () => { a.alert = 1; a.play('idle'); }]] },
+      { t: 2.0, a: () => at(q, 1.05, 1.62, .35), la: () => head(q, .05), f: 28, dof: 1, on() { c.key(0, at(q, 1.6, 2.1, -.8), [2.2, 1.3, .65], 5); q.look = [0, .05]; }, sub: ['Osvaldo? Sou eu. O Joaquim, o do doutor.', 2.6, QZ] },
+      { t: 2.6, a: P(1.9, .7, .75), b: P(2.3, .95, .6), la: () => head(a, 0), f: 36, dof: .8, hand: .9, on() { a.look[0] = 0; a.play('kneel'); AU.play('moan', { k: 6, v: 1 }); }, sub: ['Menino… Joaquim… não faça barulho…', 3.2, 'Osvaldo:'], ev: [[1.0, () => { a.alert = 1; a.play('idle'); }]] },
     ], end() { a.eye = null; a.look[0] = 0; e.set('rise', .9); e.aware = 2; } };
   },
   // ---------------------------------------------------------------- a porta fecha-se
@@ -82,8 +84,8 @@ export const SCENES = {
       { t: 5.0, a: [r.x1 - 1.0, 2.9, r.cz - 2.2], b: [r.x1 - 1.5, 2.3, r.cz - 1.2], la: [0, 1.3, -1.2], lb: [0, 1.35, -2.6], f: 40, dof: .4, on() { AU.play('door_wood', { k: 2, v: 1 }); c.walk(q, 0, -3.4, 1.15); c.key(0, [.4, 2.6, -.8], [1.6, 1.5, 1.7], 7); } },
       { t: 3.2, a: () => at(q, 1.35, 1.6, .5), b: () => at(q, 1.05, 1.62, .4), la: () => head(q, .05), f: 30, dof: 1, on() { c.key(0, [-1.6, 2.5, -5], [2.4, 1.45, .75], 6); }, ev: [[.9, () => { AU.play('boom', { v: .8 }); AU.play('locked', { v: 1, d: .25 }); g.pl.shake = .5; r.elec.fl = 1; }], [1.2, () => { q.look = [1.2, 0]; }]] },
       { t: 3.0, a: [.5, 1.55, -4.6], b: [.3, 1.5, -3.9], la: [0, 1.4, 0], f: 36, dof: .5, on() { q.root.position.set(.25, 0, -2.6); q.root.rotation.y = 0; q.look = [0, 0]; }, sub: ['Trancou-se. Sozinha.', 2.4, QZ] },
-      { t: 6.8, ...vig('CAM 01 · ÁTRIO', [r.x0 + .7, r.h - .7, r.cz - 2.6], [.2, .7, -2.4], [.5, .9, -2.0]), on() { q.root.position.set(.1, 0, -2.4); q.root.rotation.y = Math.PI; }, up(k, t) { q.look = [Math.sin(t * .9) * .9, -.15 - .2 * smooth(.5, .8, k)]; }, sub: [['Fui eu que a fechei, Sr. Salgueiro. Eles já vinham a caminho.', 3.4, HV], ['Dra. Marta Leal, Laboratórios Orfeu. Estou presa na cave.', 3.2, HV]] },
-      { t: 5.0, a: [0, 1.3, -3], b: [0, 1.9, -5.4], la: [0, 1.7, -12], lb: [0, 2.6, -12], f: [44, 38], dof: .2, on() { q.look = [0, 0]; q.root.position.set(0, 0, -2); g.lightning(); }, sub: ['A sua irmã também.', 2.4, DL], ev: [[2.6, () => AU.play('moan', { k: 6, v: .5, r: .8 })]] },
+      { t: 6.8, ...vig('CAM 01 · ÁTRIO', [r.x0 + .7, r.h - .7, r.cz - 2.6], [.2, .7, -2.4], [.5, .9, -2.0]), on() { q.root.position.set(.1, 0, -2.4); q.root.rotation.y = Math.PI; }, up(k, t) { q.look = [Math.sin(t * .9) * .9, -.15 - .2 * smooth(.5, .8, k)]; }, sub: [['Fui eu que a fechei, Joaquim. Já vinham atrás de ti.', 3.4, HV], ['Bem-vindo a casa do teu pai.', 2.4, HV]] },
+      { t: 5.0, a: [0, 1.3, -3], b: [0, 1.9, -5.4], la: [0, 1.7, -12], lb: [0, 2.6, -12], f: [44, 38], dof: .2, on() { q.look = [0, 0]; q.root.position.set(0, 0, -2); g.lightning(); }, sub: [['A Inês está lá em baixo. Eu também.', 2.8, DL], ['Só falta tu desceres.', 2, DL]], ev: [[2.6, () => AU.play('moan', { k: 6, v: .5, r: .8 })]] },
     ], end() { r.elec.fl = 0; } };
   },
   // ---------------------------------------------------------------- a Ronda
@@ -92,8 +94,8 @@ export const SCENES = {
       { t: 3.4, a: () => at(q, 1.2, 1.55, .6), b: () => at(q, .95, 1.6, .5), la: () => head(q, .05), f: 30, dof: 1, on() { c.key(0, at(q, 1.5, 2.0, -.9), [2.4, 1.4, .7], 5); AU.play('mbox', { v: .5, r: .75 }); AU.play('mbox', { v: .4, r: .5, d: .7 }); for (let i = 0; i < 3; i++) AU.play('stepbig', { k: 2, v: .5 + i * .2, d: 1.1 + i * .75 }); }, up(k, t) { if (Math.abs(t % .75 - .35) < .02) g.pl.shake = .25; q.look = [lerp(0, 1.0, smooth(.4, .7, k)), 0]; } },
       { t: 3.4, a: [X - .6, .5, r.z1 - 5.4], b: [X - .4, .6, r.z1 - 4.8], la: [X, 1.5, r.z1], f: 40, dof: .4, hand: .8, on() { d.toggle(X, r.z1 + 2, 1); d.open = .001; AU.play('door_wood', { k: 2, v: 1 }); AU.play('metalhit', { v: .7 }); g.lightning(); c.walk(m, X, r.z1 - 1.6, 1.2); c.key(0, [X, 3.0, r.z1 + 2.6], (k, t) => { const f = 1 + 3 * Math.exp(-t * 3); return [.9 * f, 1.3 * f, 1.7 * f]; }, 9); c.key(1, [X + 2, 1.8, r.z1 - 4], [1.7, .85, .32], 6); } },
       { t: 2.2, a: [X + .7, .22, r.z1 - 3.5], b: [X + .6, .2, r.z1 - 3.8], la: [X, .35, r.z1 - 1.8], lb: [X, .3, r.z1 - 2.6], f: 34, dof: .9, hand: .5, on() { m.root.position.set(X, 0, r.z1 - 1.8); c.walk(m, X, r.z1 - 4.6, 1.1); AU.play('stepbig', { k: 2, v: 1 }); AU.play('stepbig', { k: 2, v: 1, d: .95 }); } },
-      { t: 4.4, a: () => { const h = head(m, .02); return [h[0] + .55, h[1] - .12, h[2] - 1.5]; }, b: () => { const h = head(m, .02); return [h[0] + .28, h[1] - .06, h[2] - 1.15]; }, la: () => head(m, .06), f: [36, 30], dof: 1, hand: .9, on() { m.go = null; m.speed = 0; m.play('idle'); m.root.position.set(X, 0, r.z1 - 4.2); m.root.rotation.y = Math.PI; c.key(0, [X + 1.3, 2.5, r.z1 - 6.2], [2.5, 1.35, .6], 6); c.key(1, [X - 1.2, 2.6, r.z1 - 2.8], [.5, .9, 1.3], 5); }, up(k) { m.look[0] = Math.sin(k * 9) * .35 * (1 - smooth(.45, .55, k)); }, ev: [[2.1, () => { m.play('scream', { restart: 1 }); AU.play('roar', { v: 1 }); g.pl.shake = .9; }], [2.5, () => title(c, 'A RONDA', 'Onze da noite')]] },
-      { t: 2.6, a: () => at(q, 1.0, 1.6, .3), la: () => head(q, .05), f: 28, dof: 1, on() { c.key(0, at(q, 1.5, 2.0, -.9), [2.2, 1.3, .65], 5); c.key(1, at(q, 1.5, 2.2, 2.4), [.5, .8, 1.1], 5); }, sub: ['Não tem olhos. Não precisa deles.', 2.4, QZ] },
+      { t: 4.4, a: () => { const h = head(m, .02); return [h[0] + .55, h[1] - .12, h[2] - 1.5]; }, b: () => { const h = head(m, .02); return [h[0] + .28, h[1] - .06, h[2] - 1.15]; }, la: () => head(m, .06), f: [36, 30], dof: 1, hand: .9, on() { m.go = null; m.speed = 0; m.play('idle'); m.root.position.set(X, 0, r.z1 - 4.2); m.root.rotation.y = Math.PI; c.key(0, [X + 1.3, 2.5, r.z1 - 6.2], [2.5, 1.35, .6], 6); c.key(1, [X - 1.2, 2.6, r.z1 - 2.8], [.5, .9, 1.3], 5); }, up(k) { m.look[0] = Math.sin(k * 9) * .35 * (1 - smooth(.45, .55, k)); }, ev: [[2.1, () => { m.play('scream', { restart: 1 }); AU.play('roar', { v: 1 }); g.pl.shake = .9; }]] },
+      { t: 2.6, a: () => at(q, 1.0, 1.6, .3), la: () => head(q, .05), f: 28, dof: 1, on() { c.key(0, at(q, 1.5, 2.0, -.9), [2.2, 1.3, .65], 5); c.key(1, at(q, 1.5, 2.2, 2.4), [.5, .8, 1.1], 5); }, sub: [['Veio à cantiga.', 1.8, QZ], ['Não abras a boca, Joaquim. Ele conhece esta casa melhor do que tu.', 4, DL]] },
     ] };
   },
   // ---------------------------------------------------------------- a Inês
@@ -159,4 +161,4 @@ export const SCENES = {
     ] };
   },
 };
-SCENES.osvaldo.need = ['quimze', 'mutante']; SCENES.fimbarao.need = ['quimze', 'mutante', 'zumbi:3']; SCENES.ines.need = SCENES.soro.need = ['quimze', 'ines']; SCENES.fim.need = SCENES.camaras.need = ['quimze', 'ines', 'mutante']; void makeFire;
+Object.assign(SCENES, CENAS_MANSAO, CENAS_CAVE); SCENES.osvaldo.need = ['quimze', 'mutante']; SCENES.fimbarao.need = ['quimze', 'mutante', 'zumbi:3']; SCENES.ines.need = SCENES.soro.need = ['quimze', 'ines']; SCENES.fim.need = SCENES.camaras.need = ['quimze', 'ines', 'mutante']; void makeFire;

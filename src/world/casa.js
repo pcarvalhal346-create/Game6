@@ -7,7 +7,8 @@ import { D } from './draw.js';
 
 const N = Math.PI, VN = ['n', 's', 'w', 'e'], NO = { noWall: VN, edge: { n: 0, s: 0, w: 0, e: 0 } }, MOFO = [.62, .60, .50], VELHO = [.40, .33, .29];
 const W = (s, a, i = .55, o = {}) => ({ s, a, w: 1.15, y: .95, h: 1.3, i, ...o });
-export const casa = () => ({
+export const casa = () => desenha(0);
+export const desenha = lar => ({
   id: 'casa', name: 'A Casa do Caminho Velho', outdoor: 1, storm: 1, wet: 1, day: 0, ex: 1.3, sky: [.22, .30, .38], fog: [.026, .034, .044, .018], moon: { d: [.40, .50, .52], c: [.34, .48, .58] }, start: { x: 0, z: 20.4, ry: 0 }, spawns: { rua: { x: 0, z: 20.4, ry: 0 } },
   kinds: ['zumbi:0', 'zumbi:2', 'zumbi:3', 'carpideira', 'mutante'], models: ['caixote', 'banco', 'cadeira', 'estante', 'mesinha', 'livros', 'poltrona', 'sofa2', 'moldura_v', 'moldura_h', 'moldura_o', 'jarra', 'planta2', 'pufe', 'mesa_red'],
   rooms: [
@@ -19,7 +20,7 @@ export const casa = () => ({
       } },
     { id: 'sala', name: 'Sala', r: [-8.4, -.2, -1.95, 5.7], h: 2.9, floor: 'parquet', ceil: 'plaster', step: 'madeira', lmSize: 512, floorO: { tint: [.75, .66, .58] }, wins: [W('s', -6.6), W('s', -3.6), W('w', 1.6)],
       build(r, g) {
-        C.paredes(r, { c: [.70, .46, .34], t: VELHO, wt: [.7, .6, .52] }); C.lareira(r, 'n', -5.4, { w: 1.7, on: 0 }); C.tapete(r, -5.2, 2.6, 2.8, 2.0, 0, [.7, .6, .55]); r.mdl('sofa2', -5.2, 0, 4.4, N, { t: [.8, .74, .62] }); r.mdl('poltrona', -7.5, 0, 2.2, N / 2 + .3, { t: [.7, .62, .5] }); r.mdl('mesinha', -5.2, 0, 2.7, .1); C.comoda(r, -2.3, 1.2, -N / 2, { w: 1.2, t: VELHO }); V.televisao(g, -2.3, .92, 1.2, -N / 2 - .2); C.estante(r, 'w', 4.4, 1.6, { t: VELHO, gap: .25 }); r.cuts = { w: [[4.4, 1.6]] }; C.relogio(r, 'e', 5.0, { h: [3, 17] });
+        C.paredes(r, { c: [.70, .46, .34], t: VELHO, wt: [.7, .6, .52] }); C.lareira(r, 'n', -5.4, { w: 1.7, on: lar }); C.tapete(r, -5.2, 2.6, 2.8, 2.0, 0, [.7, .6, .55]); r.mdl('sofa2', -5.2, 0, 4.4, N, { t: [.8, .74, .62] }); r.mdl('poltrona', -7.5, 0, 2.2, N / 2 + .3, { t: [.7, .62, .5] }); r.mdl('mesinha', -5.2, 0, 2.7, .1); C.comoda(r, -2.3, 1.2, -N / 2, { w: 1.2, t: VELHO }); V.televisao(g, -2.3, .92, 1.2, -N / 2 - .2); C.estante(r, 'w', 4.4, 1.6, { t: VELHO, gap: .25 }); r.cuts = { w: [[4.4, 1.6]] }; C.relogio(r, 'e', 5.0, { h: [3, 17] });
         C.quadro(r, 'n', -7.6, 1.8, 'moldura_v', D.portrait('A MÃE', '1966'), 1.0); C.quadro(r, 'n', -3.1, 1.85, 'moldura_h', D.portrait('BARÃO E OS MIÚDOS', '1979'), 1.1); P.candles(r, -5.4, .15, 5, { y: 1.18, i: 3.4, sp: .42 }); P.debris(r, 8); P.papers(r, -4, 3.4, 1.4, 1, 6); g.mat('linen', {}, [.9, .87, .78]).box(1.0, .5, .9, -7.5, .42, 2.2, { bev: .16 });
         r.doc('c_recorte', -5.1, .56, 2.75, .3); r.use('barao_foto', -3.1, 1.8, .1, 'Fotografia', { rad: 1.3 }); r.item('c_mun1', 'mun9', -2.4, .94, 1.75, 10); r.item('c_fr', 'frasco', -7.9, .02, .6); r.enemy('c_z0', 'zumbi', -7.4, 4.9, { cond: 'c_grito', st: 'investigate', skin: 6 });
       } },
