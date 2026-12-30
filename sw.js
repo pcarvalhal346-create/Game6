@@ -1,6 +1,6 @@
 // Jogo sem internet. Cada ficheiro fica guardado com a sua marca (sha-256): uma versão nova só troca o que mudou,
 // e nunca se misturam ficheiros de versões diferentes. A lista é escrita por ferramentas/offline.mjs.
-/* lista */ const V = '34218b917c', F = {
+/* lista */ const V = '40e613b5bf', F = {
   "index.html": ["a1c66da15b4e",6],
   "manifest.json": ["f1b551acd17f",1],
   "style.css": ["5da774f4bbfc",40],
@@ -131,8 +131,8 @@
   "assets/mon/zsocorro.txt": ["525124fe89c2",588],
   "assets/mon/zsocorro_a.webp": ["6327b1214d88",370],
   "assets/mon/zsocorro_n.webp": ["dfa7872239cf",265],
-  "assets/som/falas_i.txt": ["03848d162c3b",2487],
-  "assets/som/falas_q.txt": ["81aa1d616538",3487],
+  "assets/som/falas_i.txt": ["508c221f23f4",3373],
+  "assets/som/falas_q.txt": ["9bad473052fc",6847],
   "assets/som/vozes.txt": ["a7f57ab54265",696],
   "assets/tex/ashlar_a.webp": ["c6ca465e82a6",205],
   "assets/tex/ashlar_n.webp": ["6c87b4eddeee",239],
@@ -224,7 +224,7 @@
   "src/game/enemies.js": ["328cf4810484",32],
   "src/game/extras.js": ["724406e069b7",13],
   "src/game/falas.js": ["064791dfa801",5],
-  "src/game/falas_idx.js": ["b6b294b27b71",6],
+  "src/game/falas_idx.js": ["6d5422b1851d",11],
   "src/game/icons.js": ["c11f40f88951",12],
   "src/game/input.js": ["4cc86f150410",6],
   "src/game/instala.js": ["6a0f17bc9320",7],
