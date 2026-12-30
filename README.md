@@ -23,7 +23,7 @@ Precisa de um endereço próprio com HTTPS, por exemplo o GitHub Pages deste rep
 1. Abre o endereço no Safari e toca em Partilhar, o quadrado com a seta para cima.
 2. Escolhe «Adicionar ao ecrã principal».
 3. Abre o jogo pelo ícone. Fica em ecrã inteiro.
-4. Deixa-o no menu com Wi‑Fi até acabar de guardar os 40 MB. A partir daí joga-se sem internet.
+4. Deixa-o no menu com Wi‑Fi até acabar de guardar tudo (cerca de 44 MB). A partir daí joga-se sem internet.
 
 As gravações feitas no Safari não passam para o ícone. Quando há versão nova, o jogo descarrega só o que mudou e usa-a na vez seguinte.
 
