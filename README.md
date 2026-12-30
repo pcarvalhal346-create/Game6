@@ -2,7 +2,7 @@
 
 Terror e sobrevivência em primeira pessoa, em português, feito em Three.js para telemóvel na horizontal.
 
-Novembro de 1998, Quinta da Surdina. O QuimZé, afinador de pianos, procura a irmã, Inês, uma paramédica que atendeu ali uma chamada falsa. A mansão de 1887 assenta numa nascente que não faz eco, e o que vive na água usa as pessoas como ouvidos. Elas não vêem bem. Ouvem.
+Novembro de 1998. Sábado à noite, os Laboratórios Orfeu convidaram a vila de Valdrava para um rastreio auditivo gratuito na Quinta da Surdina. Subiram 212 pessoas. Nenhuma desceu. O QuimZé, bombeiro voluntário, era o motorista de serviço nessa noite, mas quem fez o turno foi a irmã, a Inês. Três dias depois, vai buscá-la. O vírus Eco come a vista e deixa o ouvido: eles não te vêem, ouvem-te.
 
 ## Jogar
 
@@ -29,9 +29,9 @@ Os módulos JavaScript não carregam a partir de `file://`. No GitHub Pages func
 ## O que tem
 
 - A quinta e a mansão completas, desenhadas a partir das plantas: estrada, pátio, estábulo, casa do caseiro, jardins, estufa, dois pisos da casa, cave, canil e túnel. De dia, de noite e ao amanhecer.
-- Nove cenas cinematográficas e dois finais.
+- Dez cenas cinematográficas, algumas pelas câmaras de vigilância, e dois finais.
 - Criaturas 3D com esqueleto de 56 ossos, animação com cinemática inversa e queda por física. Caçam pelo som.
-- O Osvaldo, que não morre e faz a ronda, e o Barão, um chefe em três fases que só o som abre.
+- A Ronda, que não morre e passa às onze, e o Barão, um chefe em três fases que só o som abre.
 - Enigmas: rodas, caixa de música, cofre, circuito eléctrico, válvulas e fechadura sonora. As respostas estão no mundo e nos documentos.
 - Mala metálica em grelha com rotação, combinação e exame em 3D, retrato com cardiograma, arcas, documentos e mapa.
 - Gravação em fita, em três ranhuras, mais uma automática.

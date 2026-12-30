@@ -25,7 +25,7 @@ export const mansao = () => ({
         C.passadeira(r, 0, (r.z0 + r.z1) / 2 - .2, 1.9, r.d - 1.4, [.27, .036, .03]);
         for (const z of [Z(500), Z(612), Z(700)]) for (const s of [-1, 1]) { const px = s < 0 ? r.x0 + .42 : r.x1 - .42; if (s > 0 && z === Z(500)) continue; P.pillar(r, px, z, 4.3, .5, 'marble', [.95, .9, .82]); }
         for (const [s, a] of [['w', Z(420)], ['w', Z(655)], ['e', Z(610)], ['e', Z(465)], ['s', X(248)], ['s', X(378)]]) C.arandela(r, s, a, 2.05, { duo: 1, i: 3.6 });
-        C.relogio(r, 'w', Z(500) + .75, { h: [3, 17] }); C.quadro(r, 'w', Z(600), 2.25, 'moldura_v', D.portrait('BALTASAR VILHENA', 'FUNDADOR · 1887'), 1.55); C.quadro(r, 'e', Z(502), 2.2, 'moldura_h', D.portrait('BARÃO', '1911'), 1.5);
+        C.relogio(r, 'w', Z(500) + .75, { h: [3, 17] }); C.quadro(r, 'w', Z(600), 2.25, 'moldura_v', D.portrait('BALTASAR VILHENA', 'FUNDADOR · 1887'), 1.55); C.quadro(r, 'e', Z(502), 2.2, 'moldura_h', D.portrait('BARÃO', '1911'), 1.5); P.sign(r, 'w', Z(636), 1.85, .62, .88, D.cartaz(), { px: 320, rz: -.025 });
         r.mdl('pedestal', r.x0 + .45, 0, Z(722), 0); r.mdl('vaso', r.x0 + .45, .761, Z(722), 1); r.mdl('pedestal', r.x1 - .45, 0, Z(722), 0); r.mdl('planta1', r.x1 - .45, .761, Z(722), 1, { s: .7, solid: 0 });
         r.mdl('sofa2', r.x0 + .55, 0, Z(690) + .55, Math.PI / 2); C.comoda(r, r.x1 - .36, Z(505), -Math.PI / 2, { w: 1.2 }); r.mdl('jarra', r.x1 - .36, .92, Z(505) + .3, 0, { solid: 0 }); C.castical(r, r.x1 - .36, .92, Z(505) - .3, 3);
         P.decal(r, 'drag', -1.2, Z(560), 1.5, { ry: .5 }); P.decal(r, 'blood', -1.9, Z(538), .8); P.debris(r, 8);
