@@ -1,4 +1,4 @@
 // Materiais fotográficos (CC0: Poly Haven e ambientCG; ver assets/CREDITOS.md): [metros por mosaico, metal].
 export const PHOTO = {ashlar: [2.8, 0], bark: [1.3, 0], boards: [1.9, 0], brass: [0.35, 1], brick: [2.2, 0], checker: [2.4, 0], cobble: [1.7, 0], concf: [2.8, 0], concrete: [2.8, 0], cord: [0.16, 0], damask: [1.3, 0], damask0: [1.3, 0], dirt: [2.4, 0], leather: [0.32, 0], leaves: [2.2, 0], linen: [0.5, 0], marble: [1.8, 0], moss: [2.6, 0], oak: [1.4, 0], paintmetal: [1.6, 0.08], parquet: [2.6, 0], planks: [2.6, 0], plaster: [2.4, 0], plaster0: [2.4, 0], rooftile: [2.2, 0], rug: [1, 0], rust: [1.2, 0.45], slab: [2.8, 0], steel: [0.8, 1], stone: [2.6, 0], velvet: [0.5, 0], wains: [1.0, 0], walltile: [1.44, 0]};
 // recortes fotográficos com transparência: [largura, altura]
-export const PCARD = { forest: [2048, 256], ramo1: [512, 512], ramo2: [512, 512], ramo3: [512, 512] };
+export const PCARD = { forest: [2048, 256], ramo1: [512, 512], ramo2: [512, 512], ramo3: [512, 512], buxo: [512, 512], hera: [512, 512], cipre: [512, 512], capim: [512, 512] };

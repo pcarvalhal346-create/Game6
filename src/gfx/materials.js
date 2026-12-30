@@ -95,7 +95,7 @@ void main(){
   #endif
  #endif
  #ifdef CUT
- {vec2 tx=vUv*uMat.x*vec2(textureSize(tA,0));vec2 tdx=dFdx(tx),tdy=dFdy(tx);float mp=max(0.,.5*log2(max(max(dot(tdx,tdx),dot(tdy,tdy)),1e-6)));A.a*=1.+mp*.24;}
+ {vec2 tx=vUv*uMat.x*vec2(textureSize(tA,0));vec2 tdx=dFdx(tx),tdy=dFdy(tx);float mp=max(0.,.5*log2(max(max(dot(tdx,tdx),dot(tdy,tdy)),1e-6)));A.a*=1.+mp*.15;}
  if(A.a<.42)discard;A.a=0.;
  #endif
  float alpha=1.;
@@ -146,6 +146,9 @@ void main(){
   vec3 pc=clamp((vW+Ng*.22-uRMin)/uRSz,0.,1.);la=texture(uPA,pc);lb=texture(uPB,pc);ld=texture(uPD,pc);
  #endif
  vec3 base=la.rgb*uFire+la.a*uSky+lb.rgb*uElec;float dl=clamp(length(ld.xyz),0.,1.);vec3 D=ld.xyz/max(length(ld.xyz),1e-4);
+ #ifndef DAY
+ base+=uSunC*la.a*la.a*max(dot(N,uSunD)*.85+.15,0.);
+ #endif
  #ifdef DAY
  base+=uSky*vec3(1.05,.92,.76)*.11*(.35+.65*ld.a);
  #ifdef SKIN

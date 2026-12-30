@@ -15,9 +15,10 @@ export function makeSky(kind) {
 void main(){vec3 r=normalize(d);float el=r.y;float az=atan(r.x,r.z);vec3 c;
 #ifdef STORM
  vec2 p=r.xz/(max(el,0.)+.22);float n=fb(p*1.1+vec2(uTime*.02,uTime*.011));float n2=fb(p*2.7-vec2(uTime*.03,0.)+n);float cl=smoothstep(.25,.85,n*.65+n2*.45);
- c=mix(vec3(.010,.014,.022),vec3(.050,.060,.080),cl);c+=vec3(.13,.045,.014)*exp(-max(el,0.)*7.)*(.55+.45*sin(az*2.+1.));
+ c=mix(vec3(.014,.024,.034),vec3(.072,.098,.115),cl);
  float fd=.5+.5*cos(az-uFA);c+=uFlash*vec3(.55,.68,1.)*(.08+pow(fd,6.)*1.6*smoothstep(.2,.9,n2)*exp(-abs(el-.35)*2.2));
- float h=0.;for(int k=0;k<2;k++){float f=k==0?26.:15.;float a=az*f+float(k)*3.;float id=floor(a);float q=h21(vec2(id,float(k)+2.));float t=fract(a);float hh=.055+.10*q+float(k)*.045;if(q>.86)hh+=.12*(1.-abs(t-.5)*2.);hh+=(h21(vec2(floor(a*7.),4.))-.5)*.022*step(.4,q);float s=step(el,hh);vec3 b=vec3(.006,.007,.010)*(k==0?1.8:1.);vec2 w=vec2(fract(a*5.),fract(el*120.));float wi=step(.93,h21(vec2(floor(a*5.),floor(el*120.))+float(k)))*step(.3,w.x)*step(w.x,.7)*step(.3,w.y);b+=wi*vec3(.55,.24,.07)*.35;c=mix(c,b+uFlash*vec3(.03,.04,.06),s);}
+ float sd=max(dot(r,uSunD),0.);float mo=smoothstep(.99955,.9997,sd)*(.75+.25*n);c+=mo*vec3(1.6,1.9,2.0)*(1.-cl*.8)+(vec3(.30,.44,.50)*pow(sd,260.)+vec3(.075,.115,.135)*pow(sd,14.))*(1.-cl*.35);
+ for(int k=0;k<2;k++){float hh=.05+float(k)*-.018+.050*fb(vec2(az*(k==0?2.2:4.),float(k)*7.+1.))+.012*fb(vec2(az*(k==0?40.:70.),3.));float s=smoothstep(hh+.002,hh-.002,el);vec3 b=mix(uFog.rgb*1.7,vec3(.020,.032,.036),k==0?.35:.75);c=mix(c,b+uFlash*vec3(.05,.065,.09),s);}
  c=mix(c,uFog.rgb*1.5+uFlash*.05,smoothstep(.10,-.05,el)*.7);
 #else
  float sd=max(dot(r,uSunD),0.);vec3 zen,hor;

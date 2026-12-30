@@ -25,7 +25,7 @@ const img = (u, sc) => new Promise((ok, no) => { const i = new Image(); i.onload
 const tex = i => { const t = new THREE.Texture(i); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t; };
 const BASEURL = new URL('../../assets/mon/', import.meta.url);
 export async function loadMonsters(kinds, q = 1, keep) { // 'tipo' ou 'tipo:pele'; descarrega só o que a zona usa e liberta o resto
-  const want = new Set(); for (const k of kinds) { const [n, s] = k.split(':'); if (!KIND[n]) continue; if (s === undefined) KIND[n].f.forEach(f => want.add(f)); else want.add(skinFile(n, +s)); }
+  const want = new Set(['quimze']); for (const k of kinds) { const [n, s] = k.split(':'); if (!KIND[n]) continue; if (s === undefined) KIND[n].f.forEach(f => want.add(f)); else want.add(skinFile(n, +s)); }
   if (!keep) for (const k in TEX) if (!want.has(k)) { TEX[k].A.dispose(); TEX[k].N.dispose(); delete TEX[k]; delete MATS['mon_' + k]; }
   await Promise.all([...want].flatMap(f => [CACHE[f] ? 0 : fetch(new URL(f + '.bin', BASEURL)).then(r => r.arrayBuffer()).then(b => { CACHE[f] = parse(b); }), TEX[f] ? 0 : Promise.all([img(new URL(f + '_a.webp', BASEURL), q), img(new URL(f + '_n.webp', BASEURL), q)]).then(([a, n]) => { TEX[f] = { A: tex(a), N: tex(n), scale: 1 }; MATS['mon_' + f] = TEX[f]; })]));
 }
@@ -149,3 +149,4 @@ function blob() { if (!BG) { BG = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI
 function blobAt(m, i, x, y, z, a, b) { m.setMatrixAt(i, _bm.makeScale(a, 1, b).setPosition(x, y, z)); m.instanceMatrix.needsUpdate = true; }
 const _ch = [], _v1 = V(), _v2 = V(), _v3 = V(), _v4 = V(), _v5 = V(), _v6 = V(), _v7 = V(), _v8 = V(), _v9 = V(), _v10 = V(), _z = V(0, 0, 1), _zn = V(0, 0, -1), _x = V(), _y = V(), _w = V(); const _q1 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _q4 = new THREE.Quaternion(), _q5 = new THREE.Quaternion(), _q6 = new THREE.Quaternion(), _m1 = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _e1 = new THREE.Euler();
 function basis(m, dir, pole) { _y.copy(dir).negate(); _w.copy(pole).addScaledVector(_y, -pole.dot(_y)).normalize(); _x.crossVectors(_y, _w); return m.makeBasis(_x, _y, _w); }
+export const dataOf = f => CACHE[f]; export const boneNames = BN;

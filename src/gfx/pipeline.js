@@ -76,7 +76,7 @@ void main(){vec2 c=vUv-.5;float r2=dot(c*vec2(uAsp/1.7,1.),c*vec2(uAsp/1.7,1.));
  float vg=1.-smoothstep(.10,.62,r2)*.62*uB2.y;col*=vg;
  col=aces(col*1.12);col=clamp(col,0.,1.);
  float l=dot(col,vec3(.2126,.7152,.0722));vec3 sh=mix(vec3(.90,1.0,1.10),vec3(1.12,1.02,.86),uC2.x);vec3 hi=mix(vec3(1.03,1.0,.95),vec3(1.10,1.02,.88),uC2.x);col*=mix(sh,hi,smoothstep(.0,.55,l));col=mix(vec3(dot(col,vec3(.2126,.7152,.0722))),col,uB2.z);
- col=pow(max(col,0.),vec3(1./2.2));col=mix(col,col*col*(3.-2.*col),.62);
+ col=pow(max(col,0.),vec3(1./2.2));{float y=dot(col,vec3(.299,.587,.114)),yc=mix(y,y*y*(3.-2.*y),.44);vec3 pc=mix(col,col*col*(3.-2.*col),.44);col=mix(pc,min(col*yc/max(y,1e-3),1.),.45);float mx=max(col.r,max(col.g,col.b)),mn=min(col.r,min(col.g,col.b)),st=(mx-mn)/max(mx,1e-3);yc=dot(col,vec3(.299,.587,.114));col=mix(col,vec3(yc),.36*smoothstep(.45,.95,st));col.g+=max(0.,col.r-max(col.g,col.b))*.055;}
  // dano: orla de sangue e veias
  if(uA.x>.001){float n=texture(uNoise,vUv*vec2(1.2,.7)).r;float e=smoothstep(.10,.55,r2+(n-.5)*.35-(1.-uA.x)*.32);col=mix(col,vec3(.20,.0,.0)*(l*1.5+.12),e*.85);col=mix(col,vec3(l*1.1,l*.5,l*.5),uA.x*.25);}
  if(uA.z>.001)col=mix(col,vec3(l*l*.9,l*.05,l*.03),uA.z);

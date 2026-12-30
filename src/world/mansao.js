@@ -12,7 +12,7 @@ const morto = (r, x, z, id, k, o = {}) => r.enemy(id, k, x, z, { st: 'dead', ...
 const inside = (R, x, z, m = 0) => x > R[0] - m && x < R[2] + m && z > R[1] - m && z < R[3] + m;
 
 export const mansao = () => ({
-  id: 'mansao', name: 'Mansão da Surdina', storm: 1, amb: 'int', sky: [.13, .24, .30], fog: [.010, .015, .018, .012], start: { x: 0, z: -1.6, ry: 0 },
+  id: 'mansao', name: 'Mansão da Surdina', storm: 1, ex: .84, amb: 'int', sky: [.17, .29, .34], moon: { d: [-.52, .46, .42], c: [.24, .38, .44] }, fog: [.010, .015, .018, .012], start: { x: 0, z: -1.6, ry: 0 },
   spawns: { porta: { x: 0, z: -1.4, ry: 0 }, cave: { x: X(330), z: Z(222), ry: Math.PI } }, stairs: [{ R: E0, k: 0 }, { R: E1, k: 1 }], piso: x => x > X(580) ? 1 : 0, kinds: ['zumbi:0', 'zumbi:1', 'zumbi:3', 'socorrista', 'mutante'],
   models: ['moldura_h', 'moldura_v', 'moldura_o', 'poltrona', 'cadeira', 'livros', 'jarra', 'vaso', 'pufe', 'planta1', 'caixote', 'sofa3', 'banqueta', 'mesa_red', 'mesinha', 'pedestal', 'sofa2'],
   ground: (x, z) => inside(E0, x, z) ? escadaGround(E0, 0, x, z) : inside(E1, x, z) ? escadaGround(E1, 1, x, z) : 0,

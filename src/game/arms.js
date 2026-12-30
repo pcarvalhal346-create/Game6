@@ -3,9 +3,10 @@
 import * as THREE from 'three';
 import { clamp, damp, lerp, smooth, angDiff } from '../util.js';
 import { G, moveMat } from '../gfx/materials.js';
-import { W, handFist, handR, handL, handMag, handShell, foreArm, upperArm, WRIST, FORE, UPPER, vmMat, handMat, build } from '../models/weapons.js';
+import { W, FORE, UPPER, vmMat, build } from '../models/weapons.js';
+import { mao, manga, maoMat } from '../models/maos.js';
 
-const V3 = THREE.Vector3; const Z1 = new V3(0, 0, 1);
+const V3 = THREE.Vector3;
 const VS = 'varying vec2 q;uniform mat4 uVP;void main(){q=uv;vec4 w=modelMatrix*vec4(position,1.);gl_Position=uVP*viewMatrix*w;gl_Position.z=-gl_Position.w+(gl_Position.z+gl_Position.w)*.012;}';
 export const GUNS = {
   pistola: { mag: 7, ammo: 'mun9', dmg: 21, cd: .26, rel: 1.75, spread: [.030, .0035], noise: 24, kick: .030, hip: [.088, -.106, -.335, .02, .045, 0], ads: [0, -.0655, -.27, 0, 0, 0], fov: 50 },
@@ -40,17 +41,17 @@ const smoothK = (a, b, c, d, x) => smooth(a, b, x) * (1 - smooth(c, d, x));
 
 export class Arms {
   constructor(cam) {
-    this.g = new THREE.Group(); cam.add(this.g); this.mats = new Set(); this.w = {}; this.cur = null; this.t = {}; this.hm = handMat(1); this.mats.add(this.hm); this.kick = 0; this.kickR = 0; this.sway = [0, 0]; this.bob = 0; this.up = 0; this.rel = 0; this.det = 0; this.swing = 0; this.move = 'corte'; this.dbg = {};
+    this.g = new THREE.Group(); cam.add(this.g); this.mats = new Set(); this.w = {}; this.cur = null; this.t = {}; this.hm = maoMat(); this.mats.add(this.hm); this.kick = 0; this.kickR = 0; this.sway = [0, 0]; this.bob = 0; this.up = 0; this.rel = 0; this.det = 0; this.swing = 0; this.move = 'corte'; this.dbg = {};
     const mf = (n, o) => { const k = n + JSON.stringify(o); const m = this.t[k] || (this.t[k] = vmMat(n, o)); this.mats.add(m); return m; };
     const mesh = (p, par, o = [0, 0, 0]) => { if (Array.isArray(p)) { o = p[1]; p = p[0]; } const m = build(p, mf); m.position.set(...o); par.add(m); return m; };
-    const hand = (geo, par, kind, p = [0, 0, 0], r = [0, 0, 0]) => { const h = new THREE.Mesh(geo, this.hm); h.position.set(...p); h.rotation.set(...r); par.add(h); const q = WRIST[kind]; h.userData = { kind, w: new V3(...q.w), d: new V3(...q.d).normalize() }; return h; };
-    { const r = new THREE.Group(), P = W.pistola(1), x = this.w.pistola = { r }; x.f = mesh(P.f, r); x.s = mesh(P.s, r); x.h = mesh(P.h, r); x.m = mesh(P.m, r); x.q = mesh(P.q, r); x.R = hand(handR(), r, 'R'); x.L = hand(handL('sup'), r, 'sup'); x.M = hand(handMag(), r, 'mag'); }
-    { const r = new THREE.Group(), P = W.espingarda(), x = this.w.espingarda = { r }; x.f = mesh(P.f, r); x.b = new THREE.Group(); x.b.position.set(0, .008, -.052); r.add(x.b); const off = new THREE.Group(); off.position.set(0, -.008, .052); x.b.add(off); mesh(P.b, off); x.sh = mesh(P.sh, off); x.R = hand(handR(), r, 'R', [0, -.012, .075], [.55, 0, 0]); x.S = hand(handShell(), off, 'shell'); x.L = hand(handL('fore'), off, 'fore', [0, 0, -.19]); }
-    { const r = new THREE.Group(), x = this.w.faca = { r }; const k = new THREE.Group(); mesh(W.faca().f, k); k.rotation.set(Math.PI / 2, 0, 0); k.position.set(0, .004, .006); r.add(k); x.R = hand(handFist(), r, 'fist'); }
-    { const r = new THREE.Group(), x = this.w.incendiaria = { r }; const k = new THREE.Group(); mesh(W.incendiaria().f, k); k.position.set(0, -.222, .005); r.add(k); x.R = hand(handFist(), r, 'fist'); x.o = k; }
-    { const r = new THREE.Group(), x = this.w.detector = { r }; mesh(W.detector().f, r); x.H = hand(handL('det'), r, 'det', [0, -.05, 0]); const c = this.cv = document.createElement('canvas'); c.width = 160; c.height = 122; this.tx = new THREE.CanvasTexture(c); this.tx.minFilter = THREE.LinearFilter; this.tx.generateMipmaps = false; const s = new THREE.Mesh(new THREE.PlaneGeometry(.088, .066), new THREE.ShaderMaterial({ uniforms: { uVP: G.uVP, t: { value: this.tx } }, vertexShader: VS, fragmentShader: 'varying vec2 q;uniform sampler2D t;void main(){vec3 c=texture2D(t,q).rgb;gl_FragColor=vec4(c*c*1.7+vec3(.004,.010,.006),0.);}' })); s.position.set(0, .078, .0195); r.add(s); }
+    const hand = (par, kind, p = [0, 0, 0], r = [0, 0, 0]) => { const M = mao(kind), h = new THREE.Mesh(M.g, this.hm); h.position.set(...p); h.rotation.set(...r); par.add(h); h.userData = { kind, w: M.w.clone(), d: M.d.clone() }; return h; };
+    { const r = new THREE.Group(), P = W.pistola(1), x = this.w.pistola = { r }; x.f = mesh(P.f, r); x.s = mesh(P.s, r); x.h = mesh(P.h, r); x.m = mesh(P.m, r); x.q = mesh(P.q, r); x.R = hand(r, 'R'); x.L = hand(r, 'sup'); x.M = hand(r, 'mag'); }
+    { const r = new THREE.Group(), P = W.espingarda(), x = this.w.espingarda = { r }; x.f = mesh(P.f, r); x.b = new THREE.Group(); x.b.position.set(0, .008, -.052); r.add(x.b); const off = new THREE.Group(); off.position.set(0, -.008, .052); x.b.add(off); mesh(P.b, off); x.sh = mesh(P.sh, off); x.R = hand(r, 'R', [0, -.012, .075], [.55, 0, 0]); x.S = hand(off, 'shell'); x.L = hand(off, 'fore', [0, 0, -.19]); }
+    { const r = new THREE.Group(), x = this.w.faca = { r }; const k = new THREE.Group(); mesh(W.faca().f, k); k.rotation.set(Math.PI / 2, 0, 0); k.position.set(0, .004, .006); r.add(k); x.R = hand(r, 'fist'); }
+    { const r = new THREE.Group(), x = this.w.incendiaria = { r }; const k = new THREE.Group(); mesh(W.incendiaria().f, k); k.position.set(0, -.222, .005); r.add(k); x.R = hand(r, 'fist'); x.o = k; }
+    { const r = new THREE.Group(), x = this.w.detector = { r }; mesh(W.detector().f, r); x.H = hand(r, 'det', [0, -.05, 0]); const c = this.cv = document.createElement('canvas'); c.width = 160; c.height = 122; this.tx = new THREE.CanvasTexture(c); this.tx.minFilter = THREE.LinearFilter; this.tx.generateMipmaps = false; const s = new THREE.Mesh(new THREE.PlaneGeometry(.088, .066), new THREE.ShaderMaterial({ uniforms: { uVP: G.uVP, t: { value: this.tx } }, vertexShader: VS, fragmentShader: 'varying vec2 q;uniform sampler2D t;void main(){vec3 c=texture2D(t,q).rgb;gl_FragColor=vec4(c*c*1.7+vec3(.004,.010,.006),0.);}' })); s.position.set(0, .078, .0195); r.add(s); }
     for (const k in this.w) { this.w[k].r.visible = false; this.g.add(this.w[k].r); }
-    const limb = () => { const f = new THREE.Mesh(foreArm(), this.hm), u = new THREE.Mesh(upperArm(), this.hm); this.g.add(f, u); return { f, u }; }; this.limbs = { R: limb(), L: limb(), D: limb() };
+    const limb = s => { const L = manga(s, this.hm); this.g.add(L.m); return L; }; this.limbs = { R: limb('r'), L: limb('l'), D: limb('l') };
     this.fl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: { uVP: G.uVP, k: { value: 0 }, s: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: VS, fragmentShader: 'varying vec2 q;uniform float k,s;void main(){vec2 p=(q-.5)*2.;float r=length(p),a=atan(p.y,p.x);float f=pow(max(0.,1.-r),2.2)*(1.+.8*sin(a*5.+s)*sin(a*3.-s*2.));float c=pow(max(0.,1.-r*2.4),2.);gl_FragColor=vec4((vec3(1.,.55,.18)*f*3.+vec3(1.,.9,.7)*c*8.)*k,0.);}' })); this.fl.visible = false; this.g.add(this.fl); this.g.traverse(o => { o.frustumCulled = false; }); this.vp = new THREE.PerspectiveCamera(46, 2, .01, 5);
   }
   room(u) { if (this._u === u) return; this._u = u; for (const m of this.mats) moveMat(m, u); }
@@ -64,14 +65,15 @@ export class Arms {
   // cotovelo para um pulso em P; o ombro acompanha se o braço não chegar
   elbow(side, P, out, body = 'base') {
     const { s, pole } = (BODY[body] || BODY.base)[side]; const S = this._s = (this._s || new V3()).copy(s), D = new V3().subVectors(P, S); let d = D.length(); const max = (FORE + UPPER) * .985; if (d > max) { S.addScaledVector(D, (d - max) / d); D.subVectors(P, S); d = max; } D.divideScalar(d);
-    const a = (UPPER * UPPER - FORE * FORE + d * d) / (2 * d), h = Math.sqrt(Math.max(0, UPPER * UPPER - a * a)); const N = new V3().copy(pole).addScaledVector(D, -pole.dot(D)).normalize(); return out.copy(S).addScaledVector(D, a).addScaledVector(N, h);
+    const a = (UPPER * UPPER - FORE * FORE + d * d) / (2 * d), h = Math.sqrt(Math.max(0, UPPER * UPPER - a * a)); const N = new V3().copy(pole).addScaledVector(D, -pole.dot(D)).normalize(); this._n = N; return out.copy(S).addScaledVector(D, a).addScaledVector(N, h);
   }
   // liga uma mão ao ombro
   limb(id, side, h, vis) {
-    const L = this.limbs[id]; L.f.visible = L.u.visible = !!vis; if (!vis) { delete this.dbg[id]; return; } const M = this._m = this._m || new THREE.Matrix4(); M.identity(); for (let o = h; o !== this.g; o = o.parent) { o.updateMatrix(); M.premultiply(o.matrix); }
-    const P = h.userData.w.clone().applyMatrix4(M), E = this.elbow(side, P, new V3(), id === 'D' ? 'base' : this.cur), F = new V3().subVectors(E, P).normalize(), U = new V3().subVectors(this._s, E).normalize(); L.f.position.copy(P); L.f.quaternion.setFromUnitVectors(Z1, F); L.u.position.copy(E); L.u.quaternion.setFromUnitVectors(Z1, U);
+    const L = this.limbs[id]; L.m.visible = !!vis; if (!vis) { delete this.dbg[id]; return; } const M = this._m = this._m || new THREE.Matrix4(); M.identity(); for (let o = h; o !== this.g; o = o.parent) { o.updateMatrix(); M.premultiply(o.matrix); }
+    const P = h.userData.w.clone().applyMatrix4(M), E = this.elbow(side, P, new V3(), id === 'D' ? 'base' : this.cur), F = new V3().subVectors(E, P).normalize(), U = new V3().subVectors(this._s, E).normalize(); L.f.position.copy(P); this.frame(L.f, F); L.u.position.copy(E); this.frame(L.u, U); L.f.updateMatrixWorld(true); L.u.updateMatrixWorld(true);
     const q = this._q = this._q || new THREE.Quaternion(); q.setFromRotationMatrix(this._r = (this._r || new THREE.Matrix4()).extractRotation(M)); const nat = h.userData.d.clone().applyQuaternion(q); this.dbg[id] = { wrist: P, elbow: E, dev: Math.acos(clamp(nat.dot(F), -1, 1)), bend: Math.acos(clamp(-F.dot(U), -1, 1)) };
   }
+  frame(o, z) { const n = this._n, y = new V3().copy(n).addScaledVector(z, -n.dot(z)).normalize(), x = new V3().crossVectors(y, z); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)); }
   // mão livre: dá-se o pulso e a direcção do punho; a rotação sai do antebraço, com limite anatómico
   grip(r, h, P, B) {
     const E = this.elbow('R', P, new V3()), F = E.sub(P).normalize(), d = h.userData.d; B.normalize(); const nat = Math.acos(d.y), a = Math.acos(clamp(B.dot(F), -1, 1)), lim = clamp(a, nat - WRIST_MAX, nat + WRIST_MAX);
