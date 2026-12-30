@@ -38,10 +38,11 @@ As gravações feitas no Safari não passam para o ícone. Quando há versão no
 | Agachar | botão | C |
 | Lanterna, detector, curar | botões no topo | F, G, H |
 | Mala, mapa, pausa | botões no topo | Tab, M, P ou Esc |
+| Acender o caminho | tocar na seta do objectivo | T |
 
 No PC os botões de toque desaparecem assim que se usa o rato ou o teclado. Nos menus, as setas e Enter escolhem e Esc volta atrás. Em Opções há ecrã inteiro e gráficos Alto e Ultra.
 
-Com comando: manípulo esquerdo anda e, carregado, corre; gatilhos apontam e disparam; A usa, B agacha, X recarrega, Y troca de arma; LB faca, RB detector; cruz para lanterna, mapa e curar; View abre a mala e Menu faz pausa.
+Com comando: manípulo esquerdo anda e, carregado, corre; gatilhos apontam e disparam; A usa, B agacha, X recarrega, Y troca de arma; LB faca, RB detector; cruz para lanterna, mapa, curar e caminho; View abre a mala e Menu faz pausa.
 
 ## O que tem
 
@@ -60,6 +61,7 @@ Com comando: manípulo esquerdo anda e, carregado, corre; gatilhos apontam e dis
 - Humor seco nos momentos calmos: portas, mala, papéis da vila, ecrã de morte e algumas conversas. Nunca durante um susto. Desliga-se nas opções.
 - Peças para as armas, escondidas pelo caminho: mira de ponto vermelho, carregador de doze, coronha de arame, silenciador, cartucheira e estranguladores. Montam-se na mala e vêem-se na arma.
 - Mala metálica em grelha com rotação, combinação e exame em 3D, retrato com cardiograma, arcas, documentos e mapa.
+- Ajuda de caminho: o próximo passo sempre à vista, com seta e metros; o caminho acende-se no chão a pedido ou quando se anda perdido, e aparece no mapa. Escolhe-se em Opções.
 - Gravação em fita, em três ranhuras, mais uma automática.
 - Quatro níveis de gráficos, resolução dinâmica, sensibilidade, volume e três dificuldades.
 

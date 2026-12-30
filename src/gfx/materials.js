@@ -72,7 +72,7 @@ vec2 ripple(vec2 p,float t){vec2 n=vec2(0);for(int i=0;i<2;i++){vec2 q=p*(1.+flo
 vec3 bumpN(vec3 N,vec2 uv,vec3 nm){vec3 p=vW;vec3 dp1=dFdx(p),dp2=dFdy(p);vec2 du1=dFdx(uv),du2=dFdy(uv);vec3 a=cross(dp2,N),b=cross(N,dp1);vec3 T=a*du1.x+b*du2.x,B=a*du1.y+b*du2.y;float im=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-12));return normalize(T*im*nm.x+B*im*nm.y+N*nm.z);}
 float ggx(vec3 N,vec3 V,vec3 L,float r,float f0,out float F){vec3 H=normalize(L+V);float a=r*r,a2=a*a;float nh=max(dot(N,H),0.),nl=max(dot(N,L),0.),nv=max(dot(N,V),.05),vh=max(dot(V,H),0.);float d=nh*nh*(a2-1.)+1.;float D=a2/(PI*d*d+1e-6);float k=a*.5+.03;float vis=.25/((nl*(1.-k)+k)*(nv*(1.-k)+k));F=f0+(1.-f0)*pow(1.-vh,5.);return min(D*vis,60.);}
 // sombra com penumbra: nítida junto do objecto que a faz, cada vez mais macia com a distância
-float shadow(vec3 p,float nl){vec4 s=uShM*vec4(p,1.);if(s.w<=0.)return 1.;vec3 c=s.xyz/s.w*.5+.5;if(any(lessThan(c.xy,vec2(.002)))||any(greaterThan(c.xy,vec2(.998)))||c.z>1.)return 1.;
+float sombra(vec3 p,float nl){vec4 s=uShM*vec4(p,1.);if(s.w<=0.)return 1.;vec3 c=s.xyz/s.w*.5+.5;if(any(lessThan(c.xy,vec2(.002)))||any(greaterThan(c.xy,vec2(.998)))||c.z>1.)return 1.;
 #if PCSS>0
  bool sol=uShP.w>.5;float dr=sol?c.z*uShP.z:s.w,m=sol?1./uShP.x:dr/uShP.x;float inc=min(sqrt(max(0.,1.-nl*nl))/max(nl,.22),3.);
  float sr=sol?uShP.y*9./m:min(uShP.y*(dr/.8-1.)/m,.032);sr=max(sr,uShTx*2.);float fo=sol?1.:0.;float lim=dr-.012-sr*m*inc*(.55+.4*fo)-uShTx*m*inc*.7*fo;float rot=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
@@ -83,6 +83,8 @@ float shadow(vec3 p,float nl){vec4 s=uShM*vec4(p,1.);if(s.w<=0.)return 1.;vec3 c
  float t=uShTx*1.3;float v=texture(uShT,vec3(c.xy+vec2(-t,-t*.4),c.z))+texture(uShT,vec3(c.xy+vec2(t*.4,-t),c.z))+texture(uShT,vec3(c.xy+vec2(t,t*.4),c.z))+texture(uShT,vec3(c.xy+vec2(-t*.4,t),c.z));return v*.25;
 #endif
 }
+// à volta do jogador há sombra do sol até 26 m: nos últimos metros desvanece, para não acabar em corte
+float shadow(vec3 p,float nl){float v=sombra(p,nl);if(uShP.w<.5)return v;vec3 c=(uShM*vec4(p,1.)).xyz;return mix(v,1.,smoothstep(.62,.985,max(abs(c.x),abs(c.y))));}
 void main(){
  vec3 V=normalize(cameraPosition-vW);float dist=length(cameraPosition-vW);
  vec3 N=normalize(vN);
@@ -220,7 +222,12 @@ void main(){
   #ifdef VIEW
   float sh=.9;
   #else
-  float ngl=dot(Ng,L);float sh=ngl<-.3?0.:shadow(vW+Ng*.05+L*.03,ngl);
+  float ngl=dot(Ng,L);
+  #if defined(FACEUP)&&!defined(WIND)
+  float sh=ngl<-.7?0.:shadow(vW+Ng*.05+L*.03,ngl)*smoothstep(-.7,.25,ngl); // floresta ao longe: passa da luz à sombra aos poucos, sem corte
+  #else
+  float sh=ngl<-.3?0.:shadow(vW+Ng*.05+L*.03,ngl);
+  #endif
   #endif
   float sp=ggx(N,V,L,max(rough,.12),f0,F);vec3 Fr=F0+(1.-F0)*F*.96;
   vec3 sc=dif*(.7+.3*ao);

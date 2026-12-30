@@ -2,7 +2,7 @@
 // nos menus e enigmas, o manípulo move um cursor e a cruz salta de botão em botão.
 import { AU } from './audio.js';
 
-const BOT = { 0: 'use', 1: 'crouch', 2: 'reload', 3: 'weapon', 4: 'knife', 5: 'detector', 6: 'aimhold', 7: 'fire', 8: 'bag', 9: 'pause', 12: 'light', 13: 'map', 14: 'heal', 15: 'weapon' };
+const BOT = { 0: 'use', 1: 'crouch', 2: 'reload', 3: 'weapon', 4: 'knife', 5: 'detector', 6: 'aimhold', 7: 'fire', 8: 'bag', 9: 'pause', 12: 'light', 13: 'map', 14: 'heal', 15: 'guia' };
 const VOLTA = /^(Voltar|Fechar|Sair|Continuar|Feito|Ficar|Cancelar|Percebi|Afastar|Pausa)$/, NOME = { a: 'A', x: '✕' };
 const zona = (x, y, m = .15) => { const l = Math.hypot(x, y); if (l < m) return [0, 0, 0]; const k = Math.min(1, (l - m) / (.96 - m)); return [x / l * k, y / l * k, k]; };
 let tic = null; // iPhone: o interruptor do sistema dá um toque curto quando muda de lado
