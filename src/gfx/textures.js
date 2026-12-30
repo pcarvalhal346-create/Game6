@@ -154,7 +154,7 @@ export function defineModel(name, w, h, cut) { if (MATS['mdl_' + name]) return; 
 export function useTex(e, pin) { if (!e?.rt) return; e.used = STAMP; if (pin) e.pin = true; if (!e.ok) DIRTY = true; }
 export const texDirty = () => DIRTY && !BUSY; export const texStats = () => LIST.filter(e => e.ok).map(e => [e.name, e.rt.width * e.rt.height * 8 * 1.33 / 1e6]);
 export const newStamp = () => { STAMP++; };
-const image = u => new Promise((ok, no) => { const i = new Image(); if (self.origin === 'null') i.crossOrigin = 'anonymous'; /* página isolada: sem isto o WebGL recusa a imagem */ i.onload = () => ok(i); i.onerror = () => no(new Error('imagem ' + u)); i.src = u; });
+const image = u => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; /* há alojamentos que mandam as imagens para outro domínio */ i.onload = () => ok(i); i.onerror = () => no(new Error('imagem ' + u)); i.src = u; });
 const photoTex = async f => { const t = new THREE.Texture(await image(new URL(f, TEXURL).href)); t.flipY = true; t.premultiplyAlpha = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.colorSpace = THREE.NoColorSpace; t.needsUpdate = true; return t; };
 const PFS = `precision highp float;layout(location=0) out vec4 oA;layout(location=1) out vec4 oN;in vec2 vUv;uniform sampler2D a,n;uniform float m,u,card,cut;
 void main(){vec4 c=texture(a,vUv);if(card>.5){float e=u*2.;float l0=dot(texture(a,vUv-vec2(e,0)).rgb-texture(a,vUv+vec2(e,0)).rgb,vec3(.4)),l1=dot(texture(a,vUv-vec2(0,e)).rgb-texture(a,vUv+vec2(0,e)).rgb,vec3(.4));oA=vec4(pow(c.rgb,vec3(1.1)),c.a);oN=vec4(clamp(vec2(l0,l1)*1.2,-.6,.6)*.5+.5,.82,.55+.45*dot(c.rgb,vec3(.33)));return;}
