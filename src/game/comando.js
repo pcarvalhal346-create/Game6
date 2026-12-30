@@ -16,7 +16,8 @@ export class Comando {
   }
   nome(p) { return /xbox/i.test(p.id) ? 'Xbox' : /dual|054c|playstation/i.test(p.id) ? 'PlayStation' : ''; }
   get letra() { const p = this.pad(); return p && this.nome(p) === 'PlayStation' ? NOME.x : NOME.a; }
-  pad() { const L = navigator.getGamepads?.() || []; const a = L[this.i]; if (a?.connected) return a; for (const q of L) if (q?.connected && (q.mapping === 'standard' || q.buttons.length > 11)) { this.i = q.index; return q; } return null; }
+  pad() { if (this.nega) return null; let L; try { L = navigator.getGamepads?.() || []; } catch { this.nega = 1; return null; } // dentro de outra página o navegador pode recusar
+    const a = L[this.i]; if (a?.connected) return a; for (const q of L) if (q?.connected && (q.mapping === 'standard' || q.buttons.length > 11)) { this.i = q.index; return q; } return null; }
   mostra(v) { if (this.on === v) return; this.on = v; this.g.stage.classList.toggle('comando', !!v); if (v) { const b = document.querySelector('#use b'); if (b) b.textContent = this.letra; } }
   larga() { const inp = this.g.inp; for (const k of Object.values(BOT)) inp.release(k); inp.pad = null; this.b = []; this.corre = 0; this.cap = null; this.mostra(0); }
   // --- a cada quadro, em qualquer ecrã
