@@ -53,7 +53,7 @@ export class Cine {
     g.env(dt, c, room); g.fx.hurt = 0; g.fx.fade = damp(g.fx.fade, 0, 4, dt); g.fx.exposure = g.opt.bright * (s.ex || 1); g.fx.sat = s.tv ? .16 : 1; g.fx.noise = s.tv ? .10 + .75 * Math.exp(-run.t * 6) + (v(s.ns) || 0) : 0; const fd = s.fd === undefined ? c.position.distanceTo(this.tgt) : v(s.fd); g.pl3.dof(s.dof ?? .8, fd); g.lamps(c.position); g.pl3.vm = [0, 0]; g.pl3.rastos([...run.A, ...g.enemies.map(q => q.a)], c); g.pl3.render(Z.scene, c, dt, { day: Z.day, wet: Z.def.wet || (room?.floorO?.wet ? 1 : 0), focus: c.position, exposure: (Z.def.ex || 1) * (run.s.ex || 1) }); g.ui.tick(dt); if (g.frame % 30 === 0) AU.listener(c.position, V(l[0] - p[0], 0, l[2] - p[2]).normalize()); AU.tick(); if (run.t >= s.t && !run.busy) this.next();
   }
 }
-const BOCA = { quimze: 'QuimZé', ines: 'Inês' }; // quem mexe a boca com que voz
+const BOCA = { quimze: 'QuimZé', ines: 'Inês', zines: 'Inês', leal: 'Dra. Leal', chico: 'Chico', mutante: 'A Ronda' }; // quem mexe a boca com que voz
 export const SCENES = {
   ...CENAS_INES, ...CENAS_VILA, ...CENAS_CASA, ...CENAS_QUARTEL,
   // ---------------------------------------------------------------- chegada à quinta

@@ -28,6 +28,8 @@ Os módulos JavaScript não carregam a partir de `file://`. No GitHub Pages func
 | Lanterna, detector, curar | botões no topo | F, G, H |
 | Mala, mapa | botões no topo | Tab, M |
 
+Com comando: manípulo esquerdo anda e, carregado, corre; gatilhos apontam e disparam; A usa, B agacha, X recarrega, Y troca de arma; LB faca, RB detector; cruz para lanterna, mapa e curar; View abre a mala e Menu faz pausa.
+
 ## O que tem
 
 - Duas campanhas na mesma noite. A do QuimZé tem nove capítulos: quartel, vila, igreja, rádio, a casa do pai, mansão, laboratórios, canil e uma escolha com dois finais. A da Inês tem uma pistola quase vazia, portas que se ouvem antes de abrir, uma febre a contar e um final só dela.
@@ -39,6 +41,8 @@ Os módulos JavaScript não carregam a partir de `file://`. No GitHub Pages func
 - Enigmas: rodas, caixa de música, cofre, circuito eléctrico, válvulas, fechadura sonora, gaveta da escola e quadro da torre. As respostas estão no mundo e nos documentos.
 - Vozes em português para todas as falas das duas campanhas, geradas por um modelo de voz aberto. A boca mexe com a voz; o volume muda-se nas opções.
 - Mercenários: três arenas contra o relógio, com o QuimZé ou a Inês, pontuação, séries e recordes.
+- Extras que se abrem ao acabar: quatro fatos para cada irmão, que se vêem nas mãos, no retrato e nas cenas; pistola e caçadeira sem fim; e uma galeria em 3D com os onze monstros que já encontraste.
+- Comando Bluetooth (Xbox, PlayStation ou outro) para jogar e para os menus, com vibração. Liga-se nas definições do telemóvel e carrega-se num botão.
 - Tudo o que se apanha brilha e, ao perto, mostra um sinal com o que é. Nas opções escolhe-se brilho e sinal, só brilho ou nenhum.
 - Peças para as armas, escondidas pelo caminho: mira de ponto vermelho, carregador de doze, coronha de arame, silenciador, cartucheira e estranguladores. Montam-se na mala e vêem-se na arma.
 - Mala metálica em grelha com rotação, combinação e exame em 3D, retrato com cardiograma, arcas, documentos e mapa.

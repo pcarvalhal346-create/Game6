@@ -21,6 +21,6 @@ export class Input {
   release(k) { this.b[k] = 0; }
   hit(k) { const v = this.edge[k]; this.edge[k] = 0; return !!v; }
   on(v) { this.enabled = v; if (!v) { this.b = {}; this.edge = {}; this.mx = this.my = this.lx = this.ly = 0; this.tj = null; this.tl.clear(); this.joy.classList.remove('on', 'run'); this.runT = false; if (document.pointerLockElement) { this.wasLock = false; document.exitPointerLock(); } } }
-  move() { const k = this.keys; let x = this.mx + (k.r ? 1 : 0) - (k.l ? 1 : 0), y = this.my + (k.f ? 1 : 0) - (k.bk ? 1 : 0); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } return [x, y, this.runT || (k.run && y > .1)]; }
+  move() { const k = this.keys; if (this.pad) return [this.pad[0], this.pad[1], this.pad[2] && this.pad[1] > .1]; let x = this.mx + (k.r ? 1 : 0) - (k.l ? 1 : 0), y = this.my + (k.f ? 1 : 0) - (k.bk ? 1 : 0); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } return [x, y, this.runT || (k.run && y > .1)]; }
   look() { const s = .0052 * this.sens; const r = [-this.lx * s, -this.ly * s * (this.invert ? -1 : 1)]; this.lx = this.ly = 0; return r; }
 }

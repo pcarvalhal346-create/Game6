@@ -4,6 +4,7 @@ import { noise3, clamp, lerp, smooth, modelo } from '../util.js';
 import { makeMat, moveMat } from '../gfx/materials.js';
 import { MATS } from '../gfx/textures.js';
 import { Ragdoll } from './ragdoll.js';
+import { FATOS, FATO, pinta } from './fatos.js';
 
 const BN = ['hips', 'spine', 'chest', 'neck', 'head', 'lua', 'lfa', 'lh', 'rua', 'rfa', 'rh', 'lth', 'lsh', 'lft', 'rth', 'rsh', 'rft', 'jaw', 'lcl', 'rcl', 'ltw', 'rtw', 'ltoe', 'rtoe', 'leye', 'reye'];
 const PAR = [-1, 0, 1, 2, 3, 18, 5, 6, 19, 8, 9, 0, 11, 12, 0, 14, 15, 4, 2, 2, 6, 9, 13, 16, 4, 4];
@@ -27,8 +28,9 @@ const tex = i => { const t = new THREE.Texture(i); t.colorSpace = THREE.NoColorS
 const BASEURL = new URL('../../assets/mon/', import.meta.url);
 export async function loadMonsters(kinds, q = 1, keep) { // 'tipo' ou 'tipo:pele'; descarrega só o que a zona usa e liberta o resto
   const want = new Set([HEROI.k]); for (const k of kinds) { const [n, s] = k.split(':'); if (!KIND[n]) continue; if (s === undefined) KIND[n].f.forEach(f => want.add(f)); else want.add(skinFile(n, +s)); }
+  for (const k in FATO) if (TEX[k] && TEX[k].fato !== FATO[k]) { TEX[k].A.dispose(); TEX[k].N.dispose(); delete TEX[k]; delete MATS['mon_' + k]; } // mudou de roupa
   if (!keep) for (const k in TEX) if (!want.has(k)) { TEX[k].A.dispose(); TEX[k].N.dispose(); delete TEX[k]; delete MATS['mon_' + k]; }
-  await Promise.all([...want].flatMap(f => [CACHE[f] ? 0 : modelo(new URL(f, BASEURL)).then(b => { CACHE[f] = parse(b); }), TEX[f] ? 0 : Promise.all([img(new URL(f + '_a.webp', BASEURL), q), img(new URL(f + '_n.webp', BASEURL), q)]).then(([a, n]) => { TEX[f] = { A: tex(a), N: tex(n), scale: 1 }; MATS['mon_' + f] = TEX[f]; })]));
+  await Promise.all([...want].flatMap(f => [CACHE[f] ? 0 : modelo(new URL(f, BASEURL)).then(b => { CACHE[f] = parse(b); }), TEX[f] ? 0 : Promise.all([img(new URL(f + '_a.webp', BASEURL), q), img(new URL(f + '_n.webp', BASEURL), q)]).then(async ([a, n]) => { const F = FATOS[f]?.[FATO[f]]; if (F?.c || F?.sepia) { for (let i = 0; !CACHE[f] && i < 900; i++) await new Promise(r => setTimeout(r, 15)); if (CACHE[f]) a = pinta(a, CACHE[f], F); } TEX[f] = { A: tex(a), N: tex(n), scale: 1, fato: FATO[f] }; MATS['mon_' + f] = TEX[f]; })]));
 }
 function parse(ab) {
   const dv = new DataView(ab), hl = dv.getUint32(0, true); const h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, hl))); let o = 4 + hl; const n = h.n; const take = (T, c) => { const a = new T(ab, o, c); o += Math.ceil(a.byteLength / 4) * 4; return a; };
