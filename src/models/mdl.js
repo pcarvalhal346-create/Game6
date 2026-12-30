@@ -1,9 +1,10 @@
 // Mobília digitalizada (CC0, Poly Haven): malha compacta + atlas PBR, desenhada por instâncias.
+import { modelo } from '../util.js';
 import * as THREE from 'three';
 import { defineModel } from '../gfx/textures.js';
 
 const BASE = new URL('../../assets/mdl/', import.meta.url), CACHE = {};
-export async function loadModels(names) { await Promise.all([...names].filter(n => !CACHE[n]).map(async n => { const r = await fetch(new URL(n + '.bin', BASE)); if (!r.ok) throw new Error('modelo ' + n); CACHE[n] = parse(await r.arrayBuffer()); defineModel(n, CACHE[n].tw, CACHE[n].th, CACHE[n].cut); })); }
+export async function loadModels(names) { await Promise.all([...names].filter(n => !CACHE[n]).map(async n => { CACHE[n] = parse(await modelo(new URL(n, BASE))); defineModel(n, CACHE[n].tw, CACHE[n].th, CACHE[n].cut); })); }
 export const model = n => CACHE[n];
 function parse(ab) {
   const dv = new DataView(ab), hl = dv.getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, hl))); let o = 4 + hl; const n = h.v; const P = new Int16Array(ab, o, n * 4); o += n * 8; const N = new Int8Array(ab, o, n * 4); o += n * 4; const U = new Int16Array(ab, o, n * 2); o += n * 4; const I = n < 65536 ? new Uint16Array(ab, o, h.i) : new Uint32Array(ab, o, h.i);

@@ -1,6 +1,6 @@
 // Criaturas e pessoas: corpo anatómico com pele, roupa e relevo PBR (assets/mon), 56 ossos, IK, reacção a impactos e corpo físico.
 import * as THREE from 'three';
-import { noise3, clamp, lerp, smooth } from '../util.js';
+import { noise3, clamp, lerp, smooth, modelo } from '../util.js';
 import { makeMat, moveMat } from '../gfx/materials.js';
 import { MATS } from '../gfx/textures.js';
 import { Ragdoll } from './ragdoll.js';
@@ -27,7 +27,7 @@ const BASEURL = new URL('../../assets/mon/', import.meta.url);
 export async function loadMonsters(kinds, q = 1, keep) { // 'tipo' ou 'tipo:pele'; descarrega só o que a zona usa e liberta o resto
   const want = new Set(['quimze']); for (const k of kinds) { const [n, s] = k.split(':'); if (!KIND[n]) continue; if (s === undefined) KIND[n].f.forEach(f => want.add(f)); else want.add(skinFile(n, +s)); }
   if (!keep) for (const k in TEX) if (!want.has(k)) { TEX[k].A.dispose(); TEX[k].N.dispose(); delete TEX[k]; delete MATS['mon_' + k]; }
-  await Promise.all([...want].flatMap(f => [CACHE[f] ? 0 : fetch(new URL(f + '.bin', BASEURL)).then(r => r.arrayBuffer()).then(b => { CACHE[f] = parse(b); }), TEX[f] ? 0 : Promise.all([img(new URL(f + '_a.webp', BASEURL), q), img(new URL(f + '_n.webp', BASEURL), q)]).then(([a, n]) => { TEX[f] = { A: tex(a), N: tex(n), scale: 1 }; MATS['mon_' + f] = TEX[f]; })]));
+  await Promise.all([...want].flatMap(f => [CACHE[f] ? 0 : modelo(new URL(f, BASEURL)).then(b => { CACHE[f] = parse(b); }), TEX[f] ? 0 : Promise.all([img(new URL(f + '_a.webp', BASEURL), q), img(new URL(f + '_n.webp', BASEURL), q)]).then(([a, n]) => { TEX[f] = { A: tex(a), N: tex(n), scale: 1 }; MATS['mon_' + f] = TEX[f]; })]));
 }
 function parse(ab) {
   const dv = new DataView(ab), hl = dv.getUint32(0, true); const h = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 4, hl))); let o = 4 + hl; const n = h.n; const take = (T, c) => { const a = new T(ab, o, c); o += Math.ceil(a.byteLength / 4) * 4; return a; };
