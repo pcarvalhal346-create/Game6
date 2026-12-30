@@ -34,7 +34,7 @@ export function mao(kind) {
   const ax = el.clone().sub(wr).normalize(), t = V(); const okV = v => { let w = 0; for (let k = 0; k < 4; k++) if (hs.has(si[v * 4 + k])) w += sw[v * 4 + k]; if (w > 25) return true; t.set(p[v * 3], p[v * 3 + 1], p[v * 3 + 2]).sub(wr); return t.length() < .055 && t.dot(ax) < .05; };
   const skin = v => Math.round(rg[v * 2] / 60) === 0; const { old, tri } = cut(d, (a, b, c) => skin(a) && skin(b) && skin(c) && okV(a) && okV(b) && okV(c)); const N = old.length, pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), u2 = new Uint16Array(N * 2), col = new Uint8Array(N * 4), c0 = color(d); const a = V(), b = V(), q = V(), m = V();
   old.forEach((v, i) => { a.set(p[v * 3], p[v * 3 + 1], p[v * 3 + 2]); b.set(n0[v * 3], n0[v * 3 + 1], n0[v * 3 + 2]); const P2 = V(), N2 = V(); let ws = 0; for (let k = 0; k < 4; k++) { const w = sw[v * 4 + k]; if (!w) continue; const X = M[si[v * 4 + k]] || def; P2.addScaledVector(q.copy(a).applyMatrix4(X), w); N2.addScaledVector(m.copy(b).transformDirection(X), w); ws += w; } P2.multiplyScalar(1 / ws); N2.normalize(); pos.set([P2.x, P2.y, P2.z], i * 3); nor.set([N2.x, N2.y, N2.z], i * 3); u2.set([uv[v * 2], uv[v * 2 + 1]], i * 2); col.set(c0.subarray(v * 4, v * 4 + 4), i * 4); });
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(u2, 2, true)); g.setAttribute('aCol', new THREE.BufferAttribute(col, 4, true)); g.setAttribute('aLm', new THREE.BufferAttribute(new Uint8Array(N * 2), 2, true)); g.setIndex(tri); return memo[kind] = { g, w: w2, d: dT };
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(u2, 2, true)); g.setAttribute('aCol', new THREE.BufferAttribute(col, 4, true)); g.setAttribute('aLm', new THREE.BufferAttribute(new Uint8Array(N * 2), 2, true)); g.setIndex(tri); return memo[kind] = { g, w: w2, d: dT, M: Mh };
 }
 // manga completa com dois ossos: antebraço (origem no pulso, +Z para o cotovelo) e braço (origem no cotovelo, +Z para o ombro)
 export function manga(side, mat) {
@@ -46,4 +46,6 @@ export function manga(side, mat) {
   }
   const f = new THREE.Bone(), u = new THREE.Bone(), m = new THREE.SkinnedMesh(g, mat); m.add(f, u); m.bind(new THREE.Skeleton([f, u], [IF, IU]), new THREE.Matrix4()); m.frustumCulled = false; return { m, f, u };
 }
+// matriz que põe um objecto (espaço da mão em primeira pessoa) preso ao osso da mão direita do boneco
+export const naMao = (kind, inv, extra) => { const m = inv.clone().multiply(mao(kind).M.clone().invert()); if (extra) m.multiply(extra.clone().invert()); return m; };
 export const maoMat = () => { const m = makeMat('mon_quimze', null, { cut: 1, skin: 1, bump: 1, rough: 1, metal: 0, view: 1, tint: [.92, .88, .85] }); m.side = THREE.DoubleSide; return m; };
