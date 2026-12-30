@@ -101,6 +101,13 @@ O Barão, o cão que devia ter morrido há quinze anos. A Leal tenta mandar na R
 
 A mesma noite, do lado dela. Chega às 00:12. A Rita chama‑a da cozinha: a Rita já está morta. É aí que faz a chamada ao irmão, e é por isso que o avisa. O homem ferido na escada é o Dr. Seixas: «Não desças.» O Amílcar e mais dois estão fechados na sala. Sai pela varanda, entra pelo túnel, passa pelo Barão a dormir, é mordida, sabota os laboratórios e fecha‑se na cela 3. É a Ronda que leva a cassete dela para o arquivo. O fim segue o Final A: já lá fora, a voz do irmão chama‑a da mata. Ela trauteia a cantiga. Ele responderia com a última nota. Aquilo só repete.
 
+O que esta campanha acrescenta à outra:
+
+- **00:20, na cozinha.** A Chamadora ouve a chamada pela rádio, repete «Quim? Estás aí?» e foge pela janela. É essa voz que QuimZé encontra na casa do pai.
+- **03:17, no primeiro andar.** O Dr. Seixas chama a Ronda pelo nome: «António. Fui eu que te abri a porta.» A Ronda mata‑o. É dele que fala o relatório da segurança que QuimZé lê.
+- **04:58 e 05:50, na cela 3.** A Inês percebe quem é a Ronda pelo nome do pai e dá‑lhe a cassete para levar para cima.
+- **Segunda, 06:20.** O Final A visto do lado dela.
+
 ## A cantiga
 
 Sol, mi, dó, ré, sol grave. É a da caixa de música do pai. O sol grave tem 196 Hz: abre o canil, adormece o Barão e deita QuimZé ao chão.

@@ -111,7 +111,7 @@ export const CENAS_CAVE = {
   soro_ines(c) {
     const g = c.g, i = g.story.ines, X = 17.0, Zc = 5.9, q = c.act('quimze', X - .3, Zc, PI / 2); poe(i, X + .45, Zc, -PI / 2); i.play('idle'); const dois = () => { c.key(0, [X + .6, 2.2, Zc - 1.1], quente, 5); c.key(1, [X - 1.4, 2.3, Zc + 1.0], frio, 5); };
     return { X: [i], ex: .95, shots: [
-      { t: 6.2, a: [X - .2, 1.5, Zc + 1.6], b: [X, 1.5, Zc + 1.4], la: [X + .1, 1.35, Zc], f: [36, 32], dof: .8, on: dois, sub: [['Estica o braço.', 1.8, QZ], ['Tu ainda tens tempo. Eu já não. Não faças contas de herói.', 3.4, IN]] },
+      { t: 6.2, a: [X - .1, 1.56, Zc + 1.95], b: [X + .05, 1.55, Zc + 1.75], la: [X + .08, 1.46, Zc], f: [36, 33], dof: .8, on: dois, sub: [['Estica o braço.', 1.8, QZ], ['Tu ainda tens tempo. Eu já não. Não faças contas de herói.', 3.4, IN]] },
       { t: 4.6, ...cara(c, q, { d: .95, ang: -.38, on() { q.look = [0, .1]; } }), sub: [['Ontem fizeste o meu turno. Estica o braço.', 3.4, QZ]] },
       { t: 6.4, ...cara(c, i, { d: .82, ang: .36, h: 1.48, on() { AU.play('gasp', { v: .7, r: 1.3, d: .5 }); AU.music(null); } }), up(k, t) { i.look = [Math.sin(t * 11) * .04 * (1 - k), lerp(.3, -.05, smooth(.2, .7, k))]; }, sub: [['Está tudo… tão… calado.', 3.6, IN]] },
       { t: 6.6, a: [X + 1.4, 1.5, Zc - 1.0], b: [X + 1.2, 1.5, Zc - .9], la: [X - .1, 1.4, Zc], f: [36, 31], dof: .8, on() { c.key(0, [X - .6, 2.1, Zc - 1.0], quente, 5); c.key(1, [X + 1.0, 2.3, Zc + 1.2], frio, 5); i.look = [0, 0]; }, sub: [['E tu?', 1.4, IN], ['Eu ainda tenho de ir fechar uma porta. Anda.', 3, QZ]] },
@@ -123,7 +123,7 @@ export const CENAS_CAVE = {
     return { X: [i], ex: .95, shots: [
       { t: 6.0, ...cara(c, q, { d: .95, ang: -.38, on() { q.look = [0, .22]; } }), sub: [['Se morrermos os dois, ninguém vai saber o que aconteceu aqui.', 4.4, QZ]] },
       { t: 6.0, ...cara(c, i, { d: .85, ang: .38, h: 1.48, on() { i.look = [0, .04]; } }), sub: [['Eu sei. Era isso que eu te ia dizer.', 2.6, IN], ['Dá cá. Eu é que sei dar injecções.', 2.6, IN]] },
-      { t: 5.4, a: [X - .2, 1.45, Zc + 1.5], b: [X, 1.45, Zc + 1.35], la: [X, 1.3, Zc], f: [34, 30], dof: .8, on() { dois(); AU.play('gasp', { v: .6, r: .9, d: 1.2 }); AU.music(null); i.look = [0, .35]; }, sub: [['Leva o meu caderno. Estão lá os nomes todos.', 3.2, IN]] },
+      { t: 5.4, a: [X - .1, 1.56, Zc + 1.95], b: [X + .05, 1.55, Zc + 1.75], la: [X + .08, 1.44, Zc], f: [36, 32], dof: .8, on() { dois(); AU.play('gasp', { v: .6, r: .9, d: 1.2 }); AU.music(null); i.look = [0, .35]; }, sub: [['Leva o meu caderno. Estão lá os nomes todos.', 3.2, IN]] },
       { t: 6.6, a: [X + 1.4, 1.5, Zc - 1.0], b: [X + 1.2, 1.5, Zc - .9], la: [X - .1, 1.4, Zc], f: [36, 31], dof: .8, on() { c.key(0, [X - .6, 2.1, Zc - 1.0], quente, 5); c.key(1, [X + 1.0, 2.3, Zc + 1.2], frio, 5); i.look = [0, 0]; }, sub: [['Saímos os dois.', 1.8, QZ], ['Saímos. Mas se eu te chamar duas vezes, não me respondas.', 3.6, IN]] },
     ], end() { poe(i, X + .45, Zc, -PI / 2); g.pl.place(X - .3, Zc, PI / 2); } };
   },
@@ -157,7 +157,7 @@ export const CENAS_CAVE = {
       { t: 7.4, a: [-4.4, 3.4, 13.0], b: [-2.9, 2.4, 11.4], la: [.3, 1.5, 3.4], f: [44, 36], dof: .15, on() { title(c, 'Valdrava', 'Domingo, 14 de Março de 1999'); AU.play('bell', { v: .35, d: 1 }); AU.play('bird', { v: .4, d: 2 }); c.walk(i, .6, 7.4, .9); } },
       { t: 6.6, a: [2.6, 1.35, 6.5], b: [-.9, 1.4, 6.5], la: [2.0, 1.25, 4.7], lb: [-1.6, 1.25, 4.7], f: 32, dof: .8, lin: 1, on() { poe(i, 4.5, 9.6, PI); AU.play('bird', { v: .3, d: 1.2 }); }, sub: [['Duzentos e doze.', 2.4, IN], ['E mais um.', 2, IN]] },
       { t: 6.0, a: () => at(i, 1.15, 1.48, .45), b: () => at(i, .95, 1.5, .36), la: () => head(i, .02), f: 30, dof: 1, on() { poe(i, .2, 6.1, PI); i.play('idle'); c.key(0, [-1.2, 2.2, 4.9], sol, 5); }, up(k) { i.look = [0, lerp(.05, .35, smooth(.2, .6, k))]; }, sub: [['Picaste o ponto por mim, parvo.', 3, IN]] },
-      { t: 6.4, a: [1.5, 1.0, 6.4], b: [1.2, .92, 6.0], la: [.2, .72, 4.75], f: [34, 28], dof: 1, on() { h = g.story.cap.capa; if (h) h.visible = true; poe(i, .2, 6.6, PI); i.look = [0, .4]; AU.play('knock', { v: .35, r: 1.3 }); c.key(0, [1.4, 2.0, 5.8], sol, 5); }, ev: [[2.6, () => AU.play('step_pedra', { k: 4, v: .4 })]] },
+      { t: 6.4, a: [1.5, 1.0, 6.4], b: [1.2, .92, 6.0], la: [.2, .72, 4.75], f: [34, 28], dof: 1, on() { h = g.story.cap?.capa; if (h) h.visible = true; poe(i, .2, 6.6, PI); i.look = [0, .4]; AU.play('knock', { v: .35, r: 1.3 }); c.key(0, [1.4, 2.0, 5.8], sol, 5); }, ev: [[2.6, () => AU.play('step_pedra', { k: 4, v: .4 })]] },
       { t: 9.0, a: () => at(i, 1.3, 1.5, -.35), b: () => at(i, .8, 1.52, -.2), la: () => head(i, .02), f: [32, 26], dof: 1, on() { poe(i, 1.4, 8.4, .4); i.play('idle'); c.key(0, [2.4, 2.2, 9.8], sol, 5); AU.play('bell', { v: .4 }); AU.play('bird', { v: .5, d: .6 }); AU.play('crow', { v: .3, d: 1.8 }); }, up(k) { i.look = [0, lerp(.1, -.18, smooth(.2, .5, k))]; AU.apaga?.(1 - smooth(.15, .62, k)); g.fx.sat = 1 - .55 * smooth(.2, .7, k); preto(c, k, .82, 1); } },
       { t: 6.0, a: [0, 6, 30], la: [0, 6, 0], f: 30, dof: 0, on() { i.root.visible = false; title(c, 'FIM', 'O Último Turno'); }, up() { g.fx.fade = 1.3; } },
     ], end() { AU.apaga?.(1); g.fx.sat = 1; g.fx.fade = 1; } };

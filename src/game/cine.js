@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import { G } from '../gfx/materials.js';
 import { Actor, loadMonsters } from '../models/monsters.js';
-import { makeFire } from '../gfx/sky.js';
 import { AU } from './audio.js';
 import { FALA } from './falas.js';
 import { clamp, damp, lerp, smooth, angDiff } from '../util.js';
@@ -14,7 +13,7 @@ import { CENAS_MANSAO } from './cine_mansao.js';
 import { CENAS_CAVE } from './cine_cave.js';
 import { CENAS_QUARTEL } from './cine_quartel.js';
 
-const QZ = 'QuimZé:', IN = 'Inês:', HV = 'Altifalante:', DL = 'Dra. Leal:';
+const QZ = 'QuimZé:', HV = 'Altifalante:', DL = 'Dra. Leal:';
 const mix3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 export class Cine {
   constructor(g) {
@@ -98,67 +97,5 @@ export const SCENES = {
       { t: 2.6, a: () => at(q, 1.0, 1.6, .3), la: () => head(q, .05), f: 28, dof: 1, on() { c.key(0, at(q, 1.5, 2.0, -.9), [2.2, 1.3, .65], 5); c.key(1, at(q, 1.5, 2.2, 2.4), [.5, .8, 1.1], 5); }, sub: [['Veio à cantiga.', 1.8, QZ], ['Não abras a boca, Joaquim. Ele conhece esta casa melhor do que tu.', 4, DL]] },
     ] };
   },
-  // ---------------------------------------------------------------- a Inês
-  ines(c) {
-    const g = c.g, i = g.story.ines, ip = i.root.position, zn = ip.z + 1.05; const q = c.act('quimze', ip.x - .15, zn + .75, Math.PI); i.play('idle'); i.root.rotation.y = 0; const luz = () => { c.key(0, [ip.x + 1.1, 2.0, zn + .35], [2.3, 1.45, .8], 5); c.key(1, [ip.x - 1.2, 2.3, ip.z - 1.0], [.35, .7, .8], 5); }; const fi = { a: () => { const h = head(q, .04); return [h[0] + .42, h[1] + .02, h[2] + .55]; }, la: () => head(i, .02), f: 34, dof: 1, on: luz }, fq = { a: () => { const h = head(i, .03); return [h[0] + .75, h[1] + .04, h[2] + .35]; }, la: () => head(q, .04), f: 32, dof: 1, on() { c.key(0, [ip.x - 1.2, 2.1, ip.z + .8], [2.1, 1.3, .75], 5); c.key(1, [ip.x + 1.2, 2.2, zn + 2.2], [.4, .75, .9], 5); } }, ci = { a: () => { const h = head(i, .03); return [h[0] + .30, h[1] + .02, h[2] + .80]; }, b: () => { const h = head(i, .03); return [h[0] + .22, h[1] + .02, h[2] + .66]; }, la: () => head(i, .04), f: 30, dof: 1, on: luz }; i.look = [0, 0];
-    return { X: [i], ex: .78, shots: [
-      { t: 4.2, a: [ip.x - 2.6, 1.35, zn + 2.1], b: [ip.x - 1.7, 1.45, zn + 1.7], la: [ip.x, 1.3, zn], f: 38, dof: .6, on: luz, sub: [['Era o teu turno, parvo.', 1.9, IN], ['Eu sei. Vim picar o ponto.', 2.1, QZ]] },
-      { t: 5.4, ...fi, sub: [['Três noites com isto no sangue. Os outros duraram três horas.', 3, IN], ['É da mãe. Ela foi a primeira.', 2.3, IN]] },
-      { t: 2.4, ...fq, sub: ['A Dra. Leal diz que te tira daí.', 2.2, QZ] },
-      { t: 6.6, ...ci, ev: [[3.2, () => { AU.play('sing', { k: 2, v: .35, r: 1.3 }); i.look = [.5, 0]; }], [4.4, () => { i.look = [0, 0]; }]], sub: [['Foi a Leal que fez a chamada, QuimZé.', 2.7, IN], ['Pediu-me pelo nome. Quer o nosso sangue. O meu e o teu.', 3.6, IN]] },
-      { t: 5.0, ...ci, sub: [['Há cura. Metade no frigorífico do laboratório, metade na estufa.', 3.1, IN], ['Se não der tempo, foge pelo canil.', 1.8, IN]] },
-      { t: 3.6, ...fq, sub: [['Dá tempo.', 1.3, QZ], ['Eu não largo um turno a meio.', 2, QZ]] },
-      { t: 2.8, ...fi, sub: ['Fala baixo. Ela está a ouvir-nos.', 2.5, IN] },
-    ], end() { const p = g.pl.pos; g.pl.yaw = Math.atan2(-(ip.x - p.x), -(ip.z - p.z)); g.pl.pitch = 0; } };
-  },
-  // ---------------------------------------------------------------- a Dra. Leal vê tudo
-  camaras(c) {
-    const g = c.g, Z = g.zone, G0 = Z.room.gerador, C0 = Z.room.celas, A0 = Z.room.arena, K = Z.room.corredor, i = g.story.ines, ip = i ? i.root.position : { x: C0.cx, z: C0.cz }, b = g.story.boss; const q = c.act('quimze', g.pl.pos.x, g.pl.pos.z, g.pl.yaw + Math.PI); let m; if (i) i.play('sit'); if (b) b.a.play('sleep');
-    return { X: i ? [i] : [], shots: [
-      { t: 3.4, ...vig('CAM 11 · GERADOR', [G0.x0 + .5, G0.h - .5, G0.z1 - .5], () => [q.root.position.x, 1.0, q.root.position.z]), up(k, t) { q.look = [Math.sin(t * 1.4) * .7, .25 * smooth(.4, .7, k)]; }, sub: ['Já o vejo nas câmaras, Sr. Salgueiro.', 2.7, DL] },
-      { t: 5.0, ...vig('CAM 09 · CELAS', [ip.x + 1.0, C0.h - .3, ip.z + .85], [ip.x - .1, .75, ip.z - .1], [ip.x - .3, .7, ip.z - .2], { f: 62, ex: 1.8 }), on() { c.key(0, [ip.x - .7, 2.3, ip.z + .7], [1.6, 1.5, 1.4], 5); }, sub: ['A sua irmã está aqui. Três noites, e ainda sabe o nome.', 4, DL] },
-      { t: 5.2, ...vig('CAM 12 · CANIL', [A0.x0 + .7, A0.h - 1.6, A0.z1 - 7.6], [A0.x0 + 3.4, .4, A0.z1 - 3.2], [A0.x0 + 3.0, .4, A0.z1 - 3.0], { f: 58, ex: 2 }), on() { c.key(0, [A0.x0 + 5.4, 3.2, A0.z1 - 4.4], [2.6, 2.2, 1.9], 9); AU.play('growl', { quem: 'barao', k: 3, v: .4, r: .6, d: .8 }); }, sub: ['O canil é a única saída. Abra-me a porta e saímos os três.', 4.2, DL] },
-      { t: 4.2, ...vig('CAM 07 · ELEVADOR', [K.cx + .9, K.h - .1, K.z1 - 1.2], [K.cx, 1.0, K.cz], [K.cx, 1.1, K.cz], { ns: k => k > .8 ? .9 : 0 }), on() { m = c.act('mutante', K.cx - .1, K.z0 + 2.4, Math.PI * .5); m.alert = 0; c.key(0, [K.cx, 2.4, K.z0 + 4.2], [1.7, 1.5, 1.2], 7); AU.play('stepbig', { k: 2, v: .5, d: .3 }); AU.play('stepbig', { k: 2, v: .5, d: 1.2 }); }, up(k) { m.look = [lerp(0, .9, smooth(.45, .7, k)), 0]; }, sub: ['E não se demore no corredor.', 2.8, DL] },
-    ], end() { if (i) i.play('idle'); } };
-  },
-  soro(c) {
-    const g = c.g, i = g.story.ines, ip = i.root.position, zn = ip.z + 1.05; const q = c.act('quimze', ip.x - .15, zn + .7, Math.PI); i.root.rotation.y = 0; i.play('idle'); const luz = () => { c.key(0, [ip.x + 1.1, 2.0, zn + .35], [1.05, .78, .52], 5); c.key(1, [ip.x - 1.2, 2.3, ip.z - 1.0], [.45, .8, .95], 5); };
-    return { X: [i], ex: .7, shots: [
-      { t: 3.6, a: [ip.x + .95, 1.42, zn + 1.75], b: [ip.x + .75, 1.44, zn + 1.45], la: [ip.x, 1.34, zn - .4], f: 38, dof: .8, on() { luz(); AU.play('glass', { v: .25 }); }, sub: ['Pela abertura. Depressa. Já te oiço o coração.', 3, IN] },
-      { t: 4.6, a: () => { const h = head(i, .03); return [h[0] + .3, h[1], h[2] + .78]; }, b: () => { const h = head(i, .03); return [h[0] + .15, h[1], h[2] + .6]; }, la: () => head(i, .03), f: 30, dof: 1, on: luz, up(k, t) { i.look = [Math.sin(t * 11) * .05 * (1 - k), lerp(.2, -.05, k)]; i.jaw = 0; c.key(1, [ip.x - .3, 1.0, zn], [.2 * (1 - k), .7 * (1 - k), 1.5 * (1 - k)], 2.4); }, ev: [[.4, () => AU.play('gasp', { v: .8, r: 1.3 })], [2.8, () => { AU.music(null); }]] },
-      { t: 4.4, a: () => { const h = head(i, .03); return [h[0] - .2, h[1], h[2] + .72]; }, la: () => head(i, .03), f: 28, dof: 1, on() { luz(); i.look = [0, 0]; }, sub: ['Está tudo… tão… calado.', 3.6, IN] },
-      { t: 5.6, a: [ip.x - 1.5, 1.5, zn + 1.3], b: [ip.x - 1.8, 1.55, zn + 1.7], la: [ip.x, 1.4, zn - .2], f: 36, dof: .7, on: luz, sub: [['Era o sangue da mãe, naquele frasco.', 2.5, QZ], ['Ainda nos anda a tratar. Vai. O Barão.', 2.7, IN]] },
-    ] };
-  },
-  // ---------------------------------------------------------------- Barão
-  barao(c, o) {
-    const g = c.g, b = o.e, Z = g.zone, r = Z.room.arena; const bx = b.x, bz = b.z, f = b.ry; const q = c.act('quimze', g.pl.pos.x, g.pl.pos.z, Math.atan2(bx - g.pl.pos.x, bz - g.pl.pos.z)); const P = (d, h, a) => [bx + Math.sin(f + a) * d, h, bz + Math.cos(f + a) * d]; const hd = () => head(b.a, 0); b.a.play('sleep');
-    return { shots: [
-      { t: 6.0, a: [r.x1 - 5, 3.4, r.z0 + 2.4], b: [r.cx + 1.5, 2.4, r.cz - .6], la: [bx + 2, .8, bz], lb: [bx, .7, bz], f: [42, 34], dof: .4, on() { c.key(0, [bx + 2.6, 3.2, bz - 1.8], [.9, .22, .12], 8); c.key(1, [bx - 1.4, 2.4, bz - 1], [.25, .6, .8], 6); AU.play('growl', { quem: 'barao', k: 3, v: .35, r: .6 }); AU.play('growl', { quem: 'barao', k: 3, v: .4, r: .55, d: 3 }); }, sub: g.S.flags.ines1 ? [['Já falou com a sua irmã. Poupa-me a explicação.', 2.8, DL], ['Obrigada pelas portas. Só preciso de um dos dois vivo.', 3, DL]] : [['Abriu-me as portas todas, Sr. Salgueiro. Obrigada.', 2.8, DL], ['A partir daqui, só preciso do seu sangue.', 2.9, DL]] },
-      { t: 3.6, a: () => { const h = hd(); return [h[0] + Math.sin(f + .8) * 1.7, h[1] + .15, h[2] + Math.cos(f + .8) * 1.7]; }, la: hd, f: 30, dof: 1, hand: .5, on() { c.key(0, P(3, 2.6, 1.3), [3.6, 1.7, .95], 8); c.key(1, P(2, 2.8, 2.8), [.8, 1.5, 1.9], 7); }, ev: [[1.7, () => { AU.play('step_pedra', { k: 4, v: .6 }); }], [2.2, () => { b.a.play('idle'); b.a.alert = 1; b.a.look = [.5, 0]; AU.play('growl', { quem: 'barao', k: 3, v: .9, r: .8 }); }]] },
-      { t: 2.0, a: () => at(q, 1.05, 1.62, .4), la: () => head(q, .05), f: 28, dof: 1, on() { c.key(0, at(q, 1.5, 2.2, -.7), [2.0, .8, .5], 5); }, sub: ['Barão. Quieto. Quieto…', 1.8, QZ] },
-      { t: 4.4, a: () => { const h = hd(); return [h[0] + Math.sin(f + .3) * 3.4, .5, h[2] + Math.cos(f + .3) * 3.4]; }, b: () => { const h = hd(); return [h[0] + Math.sin(f + .2) * 2.8, .6, h[2] + Math.cos(f + .2) * 2.8]; }, la: hd, f: [40, 34], dof: .7, hand: 1, on() { b.a.look = [0, 0]; c.key(0, P(4, 3.2, .9), [4.6, 2.0, 1.1], 11); c.key(1, P(2.6, 3, 2.9), [1.0, 2.0, 2.6], 8); }, ev: [[.8, () => { b.a.play('scream', { restart: 1 }); AU.play('roar', { quem: 'barao', v: 1, r: .65 }); g.pl.shake = 1; }], [1.6, () => title(c, 'BARÃO', 'Protótipo 19')]] },
-    ] };
-  },
-  fimbarao(c, o) {
-    const g = c.g, b = o.e, Z = g.zone, r = Z.room.arena; const p = V(); b.a.b[0].getWorldPosition(p); const dx = g.pl.pos.x - p.x, dz = g.pl.pos.z - p.z, d = Math.hypot(dx, dz) || 1, ux = dx / d, uz = dz / d; const q = c.act('quimze', p.x + ux * 2.9, p.z + uz * 2.9, Math.atan2(-ux, -uz)); const lk = () => [p.x, .55, p.z]; const K = Z.room.corredor; let m, dl;
-    return { ex: 1.45, hide: g.enemies.filter(e => e.room === K).map(e => e.id), shots: [
-      { t: 5.0, a: [p.x + ux * 1.4 + uz * 2.6, .6, p.z + uz * 1.4 - ux * 2.6], b: [p.x + ux * 1.9 + uz * 2.9, .85, p.z + uz * 1.9 - ux * 2.9], la: lk, f: 38, dof: .7, on() { c.key(0, [p.x + uz * 2 + ux, 2.6, p.z - ux * 2 + uz], [5.2, 2.6, 1.3], 8); c.key(1, [p.x - ux * 2, 2.6, p.z - uz * 2], [1.0, 2.0, 2.5], 8); AU.play('growl', { quem: 'barao', k: 3, v: .4, r: .5 }); AU.play('bell', { v: .4, d: 2 }); }, sub: ['Pronto, Barão. Já não dói.', 3, QZ] },
-      { t: 6.0, a: () => at(q, 1.35, 1.55, -.5), b: () => at(q, 1.05, 1.6, -.4), la: () => head(q, .05), f: 32, dof: 1, on() { c.key(0, at(q, 1.6, 2.2, .8), [3.4, 1.8, 1.0], 6); AU.play('static', { v: .5 }); q.look = [0, -.1]; }, up(k) { q.look = [0, lerp(.15, -.35, smooth(.1, .5, k))]; }, sub: [['Vinte e sete anos de trabalho, e mata-mo um bombeiro.', 3, DL], ['Tanto faz. Levo a amostra e apago o resto.', 2.8, DL]] },
-      { t: 4.4, a: [r.cx, 2.4, r.cz + 1.4], b: [r.cx + 2, 2.0, r.cz + .4], la: [r.x1, 1.4, Z.door.c_tun.z], f: 38, dof: .3, on() { AU.play('boom', { v: 1 }); g.pl.shake = 1; c.key(0, [Z.door.c_tun.x - 1.6, 2.6, Z.door.c_tun.z + .8], [5, 1.4, .7], 9); for (const q of Z.rooms) q.elec.fl = 1; }, ev: [[1.0, () => { AU.play('gate', { v: 1 }); const D = Z.door.c_tun; D.lock = null; D.toggle(0, 0, 1); }], [2.4, () => { AU.play('boom', { v: .8 }); g.pl.shake = .8; }]], sub: ['«Purga da cave em curso. Evacuar pelo túnel.»', 3.6, HV] },
-      { t: 6.4, ...vig('CAM 07 · ELEVADOR', [K.cx + .9, K.h - .1, K.z1 - 1.2], [K.cx, 1.0, K.cz], [K.cx, 1.25, K.cz + .8], { ns: k => k > .82 ? .9 : 0 }), on() { m = c.act('mutante', K.cx, K.z0 + 2.2, 0); m.alert = 1; c.walk(m, K.cx + .15, K.z1 - 4.0, 1.4); dl = c.act('zumbi', K.cx - .35, K.z1 - 3.3, Math.PI, { skin: 3 }); dl.play('idle'); c.key(0, [K.cx - .8, 2.3, K.cz + 1.5], (k, t) => Math.sin(t * 7) > -.2 ? [3.2, .5, .3] : [.5, .08, .05], 9); for (let i = 0; i < 5; i++) AU.play('stepbig', { k: 2, v: .4 + i * .12, d: .4 + i * .95 }); }, up(k) { dl.look = [0, .1]; dl.root.position.z = K.z1 - 3.3 + .95 * smooth(.25, .75, k); }, sub: [['O elevador não sobe. Porque é que não sobe?', 2.5, DL], ['Henrique? Sou eu. Henrique, sou…', 2.7, DL]], ev: [[4.9, () => { m.go = null; m.play('scream', { restart: 1 }); AU.play('roar', { v: 1 }); g.pl.shake = .7; }]] },
-    ] };
-  },
-  // ---------------------------------------------------------------- madrugada
-  fim(c) {
-    const g = c.g, F = g.S.flags, Z = g.zone, y = (x, z) => Z.groundY(x, z); const q = c.act('quimze', -20.6, 40.2, 2.2), i = F.ines_salva ? c.act('ines', -19.4, 40.9, 2.4) : null; if (g.story.ines) g.story.ines.root.visible = false; const sol = [2.6, 1.6, .85]; let m;
-    return { shots: [
-      { t: 6.4, a: [-19.6, 1.1, 43.2], b: [-20.4, 1.6, 44.2], la: [-12, 3.6, 24], lb: [-10, 4.6, 20], f: [40, 34], dof: .2, on() { AU.music('fim'); }, sub: i ? [['Vão dizer que foi uma fuga de gás.', 2.8, IN], ['Duzentas e doze pessoas.', 2.6, QZ]] : [['Vão dizer que foi uma fuga de gás.', 2.8, QZ], ['Duzentas e doze pessoas. E a Inês.', 2.9, QZ]] },
-      { t: 6.2, a: [-46.2, 1.5, -16.2], b: [-46.6, 1.55, -17.6], la: [-47.6, 1.55, -23.4], f: [40, 32], dof: .4, hand: .6, on() { m = c.act('mutante', -47.6, -22.9, 0); m.alert = 0; c.key(0, [-49.6, 2.3, -21.2], (k, t) => [3.6 + Math.sin(t * 9) * .4, 1.8, .8], 7); c.key(1, [-45.4, 2.7, -20.8], [1.0, 1.1, 1.4], 7); }, up(k) { if (k < .6) m.look = [Math.sin(k * 7) * .4, .15]; else if (!m.go && k < .65) { m.look = [0, 0]; c.walk(m, -47.6, -25.4, 1.35); } }, sub: [i ? 'Ele parou à saída do túnel. Podia ter-nos apanhado.' : 'Ele parou à saída do túnel. Podia ter-me apanhado.', 4.6, i ? IN : QZ] },
-      { t: 6.4, a: () => at(q, 1.6, 1.6, -.7), b: () => at(q, 1.25, 1.62, -.5), la: () => head(q, .05), f: 32, dof: 1, on() { c.key(0, [-17.5, 2.4, 38.2], sol, 7); if (i) { i.root.position.set(-20.1, y(-20.1, 41.2), 41.2); i.root.rotation.y = 2.0; } }, sub: i ? [['Parou quando tu trauteaste a cantiga.', 2.9, QZ], ['A mãe nunca nos disse o nome dele.', 3, QZ]] : [['Ficou só a ouvir-me respirar.', 2.7, QZ], ['A mãe nunca nos disse o nome dele.', 3, QZ]] },
-      ...(i ? [{ t: 5.6, a: () => at(i, 1.3, 1.5, .55), b: () => at(i, 1.05, 1.52, .4), la: () => head(i, .03), f: 30, dof: 1, on() { c.key(0, [-17.2, 2.3, 39.4], sol, 7); }, sub: ['Tenho os nomes deles todos. Vamos lê-los até alguém ouvir.', 4.6, IN] }] : []),
-      { t: 8.0, a: [-19, 10.5, 46], b: [-19, 15.5, 50], la: [-14, 5, 28], lb: [-3, 6.5, 0], f: [36, 40], dof: .1, on() { AU.play('bell', { v: .35, d: 2.6 }); AU.play('static', { v: .45 }); if (i) i.root.position.set(-19.6, y(-19.6, 40.9), 40.9); }, sub: [['Equipa de limpeza a cinco minutos. A Dra. Leal não responde.', 3.2, 'Rádio:'], ['A Leal substitui-se. E os Salgueiro?', 2.4, 'Rádio:'], ...(i ? [['Vivos. Os dois.', 1.8, 'Rádio:']] : [['Um. Vivo.', 1.8, 'Rádio:']])] },
-    ] };
-  },
 };
-Object.assign(SCENES, CENAS_MANSAO, CENAS_CAVE); SCENES.osvaldo.need = ['quimze', 'mutante']; SCENES.fimbarao.need = ['quimze', 'mutante', 'zumbi:3']; SCENES.ines.need = SCENES.soro.need = ['quimze', 'ines']; SCENES.fim.need = SCENES.camaras.need = ['quimze', 'ines', 'mutante']; void makeFire;
+Object.assign(SCENES, CENAS_MANSAO, CENAS_CAVE); SCENES.osvaldo.need = ['quimze', 'mutante'];

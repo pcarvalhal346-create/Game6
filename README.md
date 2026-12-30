@@ -2,7 +2,9 @@
 
 Terror e sobrevivência em primeira pessoa, em português, feito em Three.js para telemóvel na horizontal.
 
-Novembro de 1998. Sábado à noite, os Laboratórios Orfeu convidaram a vila de Valdrava para um rastreio auditivo gratuito na Quinta da Surdina. Subiram 212 pessoas. Nenhuma desceu. O QuimZé, bombeiro voluntário, era o motorista de serviço nessa noite, mas quem fez o turno foi a irmã, a Inês. Três dias depois, vai buscá-la. O vírus Eco come a vista e deixa o ouvido: eles não te vêem, ouvem-te.
+Domingo, 15 de Novembro de 1998, meia-noite e vinte. O QuimZé, bombeiro voluntário, está de folga quando a irmã lhe liga da ambulância. A Inês fez o turno dele, foi chamada à Quinta da Surdina, e a chamada cai a meio. Na véspera, os Laboratórios Orfeu tinham oferecido um rastreio auditivo gratuito à vila de Valdrava. O vírus deles come a vista e deixa o ouvido: os infectados não te vêem, ouvem-te. E há um que repete vozes.
+
+A história toda, com cronologia e os três fins, está em `HISTORIA.md`. Tem revelações.
 
 ## Jogar
 
@@ -28,12 +30,12 @@ Os módulos JavaScript não carregam a partir de `file://`. No GitHub Pages func
 
 ## O que tem
 
-- Duas campanhas. A do QuimZé, três noites depois, com armas. A da Inês, na própria noite, com uma pistola quase vazia, portas que se ouvem antes de abrir e uma febre a contar. Cada uma tem as suas gravações e o seu final.
+- Duas campanhas na mesma noite. A do QuimZé tem nove capítulos: quartel, vila, igreja, rádio, a casa do pai, mansão, laboratórios, canil e uma escolha com dois finais. A da Inês tem uma pistola quase vazia, portas que se ouvem antes de abrir, uma febre a contar e um final só dela.
 - A quinta e a mansão completas, desenhadas a partir das plantas: estrada, pátio, estábulo, casa do caseiro, jardins, estufa, dois pisos da casa, cave, canil e túnel. De dia, de noite e ao amanhecer.
-- A vila de Valdrava, no último capítulo: rua, largo, café com a rádio local, escola primária, igreja com torre sineira, cemitério e quintais, numa manhã de nevoeiro.
-- Vinte e três cenas cinematográficas, algumas pelas câmaras de vigilância.
+- A vila de Valdrava, de noite: quartel dos bombeiros, rua, largo, café com a rádio local, escola primária, igreja com torre sineira, cemitério e a casa da família.
+- Quarenta e quatro cenas cinematográficas, algumas pelas câmaras de vigilância.
 - Criaturas 3D com esqueleto de 56 ossos, animação com cinemática inversa e queda por física. Caçam pelo som.
-- A Ronda, que não morre e passa às onze, e o Barão, um chefe em três fases que só o som abre.
+- A Ronda, que não morre, o Sineiro, que só acorda com tiros, a Chamadora, que chama os outros com vozes de quem conheces, e o Barão, um chefe em três fases que só o som abre.
 - Enigmas: rodas, caixa de música, cofre, circuito eléctrico, válvulas, fechadura sonora, gaveta da escola e quadro da torre. As respostas estão no mundo e nos documentos.
 - Vozes em português para todas as falas das duas campanhas, geradas por um modelo de voz aberto. A boca mexe com a voz; o volume muda-se nas opções.
 - Mercenários: três arenas contra o relógio, com o QuimZé ou a Inês, pontuação, séries e recordes.
@@ -51,7 +53,7 @@ As gravações ficam no navegador (`localStorage`), só nesse dispositivo.
 src/main.js            ciclo do jogo, zonas, gravação, combate, eventos
 src/gfx/               texturas, materiais, luz pré-calculada, pós-processamento, céu e chuva
 src/models/            criaturas, física dos corpos, mãos, armas, mobília, espantalho
-src/world/             quinta, mansão, cave, vila, menu, colisões, navegação e visibilidade
+src/world/             quartel, vila, casa, quinta, mansão, cave, menu, colisões, navegação e visibilidade
 src/game/              jogador, inimigos, enigmas, história, cenas, inventário, interface, som, controlos
 assets/                texturas, modelos e título; origem e licenças em assets/CREDITOS.md
 vendor/                three.js r180 (licença MIT)

@@ -35,7 +35,7 @@ export const quinta = v => {
   return {
     id: { dia: 'quinta', noite: 'noite', alva: 'alva' }[v], name: { dia: 'Quinta da Surdina', noite: 'Quinta da Surdina — Noite', alva: 'Quinta da Surdina — Alvorada' }[v], outdoor: 1, day: noite ? 0 : 1, dawn: alva, sun: alva ? { d: [.72, .24, -.30], c: [3.5, 1.95, .95], sky: [.36, .38, .48], fog: [.58, .46, .38, .010] } : { d: [-.60, .36, .58], c: [4.6, 3.1, 1.75], sky: [.54, .58, .66], fog: [.52, .47, .41, .0062] },
     ...(noite ? { storm: 1, wet: 1, sky: [.24, .36, .41], fog: [.026, .040, .046, .012], moon: { d: [-.52, .46, .42], c: [.38, .56, .62] }, ex: 1.3 } : {}), start: dia ? { x: -21.4, z: 41.6, ry: -1.25 } : noite ? { x: 0, z: 3.4, ry: Math.PI } : { x: -47.6, z: -20.4, ry: Math.PI + .1 }, spawns: { porta: { x: 0, z: 3.4, ry: Math.PI } },
-    models: ['caixote', 'canteiro', 'planta1', 'planta2', 'esplanada', 'vaso', 'cadeira', 'mesinha', 'estante', 'livros', 'moldura_h', 'suculenta'], cond: noite, kinds: dia ? ['zumbi:0', 'zumbi:2', 'mastim'] : noite ? ['zumbi:0', 'zumbi:3', 'socorrista', 'mastim'] : ['ines'],
+    models: ['caixote', 'canteiro', 'planta1', 'planta2', 'esplanada', 'vaso', 'cadeira', 'mesinha', 'estante', 'livros', 'moldura_h', 'suculenta'], cond: noite, kinds: dia ? ['zumbi:0', 'zumbi:2', 'mastim'] : noite ? ['zumbi:0', 'zumbi:3', 'socorrista', 'mastim'] : ['ines', 'zines'],
     walk: (x, z) => z < 19 || (!longe(x, z, 4.6) && x < 12),
     rooms: [
       // ---------------------------------------- INTERIORES
