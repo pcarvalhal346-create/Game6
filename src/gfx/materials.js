@@ -147,10 +147,11 @@ void main(){
  #endif
  vec3 base=la.rgb*uFire+la.a*uSky+lb.rgb*uElec;float dl=clamp(length(ld.xyz),0.,1.);vec3 D=ld.xyz/max(length(ld.xyz),1e-4);
  #ifndef DAY
+ base+=vec3(.0105,.0115,.0125)*(.8+.2*N.y); // nunca breu total: a vista habitua-se
  base+=uSunC*la.a*la.a*max(dot(N,uSunD)*.85+.15,0.);
  #endif
  #ifdef DAY
- base+=uSky*vec3(1.05,.92,.76)*.11*(.35+.65*ld.a);
+ base+=uSky*vec3(1.02,.94,.84)*(.12*(.35+.65*ld.a)+.12*(.75+.25*N.y));
  #ifdef SKIN
  base*=3.0;
  #endif

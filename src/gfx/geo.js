@@ -1,6 +1,7 @@
 // Construtor de geometria: acumula malhas por material com pilha de transformações, chanfros e UVs em metros.
 import * as THREE from 'three';
 import { rng } from '../util.js';
+import { cutDepth } from './materials.js';
 
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(1, 1, 1), _p = new THREE.Vector3();
 export class Geo {
@@ -62,11 +63,11 @@ export class Geo {
   }
   tube(pts, r, o = {}) { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, 'catmullrom', o.t ?? .5); const n = o.n || pts.length * 5; return this.geom(new THREE.TubeGeometry(c, n, r, o.seg || 7), 0, 0, 0, { uw: c.getLength(), uh: r * 6.28, ...o }); }
   lathe(prof, x, y, z, o = {}) { const g = new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), o.seg || 18); return this.geom(g, x, y, z, { uw: o.uw || 1, uh: o.uh || 1, ...o }); }
-  rock(r, x, y, z, o = {}) { const k = Math.floor(this.rnd() * ROCKS.length); return this.geom(rocks()[k], x, y, z, { planar: 1, ry: this.rnd() * 6, rx: this.rnd() * 3, s: [r * (.8 + this.rnd() * .5), r * (.6 + this.rnd() * .4), r * (.8 + this.rnd() * .5)], ...o }); }
+  rock(r, x, y, z, o = {}) { const k = Math.floor(this.rnd() * ROCKS.length); return this.geom(rocks()[k], x, y, z, { planar: 1, ry: this.rnd() * 6, rx: o.s && o.s[1] < .4 * o.s[0] ? this.rnd() * .08 : this.rnd() * 3, s: [r * (.8 + this.rnd() * .5), r * (.6 + this.rnd() * .4), r * (.8 + this.rnd() * .5)], ...o }); }
   // cartão com textura alfa
   card(w, h, x, y, z, o = {}) { const X = w / 2; return this.at(x, y, z, o.ry || 0, () => { const b0 = o.a0 ?? this.a, t = this._tint(); const i0 = this.cur.c.length; this.poly([[-X, 0, 0], [X, 0, 0], [X, h, 0], [-X, h, 0]], [[0, 0], [1, 0], [1, 1], [0, 1]], { col: t }); if (o.a0 !== undefined) { this.cur.c[i0 + 3] = this.cur.c[i0 + 7] = b0; } }, o.rx || 0, o.rz || 0); }
   build(f) { // devolve malhas; f(name,opts)->material
-    const out = []; for (const b of this.bufs.values()) { if (!b.i.length) continue; const m = new THREE.Mesh(toGeo(b), f(b.name, b.opts)); m.matrixAutoUpdate = false; m.userData.cast = !b.opts.emis && !b.opts.blend && !b.opts.shell && !b.opts.nocast; m.userData.mk = b; out.push(m); } return out;
+    const out = []; for (const b of this.bufs.values()) { if (!b.i.length) continue; const m = new THREE.Mesh(toGeo(b), f(b.name, b.opts)); m.matrixAutoUpdate = false; m.userData.cast = !b.opts.emis && !b.opts.blend && !b.opts.shell && !b.opts.nocast; m.userData.mk = b; if (m.userData.cast && b.opts.card && b.opts.cut) m.userData.depth = cutDepth(b.name, b.opts.wind || 0); out.push(m); } return out;
   }
 }
 export function toGeo(b) {

@@ -50,7 +50,7 @@ export class Story {
   }
   piso(x) { return this.g.zone.def.piso ? this.g.zone.def.piso(x) : 0; }
   follow(dt) { // muda de andar pelas escadas quando te perde lá em cima ou lá em baixo
-    const g = this.g, e = g.enx, p = g.pl.pos; if (!e || g.zone.id !== 'mansao' || g.safe || e.state === 'down') { this.floorT = 0; return; } if (this.piso(e.x) === this.piso(p.x)) { this.floorT = 0; return; } this.floorT += dt; const pr = g.room?.id?.startsWith('escada'); if (this.floorT < 9 || pr) return; this.floorT = 0; const r = g.zone.room[this.piso(p.x) ? 'escada1' : 'escada0']; if (Math.hypot(r.cx - p.x, r.z1 - p.z) < 6) { this.floorT = 5; return; } e.x = r.cx + (this.piso(p.x) ? 1.3 : -1.3); e.z = r.z1 - .9; e.path = null; e.room = r; e.a.setRoom(r); e.home = [e.x, e.z + 3]; e.set('investigate'); e.goal = [p.x, p.z]; e.hu = 12; AU.play('stepbig', { k: 2, v: 1, p: e.pos() }); AU.play('growl', { k: 3, v: 1, p: e.pos(), occ: 1, max: 60 });
+    const g = this.g, e = g.enx, p = g.pl.pos; if (!e || g.zone.id !== 'mansao' || g.safe || e.state === 'down') { this.floorT = 0; return; } if (this.piso(e.x) === this.piso(p.x)) { this.floorT = 0; return; } this.floorT += dt; const pr = g.room?.id?.startsWith('escada'); if (this.floorT < 9 || pr) return; this.floorT = 0; const r = g.zone.room[this.piso(p.x) ? 'escada1' : 'escada0']; if (Math.hypot(r.cx - p.x, r.z1 - p.z) < 6) { this.floorT = 5; return; } e.x = r.cx + (this.piso(p.x) ? 1.3 : -1.3); e.z = r.z1 - .9; e.path = null; e.room = r; e.a.setRoom(r); e.home = [e.x, e.z + 3]; e.set('investigate'); e.goal = [p.x, p.z]; e.hu = 12; AU.play('stepbig', { k: 2, v: 1, p: e.pos() }); AU.play('growl', { quem: 'mutante', k: 3, v: 1, p: e.pos(), occ: 1, max: 60 });
   }
   update(dt) {
     const g = this.g, F = g.S.flags, Z = g.zone, p = g.pl.pos; this.follow(dt);
@@ -79,7 +79,7 @@ export class Story {
     const g = this.g, F = g.S.flags; this.wakeBy(id);
     switch (k) {
       case 'pistola': g.after(.6, () => this.say('Fiz a tropa. As mãos ainda se lembram.', 3)); break;
-      case 'chave_casa': F.chave_casa_ok = 1; g.spawnCond(); g.after(1.4, () => { AU.play('shriek', { v: .7, r: .7, p: { x: -19, y: 1, z: 7 }, max: 90, occ: 1 }); this.say('Um cão. Um cão enorme, no pátio.', 3); }); this.obj('Volta ao pátio e abre a porta da mansão.'); break;
+      case 'chave_casa': F.chave_casa_ok = 1; g.spawnCond(); g.after(1.4, () => { AU.play('shriek', { quem: 'mastim', tom: .82, v: 1, r: .7, p: { x: -19, y: 1, z: 7 }, max: 90, occ: 1 }); this.say('Um cão. Um cão enorme, no pátio.', 3); }); this.obj('Volta ao pátio e abre a porta da mansão.'); break;
       case 'detector': g.after(.6, () => g.ui.toast('Detector de vibração', 'detector', 'Liga-o no botão do radar. Só vê o que se mexe.')); break;
       case 'chave_corvo': g.after(3.4, () => { AU.play('static', { v: .4 }); this.say('Muito bem, Sr. Salgueiro. Três dias, e eu nunca consegui abrir essa.', 4, DL); }); this.obj('Usa a Chave do Corvo: biblioteca, em baixo, e Quarto 2, no primeiro andar.'); break;
       case 'chave_lua': this.obj('A Chave da Lua abre o escritório, o arquivo e a porta da rua.'); break;

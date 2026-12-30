@@ -2,6 +2,7 @@
 import { P } from '../models/props.js';
 import { C, F, escadaDef, escadaGround, escada } from '../models/casa.js';
 import { D } from './draw.js';
+import { X as E } from '../models/fora.js';
 
 const S = .042, X = p => +((p - 315) * S).toFixed(3), Z = p => +((p - 750) * S).toFixed(3), R = (a, b, c, d) => [X(a), Z(b), X(c), Z(d)];
 const E0 = R(232, 204, 360, 390), E1 = R(770, 204, 898, 390); export const DX = E1[0] - E0[0];
@@ -12,7 +13,7 @@ const morto = (r, x, z, id, k, o = {}) => r.enemy(id, k, x, z, { st: 'dead', ...
 const inside = (R, x, z, m = 0) => x > R[0] - m && x < R[2] + m && z > R[1] - m && z < R[3] + m;
 
 export const mansao = () => ({
-  id: 'mansao', name: 'Mansão da Surdina', storm: 1, ex: .84, amb: 'int', sky: [.17, .29, .34], moon: { d: [-.52, .46, .42], c: [.24, .38, .44] }, fog: [.010, .015, .018, .012], start: { x: 0, z: -1.6, ry: 0 },
+  id: 'mansao', name: 'Mansão da Surdina', storm: 1, ceu: 1, ex: .84, amb: 'int', sky: [.17, .29, .34], moon: { d: [-.52, .46, .42], c: [.24, .38, .44] }, fog: [.010, .015, .018, .012], start: { x: 0, z: -1.6, ry: 0 },
   spawns: { porta: { x: 0, z: -1.4, ry: 0 }, cave: { x: X(330), z: Z(222), ry: Math.PI } }, stairs: [{ R: E0, k: 0 }, { R: E1, k: 1 }], piso: x => x > X(580) ? 1 : 0, kinds: ['zumbi:0', 'zumbi:1', 'zumbi:3', 'socorrista', 'mutante'],
   models: ['moldura_h', 'moldura_v', 'moldura_o', 'poltrona', 'cadeira', 'livros', 'jarra', 'vaso', 'pufe', 'planta1', 'caixote', 'sofa3', 'banqueta', 'mesa_red', 'mesinha', 'pedestal', 'sofa2'],
   ground: (x, z) => inside(E0, x, z) ? escadaGround(E0, 0, x, z) : inside(E1, x, z) ? escadaGround(E1, 1, x, z) : 0,
@@ -118,6 +119,14 @@ export const mansao = () => ({
         for (const [a, b, c, d] of [[r.x0, r.z1, r.x1, r.z1], [r.x0, r.z0, r.x0, r.z1], [r.x1, r.z0, r.x1, r.z1]]) { const L = Math.hypot(c - a, d - b), n = Math.round(L / .22); g.mat('ashlar', { wscale: .5 }, [1.1, 1.08, 1]); g.box(Math.abs(c - a) + .24, .14, Math.abs(d - b) + .24, (a + c) / 2, .92, (b + d) / 2, { bev: .02 }).box(Math.abs(c - a) + .2, .12, Math.abs(d - b) + .2, (a + c) / 2, 0, (b + d) / 2, { bev: .02 }); for (let i = 1; i < n; i++) g.lathe([[.05, 0], [.06, .05], [.035, .15], [.085, .4], [.04, .65], [.06, .75], [.05, .8]], a + (c - a) * i / n, .12, b + (d - b) * i / n, { seg: 9 }); g.solid(Math.abs(c - a) + .2, 1.05, Math.abs(d - b) + .2, (a + c) / 2, 0, (b + d) / 2, 0, { bul: 0 }); } for (const x of [r.x0, r.x1]) g.mat('ashlar', { wscale: .5 }, [1.1, 1.08, 1]).box(.36, 1.15, .36, x, 0, r.z1, { bev: .02 }).sphere(.17, x, 1.34, r.z1);
         r.mdl('vaso', r.x0 + .5, 0, r.z0 + .4, 0, { s: 1.4 }); r.item('va_fogo', 'incendiaria', r.x1 - .6, .02, r.z0 + .5); r.item('va_mun', 'mun9', r.x0 + .7, .02, r.z1 - .5, 8); r.use('vista', r.cx, 1.1, r.z1 - .2, 'Olhar para o pátio', { rad: 1.1 }); P.wallLamp(r, 'n', X(790), 2.3, { fire: 1, c: [1, .55, .22], i: 3.5 });
       } },
+    // o que se vê da varanda: o pátio de noite, um andar abaixo
+    { id: 'vista', name: '', r: [-30, -10, 78, 70], sky: 1, pano: 1, build(r, g) {
+      const [x0, z0, x1] = R(768, 758, 906, 800), cx = (x0 + x1) / 2, Y = -4.4, J = (x, y) => ({ x, w: 1.15, y, h: 2.0, janela: 1, luz: g.rnd() < .35 ? 1 : 0 }); r.vista = [cx, Y];
+      for (const [a, w] of [[x0 - 5.6, 11], [x1 + 5.6, 11]]) g.at(a, Y, z0 - .02, 0, () => E.pano(g, w, 8.2, [J(-3.2, 1), J(.2, 1), J(3.6, 1), J(-3.2, 5.2), J(.2, 5.2), J(3.6, 5.2)], 'stone', [1, .98, .92])); g.at(cx, Y, z0 - .02, 0, () => E.pano(g, x1 - x0 + .4, 4.2, [], 'stone', [1, .98, .92]));
+      g.push(cx, Y, 0); const q = (a, b, c, d, y, m, t) => { g.mat(m, { nocast: 1 }, t); for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { const X0 = a + (c - a) * i / 6, X1 = a + (c - a) * (i + 1) / 6, Z0 = b + (d - b) * j / 4, Z1 = b + (d - b) * (j + 1) / 4; g.poly([[X0, y, Z1], [X1, y, Z1], [X1, y, Z0], [X0, y, Z0]], [[X0, -Z1], [X1, -Z1], [X1, -Z0], [X0, -Z0]]); } };
+      q(-50, z0, 50, 66, -.05, 'leaves', [.6, .64, .6]); q(-13, z0, 13, 19, 0, 'cobble', [.8, .84, .84]); q(-2.6, 19, 2.6, 60, .01, 'dirt', [.7, .68, .62]);
+      E.fonte(r, 0, 9.6, { noite: 1 }); E.muro(r, -26, 19.1, -2.6, 19.1, 2.6); E.muro(r, 2.6, 19.1, 26, 19.1, 2.6); E.pilar(r, -2.3, 19.1, 3.3); E.pilar(r, 2.3, 19.1, 3.3); for (const s of [-1, 1]) { E.sebe(r, s * 12.6, 3, s * 12.6, 18, 1.1, .7); E.cipreste(r, s * 11.4, 2.6, 5.6); E.cipreste(r, s * 11.4, 17.6, 5.2); P.lamppost(r, s * 5.6, 5.6, { on: 1, i: 9 }); P.lamppost(r, s * 6.8, 15.6, { on: s > 0 ? 0 : 1, i: 9, bent: s > 0 ? .2 : 0 }); }
+      for (const [x, z, h] of [[-19, 9, 8.5], [-18, 16, 9], [18, 7, 9], [20, 15, 8], [-9, 25, 9], [8, 26, 10], [-6, 34, 10], [7, 37, 9]]) E.arvore(r, x, z, h, { nb: 6, dens: 3.4, leaf: .9, solid: 0, t: [[.55, .55, .42], [.6, .48, .32], [.4, .46, .34]][(g.rnd() * 3) | 0] }); E.floresta(r, 0, 16, 46, 16, { t: [.42, .5, .5], ax: 1.1 }); g.pop(); g.solids.length = 0; } },
   ],
   doors: [
     { id: 'm_esc', a: 'atrio', b: 'escada0', x: X(300), z: Z(394), w: 1.25, h: 2.4, kind: 'double' }, { id: 'm_cave', a: 'escada0', b: 'escada0', x: (E0[0] + E0[2]) / 2 + 1.35, z: E0[3] - 1.78, w: 2.4, h: 2.1, kind: 'gate2', axis: 'z', mid: 1, lock: 'chave_cave' }, { id: 'm_sal', a: 'atrio', b: 'salao', x: X(226), z: Z(452), w: 1.15, h: 2.3 }, { id: 'm_bib', a: 'atrio', b: 'biblio', x: X(226), z: Z(550), w: 1.15, h: 2.3, lock: 'chave_corvo' }, { id: 'm_coz', a: 'atrio', b: 'cozinha', x: X(384), z: Z(394), w: 1.05, h: 2.2 }, { id: 'm_des', a: 'atrio', b: 'despensa', x: X(404), z: Z(550), w: 1.0, h: 2.2, lock: 'corrente' }, { id: 'm_seg', a: 'atrio', b: 'segura', x: X(404), z: Z(658), w: 1.05, h: 2.2 },
