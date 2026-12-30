@@ -4,6 +4,7 @@ import { G } from '../gfx/materials.js';
 import { Actor, loadMonsters } from '../models/monsters.js';
 import { makeFire } from '../gfx/sky.js';
 import { AU } from './audio.js';
+import { FALA } from './falas.js';
 import { clamp, damp, lerp, smooth, angDiff } from '../util.js';
 import { V, head, at, vig, title, LOGO } from './planos.js';
 import { CENAS_INES } from './cine_ines.js';
@@ -30,7 +31,7 @@ export class Cine {
     run.busy = 0; ui.fade(false, 700); await fin; await this.finish();
   }
   next() {
-    const run = this.run; run.i++; run.t = 0; const s = run.s.shots[run.i]; if (!s) { this.end(); return; } this.shot = s; this.first = 1; this.g.ui.clearSubs(); this.g.ui.q.place.classList.remove('on'); for (const q of [s.sub].flat(1).length ? (Array.isArray(s.sub?.[0]) ? s.sub : s.sub ? [s.sub] : []) : []) this.g.ui.sub(q[0], q[1] || 3, q[2]); run.ev = (s.ev || []).map(e => [...e]); this.tv.innerHTML = s.tv ? `<b>${s.tv}</b><i>REC</i><span>ORFEU · ${this.g.S.camp === 'ines' ? '15' : '17'}-11-98</span>` : ''; this.tv.classList.toggle('on', !!s.tv); if (s.tv) AU.play('static', { v: .3 }); s.on?.(this); this.g.gcut = 1; if (s.cut) this.g.fx.fade = 0;
+    const run = this.run; run.i++; run.t = 0; const s = run.s.shots[run.i]; if (!s) { this.end(); return; } this.shot = s; this.first = 1; this.g.ui.clearSubs(); this.g.ui.q.place.classList.remove('on'); const L = [s.sub].flat(1).length ? (Array.isArray(s.sub?.[0]) ? s.sub : s.sub ? [s.sub] : []) : []; let soma = 0, voz = 0; for (const q of L) { const d = FALA.dura(q[0], q[2]); if (d) voz = 1; soma += d ? Math.max(q[1] || 3, d + .3) : q[1] || 3; this.g.ui.sub(q[0], q[1] || 3, q[2]); } if (voz && soma > s.t) s.t = soma; /* o plano espera pelo fim da fala */ run.ev = (s.ev || []).map(e => [...e]); this.tv.innerHTML = s.tv ? `<b>${s.tv}</b><i>REC</i><span>ORFEU · ${this.g.S.camp === 'ines' ? '15' : '17'}-11-98</span>` : ''; this.tv.classList.toggle('on', !!s.tv); if (s.tv) AU.play('static', { v: .3 }); s.on?.(this); this.g.gcut = 1; if (s.cut) this.g.fx.fade = 0;
   }
   end() { const r = this.run; if (!r || r.out) return; r.out = 1; r.done(); }
   async finish() {
@@ -40,7 +41,7 @@ export class Cine {
   update(dt) { const run = this.run; if (!run || run.busy || run.out) return; this.frame(dt); }
   frame(dt) {
     const g = this.g, Z = g.zone, run = this.run, s = this.shot, c = this.cam; run.t += dt; run.T += dt; const k = clamp(run.t / s.t), e = s.lin ? k : smooth(0, 1, k); for (let i = run.ev.length - 1; i >= 0; i--) if (run.t >= run.ev[i][0]) { const f = run.ev.splice(i, 1)[0][1]; f(this); }
-    s.up?.(k, run.t, dt, this);
+    s.up?.(k, run.t, dt, this); for (const a of run.A) a.voz = FALA.quem && BOCA[a.kind] === FALA.quem ? FALA.nivel * .42 : 0;
     for (const a of run.A) { if (a.go) { const p = a.root.position, dx = a.go.x - p.x, dz = a.go.z - p.z, d = Math.hypot(dx, dz); if (d < .12) { a.go = null; a.speed = 0; if (a.anim === 'walk' || a.anim === 'run') a.play('idle'); } else { const v = Math.min(a.go.sp, d * 2.2 + .2); a.speed = damp(a.speed, v, 6, dt); p.x += dx / d * a.speed * dt; p.z += dz / d * a.speed * dt; a.root.rotation.y += angDiff(a.root.rotation.y, Math.atan2(dx, dz)) * Math.min(1, dt * 6); a.play(a.speed > 1.7 ? 'run' : 'walk'); a.stp = (a.stp || 0) + a.speed * dt; if (a.stp > .72) { a.stp = 0; const r = Z.roomAt(p.x, p.z); this.snd('step_' + (r?.step || 'terra'), { k: 4, v: .3, p: { x: p.x, y: 0, z: p.z } }); } } p.y = Z.groundY(p.x, p.z); } const r = Z.roomAt(a.root.position.x, a.root.position.z); if (r) a.setRoom(r); a.pose(dt); }
     for (const a of run.s.X || []) { a.root.visible = true; a.pose(dt); }
     const v = x => typeof x === 'function' ? x(k, run.t) : x; const A = v(s.a), B = v(s.b) || A, L0 = v(s.la), L1 = v(s.lb) || L0; const p = mix3(A, B, e), l = mix3(L0, L1, e); const hh = s.hand ?? .35, t = run.T; p[0] += (Math.sin(t * .9) * .5 + Math.sin(t * 2.3) * .2) * .018 * hh; p[1] += (Math.sin(t * 1.1 + 2) * .5 + Math.sin(t * 2.7) * .2) * .016 * hh; if (s.col !== 0) { const dx = p[0] - l[0], dy = p[1] - l[1], dz = p[2] - l[2], L = Math.hypot(dx, dy, dz); if (L < 6 && L > .3) { const h = Z.ray({ x: l[0], y: l[1], z: l[2] }, { x: dx / L, y: dy / L, z: dz / L }, L + .15, {}); if (h && h.t < L + .12) { const q = Math.max(.35, h.t - .14) / L; p[0] = l[0] + dx * q; p[1] = l[1] + dy * q; p[2] = l[2] + dz * q; } } } c.position.set(...p); this.tgt.set(...l); c.up.set(Math.sin((s.roll || 0)), Math.cos(s.roll || 0), 0); c.lookAt(this.tgt); const sh = g.pl.shake = Math.max(0, g.pl.shake - dt * 1.4); if (sh > 0) { c.rotation.x += Math.sin(t * 47) * sh * sh * .05; c.rotation.y += Math.sin(t * 39) * sh * sh * .05; } const f = v(s.f) || 34; c.fov = Array.isArray(f) ? lerp(f[0], f[1], e) : f; c.aspect = g.W / g.H; c.updateProjectionMatrix(); c.updateMatrixWorld(true);
@@ -49,6 +50,7 @@ export class Cine {
     g.env(dt, c, room); g.fx.hurt = 0; g.fx.fade = damp(g.fx.fade, 0, 4, dt); g.fx.exposure = g.opt.bright * (s.ex || 1); g.fx.sat = s.tv ? .16 : 1; g.fx.noise = s.tv ? .10 + .75 * Math.exp(-run.t * 6) + (v(s.ns) || 0) : 0; const fd = s.fd === undefined ? c.position.distanceTo(this.tgt) : v(s.fd); g.pl3.dof(s.dof ?? .8, fd); g.lamps(c.position); g.pl3.vm = [0, 0]; g.pl3.rastos([...run.A, ...g.enemies.map(q => q.a)], c); g.pl3.render(Z.scene, c, dt, { day: Z.day, wet: Z.def.wet || (room?.floorO?.wet ? 1 : 0), focus: c.position, exposure: (Z.def.ex || 1) * (run.s.ex || 1) }); g.ui.tick(dt); if (g.frame % 30 === 0) AU.listener(c.position, V(l[0] - p[0], 0, l[2] - p[2]).normalize()); AU.tick(); if (run.t >= s.t && !run.busy) this.next();
   }
 }
+const BOCA = { quimze: 'QuimZé', ines: 'Inês' }; // quem mexe a boca com que voz
 export const SCENES = {
   ...CENAS_INES, ...CENAS_VILA,
   // ---------------------------------------------------------------- chegada à quinta
