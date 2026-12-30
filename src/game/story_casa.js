@@ -1,4 +1,4 @@
-// Capítulo V: a casa do pai. A voz que não é da Inês, o compartimento atrás dos livros, a caixa de música e a Ronda à porta.
+// Capítulo V: a casa do pai. A voz que não é da Isaura, o compartimento atrás dos livros, a caixa de música e a Ronda à porta.
 import { AU } from './audio.js';
 import { PZ } from './puzzles.js';
 
@@ -36,13 +36,13 @@ export class Casa {
   use(i) {
     const g = this.g, F = this.F, st = this.st; switch (i.id) {
       case 'retrato': this.diz('O pai. Não há uma fotografia em que esteja a olhar para a máquina.', 3.4); break;
-      case 'barao_foto': this.diz('O Barão, e nós os dois às cavalitas dele. Era manso como uma ovelha.', 3.8); break;
-      case 'baloico': AU.play('creak', { v: .6 }); this.diz('A Inês caiu daqui e não chorou. Eu chorei por ela.', 3.2); break;
+      case 'barao_foto': this.diz('O Farrusco, e nós os dois às cavalitas dele. Era manso como uma ovelha.', 3.8); break;
+      case 'baloico': AU.play('creak', { v: .6 }); this.diz('A Isaura caiu daqui e não chorou. Eu chorei por ela.', 3.2); break;
       case 'correio': this.diz('Vilhena. Já ninguém me chama isso há doze anos.', 3.2); break;
       case 'alturas': F.c_alt = 1; AU.play('paper', { v: .5 }); this.diz('As nossas alturas, a lápis. A dela sempre atrás da minha.', 3); this.diz('Doze do cinco de setenta e nove. «Já ouve!»', 3.4); if (!F.c_abre) st.obj('A estante do escritório abre com uma data de quatro algarismos: o dia em que voltaste a ouvir.'); break;
       case 'lata': F.c_lata = 1; AU.play('case', { v: .6 }); g.gain('chave_pai'); g.saveGame('auto'); break;
       case 'estante': g.pause('puzzle'); PZ.code(g.ui, 'Fecho atrás dos livros', 'Quatro algarismos. O dia em que voltaste a ouvir.', '1205', r => { g.resume(); if (!r) return; F.c_abre = 1; this.abre(); this.st.obj('Vê o que o pai escondeu atrás da estante.'); g.after(1.6, () => this.diz('Treze anos à procura dele, e estava tudo atrás de uma parede.', 3.4)); g.saveGame('auto'); }); break;
-      case 'sair_c': if (!F.c_ronda) { this.diz(F.c_grito ? 'Ainda não. Quero saber o que é que a mãe trancou naquele escritório.' : 'É a voz da Inês. Não saio daqui sem ver.', 3.2); break; } if (g.enemies.some(e => ['chase', 'attack', 'grab', 'hunt'].includes(e.state) && e.dist() < 3)) { this.diz('Com eles em cima, não.', 2); break; } AU.play('gate', { v: .8 }); g.goto('quinta'); break;
+      case 'sair_c': if (!F.c_ronda) { this.diz(F.c_grito ? 'Ainda não. Quero saber o que é que a mãe trancou naquele escritório.' : 'É a voz da Isaura. Não saio daqui sem ver.', 3.2); break; } if (g.enemies.some(e => ['chase', 'attack', 'grab', 'hunt'].includes(e.state) && e.dist() < 3)) { this.diz('Com eles em cima, não.', 2); break; } AU.play('gate', { v: .8 }); g.goto('quinta'); break;
     }
   }
 }

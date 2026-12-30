@@ -5,6 +5,7 @@ import { X } from '../models/fora.js';
 import { V, BARRA, CAL, LIMPO } from '../models/vila.js';
 import { Q } from '../models/quartel.js';
 import { D } from './draw.js';
+import { HUMOR } from '../game/humor.js';
 
 const N = Math.PI, VN = ['n', 's', 'w', 'e'], NO = { noWall: VN, edge: { n: 0, s: 0, w: 0, e: 0 } };
 const morto = (r, x, z, id, k, o = {}) => r.enemy(id, k, x, z, { st: 'dead', inerte: 1, ...o });
@@ -23,7 +24,7 @@ export const quartel = () => ({
         P.bed(r, -12.6, 14.2, 0, { t: [.46, .36, .28] }); C.comoda(r, -11.0, 13.2, 0, { w: 1.1 }); C.candeeiro(r, -11.4, .92, 13.2, { i: 1.5 }); P.radio(r, -10.8, 13.2, 0, .92); C.roupeiro(r, -8.7, 13.25, 0, { w: 1.3 }); C.quadro(r, 'n', -12.1, 1.75, 'moldura_h', D.portrait('NÓS E O PAI', '1984'), .9);
         C.mesa(r, -11.2, 17.2, .1, 1.3, .85, { m: 'planks', t: [.9, .72, .56] }); r.mdl('cadeira', -11.2, 0, 18.1, N); r.mdl('cadeira', -12.2, 0, 17.2, N / 2); C.loica(g, -11.4, .765, 17.2, 2); g.mat('plastic', {}, [1.2, 1.15, 1.0]).cyl(.04, .05, .09, -10.85, .765, 17.4, { seg: 12 }); P._papers(g, -11.0, .768, 16.95, .3, .3, 2);
         C.bancada(r, 's', -9.3, 2.6); P.sink(r, -9.9, 19.3, N); C.panelas(r, -8.6, 19.25, N, .92); C.tapete(r, -10.4, 15.4, 1.9, 1.3); C.comoda(r, -13.1, 16.0, N / 2, { w: 1.0, t: [.7, .6, .5] }); V.televisao(g, -13.0, .98, 16.0, N / 2 + .2); r.light('elec', -12.4, 1.3, 16.0, [.50, .66, .98], 1.7, { glow: .02 });
-        g.mat('oak', {}, [.6, .46, .34]).box(.05, .14, 1.3, -7.33, 1.55, 18.2, { bev: .01 }); V.casaco(g, -7.38, 1.6, 18.5, [.10, .11, .16], 1.15); g.mat('plastic', { nocast: 1 }, [.95, .85, .2]).box(.005, .05, .26, -7.585, 1.12, 18.5, { bev: 0 }); Q.capacete(g, -7.62, 1.72, 17.95, -N / 2); P.sign(r, 's', -11.9, 1.75, .5, .68, D.text(['NOVEMBRO', '1998', '', 'S T Q Q S S D', '14: JANTAR INÊS'], { s: .1, y0: .2, frame: 1 }), { px: 256 });
+        g.mat('oak', {}, [.6, .46, .34]).box(.05, .14, 1.3, -7.33, 1.55, 18.2, { bev: .01 }); V.casaco(g, -7.38, 1.6, 18.5, [.10, .11, .16], 1.15); g.mat('plastic', { nocast: 1 }, [.95, .85, .2]).box(.005, .05, .26, -7.585, 1.12, 18.5, { bev: 0 }); Q.capacete(g, -7.62, 1.72, 17.95, -N / 2); P.sign(r, 's', -11.9, 1.75, .5, .68, D.text(['NOVEMBRO', '1998', '', 'S T Q Q S S D', '14: JANTAR ISAURA'], { s: .1, y0: .2, frame: 1 }), { px: 256 });
         P.bulb(r, -10.4, 16.2, { y: 2.15, i: 3.4, c: [1, .74, .44] }); P.radiator?.(r, -7.6, 13.0, -N / 2);
         r.use('q_radio', -10.8, 1.1, 13.4, 'Rádio', { rad: 1.3 }); r.use('q_foto', -12.1, 1.7, 13.2, 'Fotografia', { rad: 1.5 }); r.use('q_casaco', -7.7, 1.4, 18.3, 'Casaco, chaves e lanterna', { rad: 1.5 }); r.use('q_tv', -12.8, 1.2, 16.0, 'Televisão', { rad: 1.2 });
       } },
@@ -54,8 +55,8 @@ export const quartel = () => ({
       } },
     { id: 'camarata', name: 'Camarata', r: [-12.6, -8, -6.8, -2.6], h: 2.9, floor: 'planks', wall: 'plaster', ceil: 'plaster', step: 'madeira', lmSize: 256, floorO: { tint: [.85, .76, .66] }, wallO: TIJ, wins: [{ s: 'w', a: -5.3, w: 1.3, y: 1.0, h: 1.2, i: .6 }],
       build(r, g) {
-        for (const x of [-11.6, -9.9, -8.2]) P.bed(r, x, -6.9, 0, { t: [.30, .36, .42] }); P.locker(r, -12.3, -3.7, N / 2, { n: 4, t: [.85, 1.0, 1.05], open: 2 }); P.storage(r, -9.6, -2.95, N); r.use('arca', -9.6, .7, -3.3, 'Arca', { rad: 1.5 }); V.banco(r, -9.7, -4.7, 0, 1.8); P.bulb(r, -9.7, -5.0, { y: 2.3, i: 4.5, c: [1, .8, .55] }); C.quadro(r, 'n', -9.05, 1.85, 'moldura_v', D.portrait('S. MARÇAL', 'PADROEIRO'), .8); Q.capacete(g, -8.2, .5, -6.1, .5);
-        g.mat('linen', { wscale: 1.4 }, [.46, .42, .36]).box(.8, .05, .7, -9.9, .53, -6.2, { ry: .2, bev: .02 }); r.item('q_ant', 'antisseptico', -8.2, .56, -7.2); r.item('q_mun2', 'mun9', -11.6, .56, -6.6, 6); r.item('q_fr3', 'frasco', -9.9, .60, -6.3, 1); r.use('q_cacifo', -12.0, 1.2, -3.9, 'O cacifo da Inês', { rad: 1.4 }); r.enemy('q_cama', 'zumbi', -11.0, -4.6, { st: 'fake', wake: 'q_mun2', skin: 2 });
+        for (const x of [-11.6, -9.9, -8.2]) P.bed(r, x, -6.9, 0, { t: [.30, .36, .42] }); P.locker(r, -12.3, -3.7, N / 2, { n: 4, t: [.85, 1.0, 1.05], open: 2 }); P.storage(r, -9.6, -2.95, N); r.use('arca', -9.6, .7, -3.3, 'Arca', { rad: 1.5 }); V.banco(r, -9.7, -4.7, 0, 1.8); if (HUMOR.on) r.doc('q_fardas', -9.35, .48, -4.66, .15); P.bulb(r, -9.7, -5.0, { y: 2.3, i: 4.5, c: [1, .8, .55] }); C.quadro(r, 'n', -9.05, 1.85, 'moldura_v', D.portrait('S. MARÇAL', 'PADROEIRO'), .8); Q.capacete(g, -8.2, .5, -6.1, .5);
+        g.mat('linen', { wscale: 1.4 }, [.46, .42, .36]).box(.8, .05, .7, -9.9, .53, -6.2, { ry: .2, bev: .02 }); r.item('q_ant', 'antisseptico', -8.2, .56, -7.2); r.item('q_mun2', 'mun9', -11.6, .56, -6.6, 6); r.item('q_fr3', 'frasco', -9.9, .60, -6.3, 1); r.use('q_cacifo', -12.0, 1.2, -3.9, 'O cacifo da Isaura', { rad: 1.4 }); r.enemy('q_cama', 'zumbi', -11.0, -4.6, { st: 'fake', wake: 'q_mun2', skin: 2 });
       } },
     { id: 'parada', name: 'Parada', r: [-10, -23, 10, -8.3], h: 8, open: 1, ...NO, edge: { n: 2.4, s: 5, w: 2.4, e: 2.4 }, floor: 'cobble', floorO: { wet: .95, tint: [.9, .9, .92] }, step: 'pedra', lmSize: 512, lmDens: 11,
       build(r, g) {

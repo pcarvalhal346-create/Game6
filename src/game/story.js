@@ -20,13 +20,13 @@ export const LOCKMSG = {
 };
 const LOCK_ITEM = { corrente: 'alicate' };
 export const keyOf = l => LOCK_ITEM[l] || l;
-const QZ = 'QuimZé:', IN = 'Inês:', DL = 'Dra. Leal:';
+const QZ = 'QuimZé:', IN = 'Isaura:', DL = 'Dra. Perpétua:';
 
 export class Story {
   constructor(game) { this.g = game; this.tips = TIPS; this.trancas = LOCKMSG; this.inicio = 'quartel'; }
   // o que cada campanha pode mudar
   prepara() { } porta(d) { const g = this.g, F = g.S.flags; if (this.cap?.porta) return this.cap.porta(d); if (d.id === 'm_cave' && g.zone.id === 'mansao' && !g.inv.key('reagente_a') && !F.cavev) { this.say(F.apagao ? 'Sem a flor não há soro. Primeiro, a estufa.' : F.cofre ? 'Falta-me ler o que estava no cofre.' : LOCKMSG.chave_cave, 3); return true; } return false; } rotulo() { return null; } fica() { return false; }
-  final() { return this.g.S.flags.final === 'b' ? ['O Sobrevivente', 'O QuimZé entregou o caderno da irmã a três jornais. Um publicou os nomes, na página dezoito. O inquérito fala em acidente biológico. Ele dorme com a luz acesa e o rádio desligado. A música continua.'] : ['O Último Turno', 'A Inês Salgueiro leu duzentos e treze nomes numa sala cheia de gravadores. A Orfeu desmentiu antes do fim. No quartel de Valdrava há um cacifo que ninguém abre e um turno que ninguém troca.']; }
+  final() { return this.g.S.flags.final === 'b' ? ['O Sobrevivente', 'O QuimZé entregou o caderno da irmã a três jornais. Um publicou os nomes, na página dezoito. O inquérito fala em acidente biológico. Ele dorme com a luz acesa e o rádio desligado. A música continua.'] : ['O Último Turno', 'A Isaura Salgueiro leu duzentos e treze nomes numa sala cheia de gravadores. A Orfeu desmentiu antes do fim. No quartel de Valdrava há um cacifo que ninguém abre e um turno que ninguém troca.']; }
   fins() { return ['Ouviram-te.', 'Dorme, Joaquim.', 'O silêncio também se cala.']; }
   obj(t) { const g = this.g; if (g.S.obj === t) return; g.S.obj = t; g.ui.toast('Objectivo', null, t); }
   say(t, s = 2.8, who) { this.g.ui.sub(t, s, who); }
@@ -38,14 +38,14 @@ export class Story {
   // --- já dentro da zona, com imagem
   arrive(id) {
     const g = this.g, F = g.S.flags; if (this.cap) return this.cap.arrive();
-    if (id === 'quinta' && !F.intro) { F.intro = 1; return g.cine.play('chegada').then(() => { this.obj('Procura a Inês. A ambulância ficou na estrada da quinta.'); g.after(1.5, () => g.ui.toast(g.inp.touch ? 'Esquerda: andar. Direita: olhar.' : 'WASD andar, rato olhar, E interagir', null, g.inp.touch ? 'Empurra o manípulo até ao fim para correr.' : 'Shift corre, C agacha.')); }); }
-    if (id === 'mansao' && !F.mans) { F.mans = 1; return g.cine.play('entrada').then(() => { this.obj('A Inês está na cave. Encontra maneira de lá chegar.'); this.say('Ainda cheira ao tabaco dele.', 3); }); }
+    if (id === 'quinta' && !F.intro) { F.intro = 1; return g.cine.play('chegada').then(() => { this.obj('Procura a Isaura. A ambulância ficou na estrada da quinta.'); g.after(1.5, () => g.ui.toast(g.inp.touch ? 'Esquerda: andar. Direita: olhar.' : 'WASD andar, rato olhar, E interagir', null, g.inp.touch ? 'Empurra o manípulo até ao fim para correr.' : 'Shift corre, C agacha.')); }); }
+    if (id === 'mansao' && !F.mans) { F.mans = 1; return g.cine.play('entrada').then(() => { this.obj('A Isaura está na cave. Encontra maneira de lá chegar.'); this.say('Ainda cheira ao tabaco dele.', 3); }); }
     if (id === 'noite' && !F.noite) { F.noite = 1; g.after(1, () => { g.lightning(); this.say('Dormi o dia inteiro e está pior do que ontem.', 3); this.say('A estufa fica para lá do jardim. O armário das armas, no estábulo.', 4); }); }
   }
   burning() { // a mansão a arder ao amanhecer
     const g = this.g, Z = g.zone, r = Z.room.fora || Z.rooms[0]; this.fires = [[-9, 7.6, -5, 5.5], [-3, 8.8, -8, 7], [4.5, 8.4, -6, 6.5], [9.4, 7.8, -9, 5], [-6.6, 5.2, .5, 2.6], [6.2, 5.2, .5, 2.6], [0, 5.0, .4, 2.8]]; for (const [x, y, z, s] of this.fires) { const f = makeFire(x, y, z, s); r.group.add(f); } this.smk = 0;
   }
-  stalker(d = 0, at) { // a Ronda: António Vilhena, o que sobra dele
+  stalker(d = 0, at) { // a Ronda: Belmiro Vilhena, o que sobra dele
     const g = this.g; const go = () => { if (g.zone.id !== 'mansao' || g.enx) return; const Z = g.zone, p = g.pl.pos, L = at ? [at] : [Z.room.corredor, Z.room.atrio].map(r => [r.cx, r.z1 - 1.4]); const c = L.sort((a, b) => Math.hypot(b[0] - p.x, b[1] - p.z) - Math.hypot(a[0] - p.x, a[1] - p.z))[0]; const e = new Enemy(g, { id: 'osvaldo', k: 'mutante', x: c[0], z: c[1], st: 'wander', ry: Math.PI }, Z.roomAt(...c)); e.hu = at ? 5 : 20; g.enemies.push(e); g.enx = e; }; d ? g.after(d, go) : go();
   }
   // a caixa de música do pai: só com a Ronda perto
@@ -60,7 +60,7 @@ export class Story {
     if (Z.id === 'quinta' && !F.primeiro && g.room?.id === 'estabulo') { const e = g.enemies.find(q => q.id === 'q_z1'); if (e && e.state === 'feed' && e.dist() < 5.6 && Z.los(p, e)) { F.primeiro = 1; g.cine.play('primeiro', { e }); return; } if (e?.state === 'dead' || e?.state === 'chase') F.primeiro = 1; }
     this.comum(dt);
   }
-  comum(dt) { // o que corre em qualquer capítulo: a Inês, o fogo, o relógio e os altifalantes de bronze
+  comum(dt) { // o que corre em qualquer capítulo: a Isaura, o fogo, o relógio e os altifalantes de bronze
     const g = this.g, F = g.S.flags, Z = g.zone, p = g.pl.pos;
     if (this.ines && !this.cap?.ras) { const a = this.ines.root, I = this.ines; if (Z.id === 'alva') { const dx = p.x - a.position.x, dz = p.z - a.position.z, d = Math.hypot(dx, dz); a.rotation.y = Math.atan2(dx, dz); const s = d > 2.2 ? Math.min(3.4, d * .8) : 0; if (s) { const q = { x: a.position.x + dx / d * s * dt, z: a.position.z + dz / d * s * dt }; Z.collide(q, .25); a.position.x = q.x; a.position.z = q.z; } a.position.y = Z.groundY(a.position.x, a.position.z); I.play(s > 1.6 ? 'run' : s > .1 ? 'walk' : 'idle'); I.speed = s; const r = Z.roomAt(a.position.x, a.position.z); if (r) I.setRoom(r); a.visible = true; } else { const near = Math.hypot(p.x - a.position.x, p.z - a.position.z) < 6; if (!F.ines_salva && near) { const t = Math.atan2(p.x - a.position.x, p.z - a.position.z); a.rotation.y += Math.sin(t - a.rotation.y) * dt * 2; } a.visible = Z.vis?.has(I.room); } if (a.visible) I.pose(dt); }
     if (this.fires && Z.id === 'alva') { this.smk -= dt; if (this.smk <= 0) { this.smk = .22; const f = this.fires[Math.random() * this.fires.length | 0]; g.parts.emit({ x: f[0], y: f[1] + 2, z: f[2], vy: 3 + Math.random() * 2, vx: 1.2, l: 7, s: 1.6, gs: 1.1, r: .05, gr: .045, b: .045, a: .5, fi: 1 }); } }
@@ -70,9 +70,9 @@ export class Story {
   trig(id) {
     const g = this.g, F = g.S.flags, Z = g.zone; if (F[id] && !['t_barao', 'fim', 'fim_tunel', 't_fuga'].includes(id)) return; F[id] = 1; if (this.cap) return this.cap.trig(id);
     switch (id) {
-      case 't_estrada': this.say('A ambulância dela. Portas abertas, motor frio.', 3.2); this.say('Inês?', 1.6, QZ); break;
+      case 't_estrada': this.say('A ambulância dela. Portas abertas, motor frio.', 3.2); this.say('Isaura?', 1.6, QZ); break;
       case 't_patio': AU.play('crow', { k: 0, v: .6 }); this.say('O guarda ainda tem a pistola na mão. Não chegou a usá-la.', 3.6); this.obj('Entra na mansão.'); break;
-      case 't_terreiro': this.say('O Osvaldo devia andar por aqui. Dava-nos amêndoas às escondidas da mãe.', 3.8); break;
+      case 't_terreiro': this.say('O Gervásio devia andar por aqui. Dava-nos amêndoas às escondidas da mãe.', 3.8); break;
       case 't_atrio': g.after(.6, () => AU.play('knock', { v: .8, p: { x: Z.room.atrio.x1, y: 1, z: Z.room.atrio.cz } })); this.say('Alguém bate, do lado da despensa. Três vezes, com muita educação.', 3.8); break;
     }
   }
@@ -90,10 +90,10 @@ export class Story {
     }
   }
   read(id) { // documentos que mudam o rumo
-    const g = this.g, F = g.S.flags; this.wakeBy(id, .9); if (this.cap) return this.cap.read(id); if (id === 'v01') return this.apagao(); const T = { guarda: 'Procura a chave da mansão na casa do caseiro.', caseiro2: 'A chave da mansão está no estábulo, na parede do fundo.', mordomo: 'Encontra a cantiga no quarto da Rosa: Quarto 1, lá em cima.', cantiga: 'Põe as três rodas da lareira do salão na ordem da cantiga.', carta: 'Toca a cantiga na caixa de música.', vilhena: 'Abre o cofre do escritório com o ano da primeira pedra.' }; const done = { guarda: F.chave_casa_ok, caseiro2: F.chave_casa_ok, mordomo: F.rodas, cantiga: F.rodas, carta: F.lua, vilhena: F.cofre }; if (T[id] && !done[id]) this.obj(T[id]); const R = { projecto: ['Sou eu, o zero zero. E a Inês é o isco.', 3.4], socorro: ['Claro que vim.', 2.4], caseiro3: ['Porta a porta. Anda à nossa procura.', 3], cantiga: ['Eu conheço isto. A mãe cantava-nos isto.', 3.4], lapide: ['Trouxe-lhe flores muitas vezes. A uma campa vazia.', 3.8], ambulancia: ['Eles vêm à sirene. Ela percebeu logo.', 3], caseiro: ['Osvaldo…', 2] }[id]; if (R && !F['li_' + id]) { F['li_' + id] = 1; g.after(.5, () => this.say(...R)); }
+    const g = this.g, F = g.S.flags; this.wakeBy(id, .9); if (this.cap) return this.cap.read(id); if (id === 'v01') return this.apagao(); const T = { guarda: 'Procura a chave da mansão na casa do caseiro.', caseiro2: 'A chave da mansão está no estábulo, na parede do fundo.', mordomo: 'Encontra a cantiga no quarto da Deolinda: Quarto 1, lá em cima.', cantiga: 'Põe as três rodas da lareira do salão na ordem da cantiga.', carta: 'Toca a cantiga na caixa de música.', vilhena: 'Abre o cofre do escritório com o ano da primeira pedra.' }; const done = { guarda: F.chave_casa_ok, caseiro2: F.chave_casa_ok, mordomo: F.rodas, cantiga: F.rodas, carta: F.lua, vilhena: F.cofre }; if (T[id] && !done[id]) this.obj(T[id]); const R = { projecto: ['Sou eu, o zero zero. E a Isaura é o isco.', 3.4], socorro: ['Claro que vim.', 2.4], caseiro3: ['Porta a porta. Anda à nossa procura.', 3], cantiga: ['Eu conheço isto. A mãe cantava-nos isto.', 3.4], lapide: ['Trouxe-lhe flores muitas vezes. A uma campa vazia.', 3.8], ambulancia: ['Eles vêm à sirene. Ela percebeu logo.', 3], caseiro: ['Gervásio…', 2] }[id]; if (R && !F['li_' + id]) { F['li_' + id] = 1; g.after(.5, () => this.say(...R)); }
   }
   processo() { const g = this.g; if (g.mode !== 'play' || g.S.flags.apagao) return; g.doUse({ t: 'doc', id: 'v01' }); }
-  // o relatório do cofre: a Leal deita-o abaixo com o sol grave e o dia passa por ele
+  // o relatório do cofre: a Perpétua deita-o abaixo com o sol grave e o dia passa por ele
   apagao() {
     const g = this.g, F = g.S.flags; if (F.apagao) return; F.apagao = F.sabe_pai = 1; g.cine.play('apagao').then(() => {
       const e = g.enx, r = g.zone.room.atrio; if (e) { e.x = r.cx; e.z = r.z1 - 3; e.home = [e.x, e.z]; e.path = null; e.room = r; e.a.setRoom(r); e.set('wander'); e.hu = 60; e.sync(); } g.spawnCond(); this.obj('Traz a surdina-branca da estufa, do outro lado do jardim. A Chave da Lua abre a porta da rua.'); g.after(1.2, () => g.ui.toast('Já é noite lá fora', 'chave_armaria', 'A outra chave do cofre abre o armário das armas, no estábulo.')); g.saveGame('auto');
@@ -127,7 +127,7 @@ export class Story {
       case 'caixa_musica': pz(PZ.music, ['sol', 'mi', 'do', 're', 'solg'], back(() => { F.lua = 1; g.gain('chave_lua'); g.saveGame('auto'); g.after(1.2, () => { const r = g.zone.room.corredor; g.cine.play('osvaldo').then(() => { g.spawnCond(); this.stalker(0, [r.cx, r.z1 - 1.2]); this.obj('Foge da Ronda. A Chave da Lua abre o escritório e o arquivo.'); g.after(1.5, () => g.once('dica_cx', () => g.ui.toast('Caixa de música', 'caixa', 'Quando a Ronda estiver perto, dá corda à caixa.'))); }); }); })); break;
       case 'cofre': pz(PZ.code, 'Cofre do doutor', 'Quatro algarismos. O ano em que assentaram a primeira pedra desta casa.', '1887', back(() => { F.cofre = 1; g.gain('chave_cave'); g.after(.8, () => g.gain('chave_armaria')); this.obj('Lê o processo que estava no cofre.'); g.after(1.9, () => this.processo()); })); break;
       case 'processo': this.processo(); break;
-      case 'fita_ines': AU.play('static', { v: .5 }); this.wakeBy('ev:fita', 13); this.say('Se estás a ouvir isto, és teimoso como a mãe.', 3.4, IN); this.say('A porta do canil abre com um som. Sol grave. Cento e noventa e seis hertz.', 4.6, IN); this.say('Mas ao contrário: a mesma onda, virada do avesso. Cento e oitenta graus.', 4.6, IN); this.say('Estou na cave. Não faças barulho. E não confies na d…', 3.6, IN); this.say('A fita está estragada, Joaquim. Que pena.', 3, DL); if (!F.fita) { F.fita = 1; if (!F.cofre) this.obj('A Inês está na cave. A chave deve estar no cofre do escritório.'); } break;
+      case 'fita_ines': AU.play('static', { v: .5 }); this.wakeBy('ev:fita', 13); this.say('Se estás a ouvir isto, és teimoso como a mãe.', 3.4, IN); this.say('A porta do canil abre com um som. Sol grave. Cento e noventa e seis hertz.', 4.6, IN); this.say('Mas ao contrário: a mesma onda, virada do avesso. Cento e oitenta graus.', 4.6, IN); this.say('Estou na cave. Não faças barulho. E não confies na d…', 3.6, IN); this.say('A fita está estragada, Joaquim. Que pena.', 3, DL); if (!F.fita) { F.fita = 1; if (!F.cofre) this.obj('A Isaura está na cave. A chave deve estar no cofre do escritório.'); } break;
     }
   }
   reson(i) { const g = this.g, b = this.boss; if (!b || b.state === 'dead' || this.cd?.[i.id] > 0) return; this.cd = this.cd || {}; this.cd[i.id] = 24; AU.play('charge', { v: .8 }); g.once('d_ress', () => this.say('Está a carregar. Que ele se aproxime…', 2.6)); g.after(1.5, () => { AU.play('pulse', { v: 1 }); g.pl.shake = Math.max(g.pl.shake, .6); g.ring(i.x, i.z); const d = Math.hypot(b.x - i.x, b.z - i.z); if (d < 6.5 && b.state !== 'dead') { b.stunned(8.5 - b.phase); g.once('d_pt', () => this.say('Deitou-se. Agora, o peito!', 2.2)); } else g.once('d_long', () => this.say('Longe demais. Tenho de o trazer para cá.', 3)); for (const e of g.enemies) if (e.id.startsWith('sm_') && Math.hypot(e.x - i.x, e.z - i.z) < 7) e.damage(60, 'torso', null); }); }

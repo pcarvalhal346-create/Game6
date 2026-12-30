@@ -3,14 +3,14 @@ import { AU } from './audio.js';
 import { head, at, title } from './planos.js';
 import { lerp, smooth } from '../util.js';
 
-const QZ = 'QuimZé:', DL = 'Dra. Leal:', PI = Math.PI, frio = [.9, 1.15, 1.5], quente = [2.3, 1.45, .75];
+const QZ = 'QuimZé:', DL = 'Dra. Perpétua:', PI = Math.PI, frio = [.9, 1.15, 1.5], quente = [2.3, 1.45, .75];
 const tom = (d, v = .8) => { for (let i = 0; i < 3; i++) AU.play('mbox', { v: v * (1 - i * .2), r: 196 / 880 * 2, d: d + i * .9, jit: 0 }); AU.play('sing', { k: 2, v: v * .3, r: .5, d }); };
 export const CENAS_MANSAO = {
   apagao(c) {
     const g = c.g, Z = g.zone, r = Z.room.escritorio, D = Z.door.m_escr, X = r.cx, qx = 29.6, qz = -15.9; const q = c.act('quimze', 30.2, -16.6, -2.5); let m; const abre = D.target > 0 ? 1 : 0;
     const luz = () => { c.key(0, [28.2, 1.9, -16.4], quente, 5); c.key(1, [31.0, 2.6, -14.6], frio, 6); };
     return { ex: 1.12, hide: g.enemies.map(e => e.id), shots: [
-      { t: 6.4, a: () => at(q, 1.2, 1.52, .5), b: () => at(q, .95, 1.55, .38), la: () => head(q, -.02), f: 30, dof: 1, on() { luz(); q.look = [-.05, .42]; AU.play('paper', { v: .6 }); }, sub: [['António Vilhena. Estado: vivo.', 2.8, QZ], ['Treze anos. Por baixo dos nossos pés.', 2.8, QZ]] },
+      { t: 6.4, a: () => at(q, 1.2, 1.52, .5), b: () => at(q, .95, 1.55, .38), la: () => head(q, -.02), f: 30, dof: 1, on() { luz(); q.look = [-.05, .42]; AU.play('paper', { v: .6 }); }, sub: [['Belmiro Vilhena. Estado: vivo.', 2.8, QZ], ['Treze anos. Por baixo dos nossos pés.', 2.8, QZ]] },
       { t: 6.4, a: [28.6, 1.62, -13.7], b: [28.9, 1.6, -14.4], la: () => head(q, -.1), f: [38, 33], dof: .7, on() { luz(); AU.play('static', { v: .5 }); q.look = [0, .3]; }, up(k) { q.look = [lerp(0, .45, smooth(.1, .3, k)), lerp(.3, -.25, smooth(.1, .3, k))]; }, sub: [['Agora já sabes porque é que ele não te mata.', 3, DL], ['Quando eu descer essa escada, a senhora vai pedir-me desculpa.', 3.4, QZ]] },
       { t: 7.0, a: () => at(q, 1.35, 1.56, -.42), b: () => at(q, 1.0, 1.5, -.3), la: () => head(q, .0), f: [32, 28], dof: 1, hand: 1.1, on() { luz(); tom(2.6, 1); }, up(k, t) { const s = smooth(.40, .8, k); q.look = [Math.sin(t * 5) * .10 * s, lerp(-.1, .5, s)]; g.fx.sat = 1 - s * .7; if (t > 3 && t < 3.05) g.pl.shake = .4; }, sub: [['Não dormes desde ontem, Joaquim.', 2.3, DL], ['Tu ias sempre abaixo com esta nota.', 2.4, DL]] },
       { t: 3.4, a: [28.0, .9, -14.2], b: [28.2, .7, -14.4], la: () => head(q, -.25), f: 40, dof: .8, hand: 1, on() { luz(); q.root.position.set(qx, 0, qz); q.root.rotation.y = -2.2; q.play('kneel'); q.look = [.1, .5]; tom(0, .7); AU.play('gasp', { v: .7, r: .8 }); }, ev: [[1.5, () => { AU.play('thud', { v: 1 }); g.pl.shake = .5; q.lie(Z, { v: [-.6, 0, .9] }); }]] },

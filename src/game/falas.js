@@ -8,7 +8,7 @@ export const FALA = {
   v: 1, fita: 'q', quem: null, nivel: 0, _n: 0, _s: null, _c: new Map(),
   carrega(p) { this.fita = p; return FITAS[p] ||= modelo(new URL('../../assets/som/falas_' + p, import.meta.url)).then(b => (FITAS[p].b = b)).catch(e => { console.warn('falas indisponíveis', e); delete FITAS[p]; }); },
   acha(t, who) { // legenda inteira ou, se o fim muda de jogo para jogo, a primeira frase
-    const M = IDX[this.fita], w = (who || (this.fita === 'i' ? 'Inês' : 'QuimZé')).replace(/:$/, ''); return M?.get(chave(w + '|' + t)) || M?.get(chave(w + '|' + t.split('. ')[0] + '.')) || null;
+    const M = IDX[this.fita], w = (who || (this.fita === 'i' ? 'Isaura' : 'QuimZé')).replace(/:$/, ''); return M?.get(chave(w + '|' + t)) || M?.get(chave(w + '|' + t.split('. ')[0] + '.')) || null;
   },
   dura(t, who) { return this.v > 0 && AU.ready && FITAS[this.fita]?.b ? this.acha(t, who)?.d || 0 : 0; }, // segundos de voz, 0 se não a há
   async som(e) { const k = e.p + e.o; let b = this._c.get(k); if (!b) { b = await new Promise((ok, no) => { const p = AU.ctx.decodeAudioData(FITAS[e.p].b.slice(e.o, e.o + e.n), ok, no); p?.catch?.(no); }); this._c.set(k, b); if (this._c.size > 8) this._c.delete(this._c.keys().next().value); } return b; },

@@ -1,5 +1,6 @@
-// A noite da Inês: as mesmas salas do QuimZé, com outras portas, outros itens e outra gente.
+// A noite da Isaura: as mesmas salas do QuimZé, com outras portas, outros itens e outra gente.
 import { P } from '../models/props.js';
+import { HUMOR } from '../game/humor.js';
 
 const M = { X: p => (p - 315) * .042, Z: p => (p - 750) * .042 }, K = { X: p => (p - 1129) * .042, Z: p => (p - 400) * .042 };
 const PI = Math.PI;
@@ -35,13 +36,13 @@ const PLANO = {
   // ---------------------------------------------------------------- a mansão, meia hora depois
   mansao: {
     def: { start: { x: 0, z: -1.6, ry: 0 }, spawns: { porta: { x: 0, z: -1.4, ry: 0 } } },
-    sala: { quarto1: { safe: 1, name: 'Quarto da Rosa' }, segura: { safe: 0 } },
+    sala: { quarto1: { safe: 1, name: 'Quarto da Deolinda' }, segura: { safe: 0 } },
     portas: { m_seg: { lock: 'i_seg' }, m_q2: { lock: 'chave_servico' }, m_cave: { lock: 'i_cave' }, m_cd: { lock: 'i_desp' } },
     salas: {
-      atrio(r) { r.item('i_at1', 'ligadura', r.x0 + 1.75, .02, M.Z(690) + .35); morto(r, 'i_a1', 'zumbi', -1.9, M.Z(538), { skin: 5 }); quieto(r, 'i_a2', 1.7, M.Z(560), 2.4, 5); quieto(r, 'i_a3', -1.6, M.Z(452), .4, 3); r.trig('i_t_atrio', r.x0, M.Z(470), r.x1, M.Z(560)); r.use('i_rel1', r.x0 + .3, 1.6, M.Z(500) + .75, 'Relógio de pé', { rad: 1.5 }); },
+      atrio(r) { r.item('i_at1', 'ligadura', r.x0 + 1.75, .02, M.Z(690) + .35); morto(r, 'i_a1', 'zumbi', -1.9, M.Z(538), { skin: 5 }); quieto(r, 'i_a2', 1.7, M.Z(560), 2.4, 5); quieto(r, 'i_a3', -1.6, M.Z(452), .4, 3); r.trig('i_t_atrio', r.x0, M.Z(470), r.x1, M.Z(560)); r.use('i_rel1', r.x0 + .3, 1.6, M.Z(500) + .75, 'Relógio de pé', { rad: 1.5 }); if (HUMOR.on) r.doc('i_livro', r.x1 - .40, .93, M.Z(505), -PI / 2 + .1); },
       salao(r) { r.doc('i_convite', M.X(100), .925, r.z1 - .3, .3); r.item('i_sa1', 'frasco', r.cx + .4, .775, M.Z(438) + .1, 2); quieto(r, 'i_s3', M.X(168), M.Z(404), 1.2, 0); quieto(r, 'i_s4', M.X(110), M.Z(330), -.6, 7); morto(r, 'i_s5', 'zumbi', M.X(176), M.Z(300), { skin: 5 }); },
-      escada0(r) { r.trig('i_escada', r.x0, r.z1 - 2.4, r.x1, r.z1); r.trig('i_volta', r.x0, r.z1 - 2.6, r.x1, r.z1); r.use('i_hv', -2.2, 1, r.z1 - 1.9, 'Dr. Seixas', { rad: 1.6 }); },
-      cozinha(r) { morto(r, 'i_rita', 'socorrista', M.X(478), M.Z(356), { ry: 2.6 }); r.item('i_saco', 'saco', M.X(462), .02, M.Z(366)); espera(r, 'i_cham'); r.use('i_ver_rita', M.X(474), .4, M.Z(360), 'Rita', { rad: 1.5 }); r.doc('i_rita', r.cx - .1, .775, M.Z(326), -.3); r.item('i_co1', 'antisseptico', M.X(452) + .4, .92, r.z0 + .3); r.item('i_co2', 'frasco', r.cx + .9, .77, M.Z(316), 1); r.enemy('i_c1', 'zumbi', M.X(510), M.Z(290), { st: 'fake', wake: 'i_saco', skin: 5 }).enemy('i_c2', 'zumbi', M.X(398), M.Z(268), { st: 'fake', wake: 'i_saco', skin: 4 }); },
+      escada0(r) { r.trig('i_escada', r.x0, r.z1 - 2.4, r.x1, r.z1); r.trig('i_volta', r.x0, r.z1 - 2.6, r.x1, r.z1); r.use('i_hv', -2.2, 1, r.z1 - 1.9, 'Dr. Pancrácio', { rad: 1.6 }); },
+      cozinha(r) { morto(r, 'i_rita', 'socorrista', M.X(478), M.Z(356), { ry: 2.6 }); r.item('i_saco', 'saco', M.X(462), .02, M.Z(366)); espera(r, 'i_cham'); r.use('i_ver_rita', M.X(474), .4, M.Z(360), 'Zulmira', { rad: 1.5 }); r.doc('i_rita', r.cx - .1, .775, M.Z(326), -.3); r.item('i_co1', 'antisseptico', M.X(452) + .4, .92, r.z0 + .3); r.item('i_co2', 'frasco', r.cx + .9, .77, M.Z(316), 1); r.enemy('i_c1', 'zumbi', M.X(510), M.Z(290), { st: 'fake', wake: 'i_saco', skin: 5 }).enemy('i_c2', 'zumbi', M.X(398), M.Z(268), { st: 'fake', wake: 'i_saco', skin: 4 }); },
       corredor(r) { // seis pessoas e nenhuma responde
         quieto(r, 'i_k1', r.cx - 1.0, -11.0, .2, 1); quieto(r, 'i_k2', r.cx + 1.5, -9.6, -.5, 3); quieto(r, 'i_k3', r.cx - .4, -7.0, .1, 5); quieto(r, 'i_k4', r.cx + .8, -5.6, 3.0, 4); quieto(r, 'i_k5', r.cx - 1.7, -4.2, .8, 7); quieto(r, 'i_k6', r.cx + .4, -2.0, -.3, 4); r.trig('i_t_corr', r.x0, r.z0, r.x1, r.z0 + 1.6); r.use('i_rel2', r.x0 + .3, 1.6, M.Z(660), 'Relógio de pé', { rad: 1.5 });
       },
@@ -78,7 +79,7 @@ const PLANO = {
     def: { start: { x: -47.3, z: -17.6, ry: .35 }, kinds: ['ines', 'carpideira', 'zumbi:0', 'zumbi:2', 'zumbi:3'] },
     salas: {
       terreiro(r) { quieto(r, 'a_t1', -32.4, 6.2, -.8, 0); quieto(r, 'a_t2', -39.4, 3.0, 1.9, 3); r.item('a_fr1', 'frasco', -30.0, .02, 3.4, 2); },
-      patio(r) { r.enemy('a_cham', 'carpideira', -9.4, 8.6, { cond: 'i_paz', st: 'idle', ry: -1.2, cego: 1, quieto: 1, vozes: [['Inês? Estás aí?', 2.4], ['Inês, espera por mim.', 2.4]], quem: 'QuimZé?:' }); quieto(r, 'a_p1', -13.8, 12.4, 1.1, 2); quieto(r, 'a_p2', -5.6, 13.8, 2.6, 4); quieto(r, 'a_p3', 1.8, 9.4, -1.4, 7); },
+      patio(r) { r.enemy('a_cham', 'carpideira', -9.4, 8.6, { cond: 'i_paz', st: 'idle', ry: -1.2, cego: 1, quieto: 1, vozes: [['Isaura? Estás aí?', 2.4], ['Isaura, espera por mim.', 2.4]], quem: 'QuimZé?:' }); quieto(r, 'a_p1', -13.8, 12.4, 1.1, 2); quieto(r, 'a_p2', -5.6, 13.8, 2.6, 4); quieto(r, 'a_p3', 1.8, 9.4, -1.4, 7); },
       estrada(r) { quieto(r, 'a_e1', -9.8, 24.8, .6, 6); quieto(r, 'a_e2', -14.6, 32.6, 1.8, 0); r.item('a_lg1', 'ligadura', -4.2, .03, 30.2); },
     },
   },

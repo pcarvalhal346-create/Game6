@@ -4,6 +4,7 @@ import { G } from '../gfx/materials.js';
 import { Actor, loadMonsters } from '../models/monsters.js';
 import { AU } from './audio.js';
 import { FALA } from './falas.js';
+import { riso } from './humor.js';
 import { clamp, damp, lerp, smooth, angDiff } from '../util.js';
 import { V, head, at, vig, title, LOGO } from './planos.js';
 import { CENAS_INES } from './cine_ines.js';
@@ -13,7 +14,7 @@ import { CENAS_MANSAO } from './cine_mansao.js';
 import { CENAS_CAVE } from './cine_cave.js';
 import { CENAS_QUARTEL } from './cine_quartel.js';
 
-const QZ = 'QuimZé:', HV = 'Altifalante:', DL = 'Dra. Leal:';
+const QZ = 'QuimZé:', HV = 'Altifalante:', DL = 'Dra. Perpétua:';
 const mix3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 export class Cine {
   constructor(g) {
@@ -34,7 +35,7 @@ export class Cine {
     run.busy = 0; ui.fade(false, 700); await fin; await this.finish();
   }
   next() {
-    const run = this.run; run.i++; run.t = 0; const s = run.s.shots[run.i]; if (!s) { this.end(); return; } this.shot = s; this.first = 1; this.g.ui.clearSubs(); this.g.ui.q.place.classList.remove('on'); const L = [s.sub].flat(1).length ? (Array.isArray(s.sub?.[0]) ? s.sub : s.sub ? [s.sub] : []) : []; let soma = 0, voz = 0; for (const q of L) { const d = FALA.dura(q[0], q[2]); if (d) voz = 1; soma += d ? Math.max(q[1] || 3, d + .3) : q[1] || 3; this.g.ui.sub(q[0], q[1] || 3, q[2]); } if (voz && soma > s.t) s.t = soma; /* o plano espera pelo fim da fala */ run.ev = (s.ev || []).map(e => [...e]); this.tv.innerHTML = s.tv ? `<b>${s.tv}</b><i>REC</i><span>ORFEU · 15-11-98</span>` : ''; this.tv.classList.toggle('on', !!s.tv); if (s.tv) AU.play('static', { v: .3 }); s.on?.(this); this.g.gcut = 1; if (s.cut) this.g.fx.fade = 0;
+    const run = this.run; run.i++; run.t = 0; const s = run.s.shots[run.i]; if (!s) { this.end(); return; } this.shot = s; this.first = 1; this.g.ui.clearSubs(); this.g.ui.q.place.classList.remove('on'); const L0 = [s.sub].flat(1).length ? (Array.isArray(s.sub?.[0]) ? s.sub : s.sub ? [s.sub] : []) : [], L = L0.flatMap(q => riso(q[0], q[1] || 3, q[2], 1) || [q]); let soma = 0, voz = L.length > L0.length ? 1 : 0; for (const q of L) { const d = FALA.dura(q[0], q[2]); if (d) voz = 1; soma += d ? Math.max(q[1] || 3, d + .3) : q[1] || 3; this.g.ui.sub(q[0], q[1] || 3, q[2], null, 1); } if (voz && soma > s.t) s.t = soma; /* o plano espera pelo fim da fala */ run.ev = (s.ev || []).map(e => [...e]); this.tv.innerHTML = s.tv ? `<b>${s.tv}</b><i>REC</i><span>ORFEU · 15-11-98</span>` : ''; this.tv.classList.toggle('on', !!s.tv); if (s.tv) AU.play('static', { v: .3 }); s.on?.(this); this.g.gcut = 1; if (s.cut) this.g.fx.fade = 0;
   }
   end() { const r = this.run; if (!r || r.out) return; r.out = 1; r.done(); }
   async finish() {
@@ -53,7 +54,7 @@ export class Cine {
     g.env(dt, c, room); g.fx.hurt = 0; g.fx.fade = damp(g.fx.fade, 0, 4, dt); g.fx.exposure = g.opt.bright * (s.ex || 1); g.fx.sat = s.tv ? .16 : 1; g.fx.noise = s.tv ? .10 + .75 * Math.exp(-run.t * 6) + (v(s.ns) || 0) : 0; const fd = s.fd === undefined ? c.position.distanceTo(this.tgt) : v(s.fd); g.pl3.dof(s.dof ?? .8, fd); g.lamps(c.position); g.pl3.vm = [0, 0]; g.pl3.rastos([...run.A, ...g.enemies.map(q => q.a)], c); g.pl3.render(Z.scene, c, dt, { day: Z.day, wet: Z.def.wet || (room?.floorO?.wet ? 1 : 0), focus: c.position, exposure: (Z.def.ex || 1) * (run.s.ex || 1) }); g.ui.tick(dt); if (g.frame % 30 === 0) AU.listener(c.position, V(l[0] - p[0], 0, l[2] - p[2]).normalize()); AU.tick(); if (run.t >= s.t && !run.busy) this.next();
   }
 }
-const BOCA = { quimze: 'QuimZé', ines: 'Inês', zines: 'Inês', leal: 'Dra. Leal', chico: 'Chico', mutante: 'A Ronda' }; // quem mexe a boca com que voz
+const BOCA = { quimze: 'QuimZé', ines: 'Isaura', zines: 'Isaura', leal: 'Dra. Perpétua', chico: 'Tibúrcio', mutante: 'A Ronda' }; // quem mexe a boca com que voz
 export const SCENES = {
   ...CENAS_INES, ...CENAS_VILA, ...CENAS_CASA, ...CENAS_QUARTEL,
   // ---------------------------------------------------------------- chegada à quinta
@@ -73,8 +74,8 @@ export const SCENES = {
     return { shots: [
       { t: 4.2, a: () => { const h = Math.atan2(c.g.pl.pos.x - x, c.g.pl.pos.z - z) - f; return P(3.0, 1.25, h); }, b: () => { const h = Math.atan2(c.g.pl.pos.x - x, c.g.pl.pos.z - z) - f; return P(2.3, 1.1, h); }, la: P(.1, .75, 0), f: 34, dof: .9, on() { c.key(0, P(1.7, 2.1, -1.2), [2.6, 1.5, .7], 5); c.key(1, P(2.2, 1.6, 2.6), [.35, .5, .7], 5); AU.play('flesh', { k: 2, v: .7 }); AU.play('flesh', { k: 2, v: .6, d: 1.3 }); AU.play('flesh', { k: 2, v: .7, d: 2.7 }); } },
       { t: 4.8, a: () => { const h = head(a, .04); return [h[0] + Math.sin(f + 1.35) * .95, h[1] + .10, h[2] + Math.cos(f + 1.35) * .95]; }, la: () => head(a, .05), f: [30, 24], dof: 1, hand: .6, up(k) { a.look[0] = 1.75 * smooth(.18, .72, k); a.eye = k > .6 ? [.1, 0] : null; if (k > .2 && a.anim === 'feed') a.t += .0; }, ev: [[.7, () => { AU.play('piano', { v: .7, r: .5, bus: 'mus' }); }], [2.9, () => AU.play('alert', { k: 3, v: .9 })]] },
-      { t: 2.0, a: () => at(q, 1.05, 1.62, .35), la: () => head(q, .05), f: 28, dof: 1, on() { c.key(0, at(q, 1.6, 2.1, -.8), [2.2, 1.3, .65], 5); q.look = [0, .05]; }, sub: ['Osvaldo? Sou eu. O Joaquim, o do doutor.', 2.6, QZ] },
-      { t: 2.6, a: P(1.9, .7, .75), b: P(2.3, .95, .6), la: () => head(a, 0), f: 36, dof: .8, hand: .9, on() { a.look[0] = 0; a.play('kneel'); AU.play('moan', { k: 6, v: 1 }); }, sub: ['Menino… Joaquim… não faça barulho…', 3.2, 'Osvaldo:'], ev: [[1.0, () => { a.alert = 1; a.play('idle'); }]] },
+      { t: 2.0, a: () => at(q, 1.05, 1.62, .35), la: () => head(q, .05), f: 28, dof: 1, on() { c.key(0, at(q, 1.6, 2.1, -.8), [2.2, 1.3, .65], 5); q.look = [0, .05]; }, sub: ['Gervásio? Sou eu. O Joaquim, o do doutor.', 2.6, QZ] },
+      { t: 2.6, a: P(1.9, .7, .75), b: P(2.3, .95, .6), la: () => head(a, 0), f: 36, dof: .8, hand: .9, on() { a.look[0] = 0; a.play('kneel'); AU.play('moan', { k: 6, v: 1 }); }, sub: ['Menino… Joaquim… não faça barulho…', 3.2, 'Gervásio:'], ev: [[1.0, () => { a.alert = 1; a.play('idle'); }]] },
     ], end() { a.eye = null; a.look[0] = 0; e.set('rise', .9); e.aware = 2; } };
   },
   // ---------------------------------------------------------------- a porta fecha-se
@@ -84,7 +85,7 @@ export const SCENES = {
       { t: 3.2, a: () => at(q, 1.35, 1.6, .5), b: () => at(q, 1.05, 1.62, .4), la: () => head(q, .05), f: 30, dof: 1, on() { c.key(0, [-1.6, 2.5, -5], [2.4, 1.45, .75], 6); }, ev: [[.9, () => { AU.play('boom', { v: .8 }); AU.play('locked', { v: 1, d: .25 }); g.pl.shake = .5; r.elec.fl = 1; }], [1.2, () => { q.look = [1.2, 0]; }]] },
       { t: 3.0, a: [.5, 1.55, -4.6], b: [.3, 1.5, -3.9], la: [0, 1.4, 0], f: 36, dof: .5, on() { q.root.position.set(.25, 0, -2.6); q.root.rotation.y = 0; q.look = [0, 0]; }, sub: ['Trancou-se. Sozinha.', 2.4, QZ] },
       { t: 6.8, ...vig('CAM 01 · ÁTRIO', [r.x0 + .7, r.h - .7, r.cz - 2.6], [.2, .7, -2.4], [.5, .9, -2.0]), on() { q.root.position.set(.1, 0, -2.4); q.root.rotation.y = Math.PI; }, up(k, t) { q.look = [Math.sin(t * .9) * .9, -.15 - .2 * smooth(.5, .8, k)]; }, sub: [['Fui eu que a fechei, Joaquim. Já vinham atrás de ti.', 3.4, HV], ['Bem-vindo a casa do teu pai.', 2.4, HV]] },
-      { t: 5.0, a: [0, 1.3, -3], b: [0, 1.9, -5.4], la: [0, 1.7, -12], lb: [0, 2.6, -12], f: [44, 38], dof: .2, on() { q.look = [0, 0]; q.root.position.set(0, 0, -2); g.lightning(); }, sub: [['A Inês está lá em baixo. Eu também.', 2.8, DL], ['Só falta tu desceres.', 2, DL]], ev: [[2.6, () => AU.play('moan', { k: 6, v: .5, r: .8 })]] },
+      { t: 5.0, a: [0, 1.3, -3], b: [0, 1.9, -5.4], la: [0, 1.7, -12], lb: [0, 2.6, -12], f: [44, 38], dof: .2, on() { q.look = [0, 0]; q.root.position.set(0, 0, -2); g.lightning(); }, sub: [['A Isaura está lá em baixo. Eu também.', 2.8, DL], ['Só falta tu desceres.', 2, DL]], ev: [[2.6, () => AU.play('moan', { k: 6, v: .5, r: .8 })]] },
     ], end() { r.elec.fl = 0; } };
   },
   // ---------------------------------------------------------------- a Ronda

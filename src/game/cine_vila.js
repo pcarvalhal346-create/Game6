@@ -3,7 +3,7 @@ import { AU } from './audio.js';
 import { head, at, title } from './planos.js';
 import { lerp, smooth } from '../util.js';
 
-const QZ = 'QuimZé:', LA = 'Dra. Leal (altifalante):', LT = 'Dra. Leal (telefone):', PA = 'Padre Anselmo:'; const PI = Math.PI, frio = [.9, 1.15, 1.5], quente = [2.3, 1.45, .75];
+const QZ = 'QuimZé:', LA = 'Dra. Perpétua (altifalante):', LT = 'Dra. Perpétua (telefone):', PA = 'Padre Hilário:'; const PI = Math.PI, frio = [.9, 1.15, 1.5], quente = [2.3, 1.45, .75];
 const roda = (a, z) => { a.root.rotation.y = z; };
 export const CENAS_VILA = {
   // ---------------------------------------------------------------- a rua, à uma da manhã
@@ -11,7 +11,7 @@ export const CENAS_VILA = {
     const g = c.g; const q = c.act('quimze', 1.2, 33.2, PI), v = c.act('zumbi', -4.02, 26.5, -PI / 2, { skin: 3 }), w = c.act('zumbi', 4.0, 19.6, PI / 2, { skin: 2 }), e1 = c.act('zumbi', -1.6, -6, .3, { skin: 0 });
     return { hide: ['v_r1', 'v_r2', 'v_l3', 'v_l4'], shots: [
       { t: 6.4, a: [-1.2, 4.6, 37.2], b: [-.6, 2.7, 34.8], la: [0, 2.6, 8], lb: [0, 2.2, 6], f: [44, 36], dof: .15, on() { title(c, 'Rua da Fonte', 'Domingo, 15 de Novembro de 1998, 00:58'); g.lightning(); c.walk(q, .9, 30.6, .8); }, sub: [['Há luz em todas as casas.', 2.6, QZ], ['Voltaram.', 1.8, QZ]] },
-      { t: 5.6, a: [-1.9, 1.5, 28.6], b: [-2.5, 1.5, 27.9], la: () => head(v, .0), f: [36, 28], dof: .9, on() { c.key(0, [-2.6, 2.3, 26.4], quente, 7); c.key(1, [-2.2, 2.4, 28.6], frio, 8); AU.play('knock', { v: .7, d: .8, p: { x: -4.4, y: 1.3, z: 26.4 } }); AU.play('knock', { v: .7, d: 3.0, p: { x: -4.4, y: 1.3, z: 26.4 } }); }, up(k, t) { const b = Math.max(0, Math.sin(t * 3.0)) * (t % 2.2 < 1 ? 1 : 0); v.look = [0, .1 + b * .25]; }, sub: [['A dona Graça do correio.', 2.2, QZ], ['Está à espera que lhe abram a porta de casa.', 2.8, QZ]] },
+      { t: 5.6, a: [-1.9, 1.5, 28.6], b: [-2.5, 1.5, 27.9], la: () => head(v, .0), f: [36, 28], dof: .9, on() { c.key(0, [-2.6, 2.3, 26.4], quente, 7); c.key(1, [-2.2, 2.4, 28.6], frio, 8); AU.play('knock', { v: .7, d: .8, p: { x: -4.4, y: 1.3, z: 26.4 } }); AU.play('knock', { v: .7, d: 3.0, p: { x: -4.4, y: 1.3, z: 26.4 } }); }, up(k, t) { const b = Math.max(0, Math.sin(t * 3.0)) * (t % 2.2 < 1 ? 1 : 0); v.look = [0, .1 + b * .25]; }, sub: [['A dona Pulquéria do correio.', 2.2, QZ], ['Está à espera que lhe abram a porta de casa.', 2.8, QZ]] },
       { t: 5.8, a: [-.8, 1.5, 11.4], b: [-.5, 1.7, 9.4], la: [0, 3.4, -10], lb: [.6, 4.6, -12], f: [42, 34], dof: .2, on() { AU.play('static', { v: .3 }); w.look = [.2, 0]; c.walk(e1, -4, -3, .5); }, sub: ['Para a quinta, só pelo largo. E do largo vem uma voz.', 3.8, QZ] },
     ] };
   },
@@ -26,7 +26,7 @@ export const CENAS_VILA = {
       { t: 6.0, a: [2.6, 1.5, 6.2], b: [2.0, 1.5, 5.4], la: [-1.2, 1.5, -1.0], f: [40, 34], dof: .6, on() { c.key(1, [0, 4.4, 1.5], frio, 12); AU.play('alert', { k: 3, v: .5, d: .5 }); }, up(k) { G.forEach((a, i) => { const s = smooth(.06 + i * .05, .24 + i * .05, k), z = Math.atan2(4.7 - a.root.position.x, -12 - a.root.position.z); let d = z - casa[i]; d = Math.atan2(Math.sin(d), Math.cos(d)); roda(a, casa[i] + d * s); a.look = [0, -.35 * s]; }); }, sub: [['Eles não te vêem. Atacam o que lhes faz doer os ouvidos.', 3.8, LA], ['Agora, sim.', 1.2, LA]] },
       { t: 5.2, a: [-1.6, 3.9, 5.6], b: [-2.6, 3.2, 5.0], la: [-6.6, 1.2, .4], lb: [-9.6, 1.2, .1], f: [46, 40], dof: .2, on() { AU.play('charge', { v: .9, r: .7, jit: 0 }); AU.play('charge', { v: .7, r: .7, d: 2.4, jit: 0 }); c.key(1, [-7, 4.4, 1.5], frio, 12); G.forEach((a, i) => { a.look = [0, 0]; a.root.position.set(-3.4 - (i % 3) * 1.6, 0, -1.6 + i * .7); c.walk(a, -13.5, (i % 3 - 1) * .5, .95 + (i % 2) * .15); }); }, sub: [['Foram todos atrás do outro altifalante.', 3, QZ]] },
       cara({ t: 4.6, sub: [['Quem é a senhora? E como é que sabe o meu nome?', 3.6, QZ]], up() { q.look = [.1, -.18]; } }),
-      alto({ t: 7.0, a: [3.6, 3.5, -8.0], b: [3.9, 3.8, -8.8], sub: [['Helena Leal. Dirijo o instituto da quinta.', 3, LA], ['Ou preferes que te trate pelo apelido do teu pai?', 3.2, LA]] }),
+      alto({ t: 7.0, a: [3.6, 3.5, -8.0], b: [3.9, 3.8, -8.8], sub: [['Perpétua Leal. Dirijo o instituto da quinta.', 3, LA], ['Ou preferes que te trate pelo apelido do teu pai?', 3.2, LA]] }),
       cara({ t: 9.4, a: () => at(q, 1.2, 1.56, -.5), b: () => at(q, .98, 1.58, -.36), sub: [['O que é que fizeram a esta gente?', 2.2, QZ], ['Um tratamento experimental. Falhou.', 2.6, LA], ['E a minha irmã?', 1.4, QZ], ['Está viva. E está assistida.', 2.2, LA]], up(k) { q.look = [-.1, lerp(-.18, .02, smooth(.3, .5, k))]; } }),
       { t: 7.2, a: [2.2, 1.7, 5.2], b: [2.6, 2.4, 3.2], la: [5.6, 5.2, -12], lb: [6.6, 9.4, -13], f: [44, 34], dof: .1, on() { g.lightning(); AU.play('static', { v: .3 }); }, sub: [['Liga-me o emissor da torre, Joaquim.', 2.4, LA], ['Com a vila inteira a ouvir-me, levo-os para longe do teu caminho.', 3.8, LA]] },
     ], end() { g.pl.place(.3, 7.8, 0); } };
@@ -55,12 +55,12 @@ export const CENAS_VILA = {
   v_padre(c) {
     const g = c.g, q = c.act('quimze', -3.0, -13.55, -2.2); q.play('kneel'); q.look = [0, -.3]; const cort = { a: [-3.0, 1.52, -13.25], b: [-3.2, 1.48, -13.4], la: [-3.86, 1.4, -14.2], f: [32, 26], dof: 1, on() { q.root.position.set(-2.2, 0, -12.9); c.key(0, [-3.2, 1.9, -13.3], [1.3, .85, .5], 2.4); c.key(1, [-2.6, 2.6, -12.8], frio, 3); } }, cara = { a: () => { const h = head(q, 0); return [h[0] - .85, h[1] + .06, h[2] - .22]; }, b: () => { const h = head(q, 0); return [h[0] - .72, h[1] + .05, h[2] - .24]; }, la: () => head(q, .02), f: 32, dof: 1, on() { q.root.position.set(-3.0, 0, -13.55); c.key(0, [-3.7, 1.3, -14.0], quente, 3); c.key(1, [-1.8, 2.4, -12.9], frio, 4); } };
     return { ex: 1.12, shots: [
-      { t: 5.2, a: [1.5, 1.9, -17.2], b: [.4, 1.6, -16.4], la: [-3.2, 1.1, -14.4], f: [42, 34], dof: .5, on() { c.key(0, [-2.6, 2.0, -15.6], quente, 5); c.key(1, [-1.4, 3.0, -13.0], frio, 5); }, sub: [['Padre Anselmo?', 1.6, QZ], ['Baixo, filho. Fala baixo.', 2.2, PA]] },
+      { t: 5.2, a: [1.5, 1.9, -17.2], b: [.4, 1.6, -16.4], la: [-3.2, 1.1, -14.4], f: [42, 34], dof: .5, on() { c.key(0, [-2.6, 2.0, -15.6], quente, 5); c.key(1, [-1.4, 3.0, -13.0], frio, 5); }, sub: [['Padre Hilário?', 1.6, QZ], ['Baixo, filho. Fala baixo.', 2.2, PA]] },
       { t: 7.4, ...cort, sub: [['Anda aí um que não é como os outros.', 2.8, PA], ['Distingue os sons. Atirei-lhe um castiçal para longe e nem virou a cabeça.', 4.2, PA]] },
       { t: 6.0, ...cara, sub: [['O que é que ele fez?', 1.6, QZ], ['Veio direito à minha respiração. E ficou à porta, a ouvir.', 3.8, PA]] },
       { t: 8.0, ...cort, a: [-3.05, 1.3, -13.45], b: [-3.2, 1.34, -13.6], sub: [['As portas, parte-as. E faz sempre o mesmo caminho.', 3.2, PA], ['O quartel, a escola, a casa abandonada do caminho velho, a quinta.', 4.0, PA]] },
       { t: 4.4, ...cara, sub: [['Anda à procura de alguém.', 2, QZ], ['Eu chamo-lhe a Ronda.', 2, PA]] },
-      { t: 7.4, ...cort, on() { cort.on(); AU.play('pickup', { v: .6, d: .6 }); }, sub: [['Toma. É a chave da torre.', 2, PA], ['E deixa o Zé Sineiro em paz. Já não ouve nada. Só tiros.', 4.0, PA]] },
+      { t: 7.4, ...cort, on() { cort.on(); AU.play('pickup', { v: .6, d: .6 }); }, sub: [['Toma. É a chave da torre.', 2, PA], ['E deixa o Zé Badaladas em paz. Já não ouve nada. Só tiros.', 4.0, PA]] },
       { t: 6.0, ...cara, sub: [['Venha comigo.', 1.4, QZ], ['E quem é que lhes abria a porta de manhã?', 3.2, PA]] },
     ], end() { g.pl.place(-2.3, -14.4, PI / 2); } };
   },

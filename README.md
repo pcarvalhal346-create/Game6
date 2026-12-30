@@ -2,7 +2,7 @@
 
 Terror e sobrevivência em primeira pessoa, em português, feito em Three.js para telemóvel na horizontal.
 
-Domingo, 15 de Novembro de 1998, meia-noite e vinte. O QuimZé, bombeiro voluntário, está de folga quando a irmã lhe liga da ambulância. A Inês fez o turno dele, foi chamada à Quinta da Surdina, e a chamada cai a meio. Na véspera, os Laboratórios Orfeu tinham oferecido um rastreio auditivo gratuito à vila de Valdrava. O vírus deles come a vista e deixa o ouvido: os infectados não te vêem, ouvem-te. E há um que repete vozes.
+Domingo, 15 de Novembro de 1998, meia-noite e vinte. O QuimZé, bombeiro voluntário, está de folga quando a irmã lhe liga da ambulância. A Isaura fez o turno dele, foi chamada à Quinta da Surdina, e a chamada cai a meio. Na véspera, os Laboratórios Orfeu tinham oferecido um rastreio auditivo gratuito à vila de Valdrava. O vírus deles come a vista e deixa o ouvido: os infectados não te vêem, ouvem-te. E há um que repete vozes.
 
 A história toda, com cronologia e os três fins, está em `HISTORIA.md`. Tem revelações.
 
@@ -45,18 +45,19 @@ Com comando: manípulo esquerdo anda e, carregado, corre; gatilhos apontam e dis
 
 ## O que tem
 
-- Duas campanhas na mesma noite. A do QuimZé tem nove capítulos: quartel, vila, igreja, rádio, a casa do pai, mansão, laboratórios, canil e uma escolha com dois finais. A da Inês tem uma pistola quase vazia, portas que se ouvem antes de abrir, uma febre a contar e um final só dela.
+- Duas campanhas na mesma noite. A do QuimZé tem nove capítulos: quartel, vila, igreja, rádio, a casa do pai, mansão, laboratórios, canil e uma escolha com dois finais. A da Isaura tem uma pistola quase vazia, portas que se ouvem antes de abrir, uma febre a contar e um final só dela.
 - A quinta e a mansão completas, desenhadas a partir das plantas: estrada, pátio, estábulo, casa do caseiro, jardins, estufa, dois pisos da casa, cave, canil e túnel. De dia, de noite e ao amanhecer.
 - A vila de Valdrava, de noite: quartel dos bombeiros, rua, largo, café com a rádio local, escola primária, igreja com torre sineira, cemitério e a casa da família.
 - Quarenta e quatro cenas cinematográficas, algumas pelas câmaras de vigilância.
 - Criaturas 3D com esqueleto de 56 ossos, animação com cinemática inversa e queda por física. Caçam pelo som.
-- A Ronda, que não morre, o Sineiro, que só acorda com tiros, a Chamadora, que chama os outros com vozes de quem conheces, e o Barão, um chefe em três fases que só o som abre.
+- A Ronda, que não morre, o Sineiro, que só acorda com tiros, a Chamadora, que chama os outros com vozes de quem conheces, e o Farrusco, um chefe em três fases que só o som abre.
 - Enigmas: rodas, caixa de música, cofre, circuito eléctrico, válvulas, fechadura sonora, gaveta da escola e quadro da torre. As respostas estão no mundo e nos documentos.
 - Vozes em português para todas as falas das duas campanhas, geradas por um modelo de voz aberto. A boca mexe com a voz; o volume muda-se nas opções.
-- Mercenários: três arenas contra o relógio, com o QuimZé ou a Inês, pontuação, séries e recordes.
-- Extras que se abrem ao acabar: quatro fatos para cada irmão, que se vêem nas mãos, no retrato e nas cenas; pistola e caçadeira sem fim; e uma galeria em 3D com os onze monstros que já encontraste.
+- Mercenários: três arenas contra o relógio, com o QuimZé ou a Isaura, pontuação, séries e recordes.
+- Extras que se abrem ao acabar: cinco fatos para cada irmão (o quinto é um pijama, e ganha-se a morrer dez vezes), que se vêem nas mãos, no retrato e nas cenas; pistola e caçadeira sem fim; e uma galeria em 3D com os onze monstros que já encontraste.
 - Comando Bluetooth (Xbox, PlayStation ou outro) para jogar e para os menus, com vibração. Liga-se nas definições do telemóvel e carrega-se num botão.
 - Tudo o que se apanha brilha e, ao perto, mostra um sinal com o que é. Nas opções escolhe-se brilho e sinal, só brilho ou nenhum.
+- Humor seco nos momentos calmos: portas, mala, papéis da vila, ecrã de morte e algumas conversas. Nunca durante um susto. Desliga-se nas opções.
 - Peças para as armas, escondidas pelo caminho: mira de ponto vermelho, carregador de doze, coronha de arame, silenciador, cartucheira e estranguladores. Montam-se na mala e vêem-se na arma.
 - Mala metálica em grelha com rotação, combinação e exame em 3D, retrato com cardiograma, arcas, documentos e mapa.
 - Gravação em fita, em três ranhuras, mais uma automática.

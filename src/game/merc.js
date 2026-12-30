@@ -10,7 +10,7 @@ export const NOTAS = [[0, 'Sussurro'], [5000, 'Elegia'], [12000, 'Cantata'], [25
 export const nota = p => NOTAS.filter(q => p >= q[0]).pop()[1];
 export const QUEM = {
   quimze: { n: 'QuimZé', d: 'Caçadeira e mira.', armas: ['pistola', 'espingarda'], pecas: { mira: 1, cartucheira: 1 }, itens: [['mun9', 42], ['cartuchos', 14], ['penso', 1], ['ligadura', 2], ['incendiaria', 2]], mag: { pistola: 7, espingarda: 2 } },
-  ines: { n: 'Inês', d: 'Doze balas e silenciador.', armas: ['pistola'], pecas: { carregador: 1, coronha: 1 }, sil: 1, itens: [['mun9', 84], ['kit', 1], ['ligadura', 2], ['incendiaria', 3], ['frasco', 3]], mag: { pistola: 12 } },
+  ines: { n: 'Isaura', d: 'Doze balas e silenciador.', armas: ['pistola'], pecas: { carregador: 1, coronha: 1 }, sil: 1, itens: [['mun9', 84], ['kit', 1], ['ligadura', 2], ['incendiaria', 3], ['frasco', 3]], mag: { pistola: 12 } },
 };
 const LS = 'merc'; let mem = {};
 export const recordes = () => { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch { return mem; } };

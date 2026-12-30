@@ -1,4 +1,4 @@
-// Inteligência das criaturas: audição, visão, perseguição, agarrões, perseguidor persistente e Barão.
+// Inteligência das criaturas: audição, visão, perseguição, agarrões, perseguidor persistente e Farrusco.
 import * as THREE from 'three';
 import { Actor } from '../models/monsters.js';
 import { clamp, damp, angDiff, lerp } from '../util.js';
@@ -7,7 +7,7 @@ import { AU } from './audio.js';
 const K = {
   zumbi: { hp: 70, walk: .52, run: 1.5, dmg: 14, hear: 1.2, see: 7.5, poise: 36, rad: .27, grab: .42 }, socorrista: { hp: 82, walk: .62, run: 2.25, dmg: 15, hear: 1.5, see: 10, poise: 38, rad: .27, grab: .3 },
   chico: { hp: 84, walk: .55, run: 1.7, dmg: 14, hear: 1.1, see: 9, poise: 40, rad: .28, grab: .4 }, // a Chamadora chama os outros; a Carcaça só ouve tiros
-  zines: { hp: 340, walk: .8, run: 2.45, dmg: 17, hear: 2, see: 40, poise: 74, rad: .27, grab: .22 }, // a Inês, no fim
+  zines: { hp: 340, walk: .8, run: 2.45, dmg: 17, hear: 2, see: 40, poise: 74, rad: .27, grab: .22 }, // a Isaura, no fim
   carpideira: { hp: 56, walk: .6, run: 1.2, dmg: 11, hear: 1.6, see: 8, poise: 18, rad: .26, grab: .15 }, sineiro: { hp: 330, walk: .4, run: 1.12, dmg: 36, hear: 3, see: 0, poise: 170, rad: .36, reach: 1.4, atk: 1.3, cool: 1.4, blind: 1, tiros: 1 },
   mastim: { hp: 66, walk: 1.2, run: 4.6, dmg: 14, hear: 1.6, see: 13, poise: 30, rad: .42, reach: 1.55, atk: .7, cool: 1.5, quad: 1 }, mutante: { hp: 1e9, walk: 1.15, run: 2.75, dmg: 30, hear: 1.6, see: 16, poise: 1e9, rad: .42, reach: 1.75, atk: 1.15, cool: 1.0 },
 };
@@ -84,7 +84,7 @@ export class Enemy {
     this.say -= dt; if (this.say <= 0) { this.say = (this.state === 'chase' ? 2.2 : 5) + Math.random() * 6; if (d < 24 && !['down', 'grab', 'stagger'].includes(this.state)) { if (this.kind === 'mutante') this.snd('growl', { k: 3, v: .9 }); else if (this.kind === 'mastim') this.snd('moan', { k: 6, v: .5, r: 1.55 }); else this.snd('moan', { k: 6, v: .55, r: this.kind === 'socorrista' ? 1.3 : 1 }); } }
   }
   imita(dt) { // repete o que ouviu: só ao longe, parada, e nunca duas vezes seguidas a mesma
-    const g = this.game, L = this.o.vozes; if (!L || !['idle', 'wander', 'return'].includes(this.state) || g.mode !== 'play') return; this.im = (this.im ?? 2.5) - dt; if (this.im > 0) return; const d = this.dist(); if (d > 24 || d < 2.4 || g.ui.fala()) { this.im = 1; return; } this.im = 9 + Math.random() * 6; const q = L[this.iq = ((this.iq ?? -1) + 1) % L.length]; g.ui.sub(q[0], q[1] || 2.4, this.o.quem || 'Inês?:', this.pos()); g.story.ouviu?.(this); }
+    const g = this.game, L = this.o.vozes; if (!L || !['idle', 'wander', 'return'].includes(this.state) || g.mode !== 'play') return; this.im = (this.im ?? 2.5) - dt; if (this.im > 0) return; const d = this.dist(); if (d > 24 || d < 2.4 || g.ui.fala()) { this.im = 1; return; } this.im = 9 + Math.random() * 6; const q = L[this.iq = ((this.iq ?? -1) + 1) % L.length]; g.ui.sub(q[0], q[1] || 2.4, this.o.quem || 'Isaura?:', this.pos()); g.story.ouviu?.(this); }
   swing(blind) { const D = this.k.atk || .95; this.set('attack'); this.did = 0; this.a.play('attack', { restart: 1, atkDur: D }); this.snd(this.kind === 'mutante' ? 'growl' : 'attack', { k: this.kind === 'mutante' ? 3 : 2, v: .8 }); void blind; }
   grabIt() { const p = this.game.pl; p.grab = this; p.grabN = 0; p.grabT = 0; this.set('grab'); this.a.play('grab', { restart: 1 }); this.snd('alert', { k: 3, v: 1 }); this.game.lastGrab = this.game.time; this.game.ui.struggle(true); }
   stalk(dt, d) { // perseguidor persistente

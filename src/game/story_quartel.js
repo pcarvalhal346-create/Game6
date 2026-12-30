@@ -1,9 +1,9 @@
-// Capítulo I, «O Último Turno»: a chamada da Inês, o Chico e a saída pela parada.
+// Capítulo I, «O Último Turno»: a chamada da Isaura, o Tibúrcio e a saída pela parada.
 import { AU } from './audio.js';
 import { Geo, meshGroup } from '../gfx/geo.js';
 import { Q } from '../models/quartel.js';
 
-const IR = 'Inês (rádio):'; const SIR = { x: 8.2, y: 5.8, z: -10.6 };
+const IR = 'Isaura (rádio):'; const SIR = { x: 8.2, y: 5.8, z: -10.6 };
 export const TIPS_QUARTEL = 'Domingo, 15 de Novembro de 1998. Meia-noite e vinte.';
 export const LOCK_QUARTEL = { q_casaco: 'A chover assim, só de casaco. E preciso das chaves.', q_parada: 'Dá para a parada. Primeiro quero saber para onde a mandaram: o registo está na central.' };
 
@@ -26,28 +26,28 @@ export class Quartel {
   trig(id) {
     const g = this.g, F = this.F; switch (id) {
       case 't_ruaq': this.diz('Portas abertas. Televisões ligadas. E ninguém à janela.', 3.4); break;
-      case 't_garagem': g.pl.crouch = false; g.cine.play('q_chico').then(() => { F.q_chico = 1; this.caiu(); g.spawnCond(); this.st.obj('Passa pelo Chico sem barulho e vê o registo na central, ao fundo da garagem.'); g.after(.6, () => g.ui.toast('Eles só ouvem', 'frasco', g.inp.touch ? 'Agacha-te: quase não fazes barulho. Atira um frasco para os mandar para outro lado.' : 'C agacha: quase não fazes barulho. Atira um frasco para os mandar para outro lado.')); g.saveGame('auto'); }); break;
+      case 't_garagem': g.pl.crouch = false; g.cine.play('q_chico').then(() => { F.q_chico = 1; this.caiu(); g.spawnCond(); this.st.obj('Passa pelo Tibúrcio sem barulho e vê o registo na central, ao fundo da garagem.'); g.after(.6, () => g.ui.toast('Eles só ouvem', 'frasco', g.inp.touch ? 'Agacha-te: quase não fazes barulho. Atira um frasco para os mandar para outro lado.' : 'C agacha: quase não fazes barulho. Atira um frasco para os mandar para outro lado.')); g.saveGame('auto'); }); break;
       case 't_parada': this.diz('Estão todos à volta do portão. E é por ali que eu saio.', 3.2); if (!F.q_sirene) this.st.obj('Afasta-os do portão da parada. O botão da sirene está na central.'); break;
     }
   }
   read(id) {
-    const F = this.F, st = this.st; if (id === 'q_registo' && !F.q_reg) { F.q_reg = 1; st.unlock('q_par', 0); st.obj('A Inês foi para a Quinta da Surdina. Sai pela parada, nas traseiras, e atravessa a vila.'); }
-    const R = { q_registo: ['A quinta. Foi para a quinta, no meu lugar.', 3], q_escala: ['Era o meu nome que lá estava.', 2.6], q_aviso: ['O Neves foi lá perguntar-lhes. E o jipe ficou aqui.', 3.2] }[id]; if (R && !F['li_' + id]) { F['li_' + id] = 1; this.g.after(.5, () => this.diz(...R)); }
+    const F = this.F, st = this.st; if (id === 'q_registo' && !F.q_reg) { F.q_reg = 1; st.unlock('q_par', 0); st.obj('A Isaura foi para a Quinta da Surdina. Sai pela parada, nas traseiras, e atravessa a vila.'); }
+    const R = { q_registo: ['A quinta. Foi para a quinta, no meu lugar.', 3], q_escala: ['Era o meu nome que lá estava.', 2.6], q_aviso: ['O Bonifácio foi lá perguntar-lhes. E o jipe ficou aqui.', 3.2] }[id]; if (R && !F['li_' + id]) { F['li_' + id] = 1; this.g.after(.5, () => this.diz(...R)); }
   }
-  picked(k) { const g = this.g; if (k === 'pistola') g.after(.6, () => { this.diz('Desculpa, Neves. Fiz a tropa. As mãos ainda se lembram.', 3.4); g.ui.toast('O silêncio é mais importante do que as balas', 'pistola', 'Cada tiro chama os que ainda não te ouviram.'); }); }
+  picked(k) { const g = this.g; if (k === 'pistola') g.after(.6, () => { this.diz('Desculpa, Bonifácio. Fiz a tropa. As mãos ainda se lembram.', 3.4); g.ui.toast('O silêncio é mais importante do que as balas', 'pistola', 'Cada tiro chama os que ainda não te ouviram.'); }); }
   label(i) {
     const F = this.F; switch (i.id) { case 'q_casaco': return F.q_casaco ? null : i.label; case 'q_sirene': return F.q_sirene ? null : i.label; case 'q_radio': case 'q_central': return i.label; default: return i.label; }
   }
   use(i) {
     const g = this.g, F = this.F, st = this.st; switch (i.id) {
-      case 'q_radio': AU.play('static', { v: .5 }); this.diz('Central, responde. Chico? Rita? Alguém.', 2.6); this.diz('Só chuva.', 1.8); break;
+      case 'q_radio': AU.play('static', { v: .5 }); this.diz('Central, responde. Tibúrcio? Zulmira? Alguém.', 2.6); this.diz('Só chuva.', 1.8); break;
       case 'q_foto': this.diz('O pai, no Verão de 84. Foi o último.', 3.2); break;
       case 'q_tv': AU.play('static', { v: .3 }); this.diz('Mira técnica. Àquela hora ainda devia estar a dar o filme.', 3); break;
       case 'q_casaco': F.q_casaco = 1; AU.play('case', { v: .7 }); AU.play('pickup', { v: .8, d: .3 }); g.ui.toast('Casaco, chaves e lanterna', null, g.inp.touch ? 'A lanterna liga-se no botão do foco.' : 'A lanterna liga-se com F.'); st.unlock('q_casa1', 0); st.obj('Atravessa a rua e vai ao quartel. Ninguém responde na central.'); break;
-      case 'q_jipe': this.diz('O jipe do cabo Neves. Portas abertas, luzes ligadas.', 3); break;
+      case 'q_jipe': this.diz('O jipe do cabo Bonifácio. Portas abertas, luzes ligadas.', 3); break;
       case 'q_estrada': this.diz('Dois homens da Orfeu puseram isto aqui ao fim da tarde. Nem sequer são polícia.', 3.6); break;
       case 'q_cacifo': this.diz('O cacifo dela. Um elástico, um livro de bolso e uma fotografia minha a cair do escadote.', 4); break;
-      case 'q_central': AU.play('static', { v: .5 }); this.diz('Ambulância 61, daqui quartel. Inês, responde.', 2.8); this.diz('Nada.', 1.4); break;
+      case 'q_central': AU.play('static', { v: .5 }); this.diz('Ambulância 61, daqui quartel. Isaura, responde.', 2.8); this.diz('Nada.', 1.4); break;
       case 'q_sirene': if (!F.q_reg) { this.diz('Primeiro o registo. Depois logo acordo a vila.', 2.6); break; } F.q_sirene = 1; AU.play('sw', { v: .9 }); this.liga(); g.pl.shake = .2; st.obj('A sirene leva-os para o canto da parada. Sai pelo portão, agachado.'); this.diz('Vão, vão. É para ali que há barulho.', 2.8); g.saveGame('auto'); break;
       case 'sair_q': { const perto = g.enemies.some(e => ['chase', 'attack', 'grab', 'hunt'].includes(e.state) && e.dist() < 3); if (perto) { this.diz('Com eles em cima, não.', 2); break; } AU.play('door_metal', { v: .8 }); g.goto('vila'); break; }
     }
