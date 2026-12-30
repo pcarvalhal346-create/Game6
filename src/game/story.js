@@ -7,16 +7,17 @@ import { Enemy, Barao } from './enemies.js';
 import { makeFire } from '../gfx/sky.js';
 import { Vila, TIPS_VILA, LOCK_VILA } from './story_vila.js';
 import { Quartel, TIPS_QUARTEL, LOCK_QUARTEL } from './story_quartel.js';
+import { Casa, TIPS_CASA, LOCK_CASA } from './story_casa.js';
 
-const CAPITULOS = { quartel: Quartel, vila: Vila };
+const CAPITULOS = { quartel: Quartel, vila: Vila, casa: Casa };
 export const TIPS = {
-  quartel: TIPS_QUARTEL,
+  quartel: TIPS_QUARTEL, casa: TIPS_CASA,
   quinta: 'Novembro de 1998. A Inês fez o turno do irmão. Há três noites que ninguém a vê.', mansao: 'Eles não vêem. Ouvem. Agachado, os teus passos quase não fazem barulho.', noite: 'De noite, o jardim da estufa abre-se. Quem lá dorme também.',
   cave: 'Os três altifalantes de bronze chamavam o Barão à ração.', alva: 'Duzentas e doze pessoas.', vila: TIPS_VILA,
 };
 export const LOCKMSG = {
   corrente: 'Uma corrente da grossura do meu pulso. Do outro lado, alguém pede pão com muita educação.', energia: 'Porta eléctrica. Não há corrente na cave.', som: 'Uma fechadura que só abre com som. A consola fica ao lado.', barao: 'Estore blindado. Fecha por dentro do canil.', arena: 'Fechou-se atrás de mim.',
-  cadeado: 'Cadeado novo. Alguém fechou o portão depois de eu entrar.', jardim: 'Encravado. Talvez do outro lado, ou mais tarde.', chave_corvo: 'Trancada. Há um corvo gravado na fechadura.', chave_lua: 'Trancada. Há uma lua gravada na fechadura.', chave_cave: 'Portão de aço, fechadura nova. Desce para a cave.', ...LOCK_VILA, ...LOCK_QUARTEL,
+  cadeado: 'Cadeado novo. Alguém fechou o portão depois de eu entrar.', jardim: 'Encravado. Talvez do outro lado, ou mais tarde.', chave_corvo: 'Trancada. Há um corvo gravado na fechadura.', chave_lua: 'Trancada. Há uma lua gravada na fechadura.', chave_cave: 'Portão de aço, fechadura nova. Desce para a cave.', ...LOCK_VILA, ...LOCK_QUARTEL, ...LOCK_CASA,
 };
 const LOCK_ITEM = { corrente: 'alicate' };
 export const keyOf = l => LOCK_ITEM[l] || l;
@@ -56,12 +57,15 @@ export class Story {
   stalker(d = 0, at) { // a Ronda: Henrique Vilhena, o que sobra dele
     const g = this.g; const go = () => { if (g.zone.id !== 'mansao' || g.enx) return; const Z = g.zone, p = g.pl.pos, L = at ? [at] : [Z.room.corredor, Z.room.atrio].map(r => [r.cx, r.z1 - 1.4]); const c = L.sort((a, b) => Math.hypot(b[0] - p.x, b[1] - p.z) - Math.hypot(a[0] - p.x, a[1] - p.z))[0]; const e = new Enemy(g, { id: 'osvaldo', k: 'mutante', x: c[0], z: c[1], st: 'wander', ry: Math.PI }, Z.roomAt(...c)); e.hu = at ? 5 : 20; g.enemies.push(e); g.enx = e; }; d ? g.after(d, go) : go();
   }
+  // a caixa de música do pai: só com a Ronda perto
+  corda() { const g = this.g, e = g.enx; if (this.corT > 0 || !e || !g.inv.key('caixa') || ['dead', 'down', 'calma'].includes(e.state) || g.pl.grab) return null; const d = e.dist(); if (d > 8) return null; return { t: 'use', id: 'corda', x: g.pl.pos.x, z: g.pl.pos.z, y: 1, d, _l: 'Dar corda à caixa' }; }
+  tocaCaixa() { const g = this.g, e = g.enx; this.corT = 110; [392, 329.6, 261.6, 293.7, 196].forEach((f, i) => AU.play('mbox', { v: .8, r: f / 880 * 2, d: i * .5, jit: 0 })); e?.acalma(11); g.noise(g.pl.pos.x, g.pl.pos.z, 6, e); g.once('corda1', () => g.after(1.2, () => this.say(g.S.flags.sabe_pai ? 'Sou eu, pai. Sou eu.' : 'Ouve. Ouve isto.', 2.4))); }
   piso(x) { return this.g.zone.def.piso ? this.g.zone.def.piso(x) : 0; }
   follow(dt) { // muda de andar pelas escadas quando te perde lá em cima ou lá em baixo
     const g = this.g, e = g.enx, p = g.pl.pos; if (!e || g.zone.id !== 'mansao' || g.safe || e.state === 'down') { this.floorT = 0; return; } if (this.piso(e.x) === this.piso(p.x)) { this.floorT = 0; return; } this.floorT += dt; const pr = g.room?.id?.startsWith('escada'); if (this.floorT < 9 || pr) return; this.floorT = 0; const r = g.zone.room[this.piso(p.x) ? 'escada1' : 'escada0']; if (Math.hypot(r.cx - p.x, r.z1 - p.z) < 6) { this.floorT = 5; return; } e.x = r.cx + (this.piso(p.x) ? 1.3 : -1.3); e.z = r.z1 - .9; e.path = null; e.room = r; e.a.setRoom(r); e.home = [e.x, e.z + 3]; e.set('investigate'); e.goal = [p.x, p.z]; e.hu = 12; AU.play('stepbig', { k: 2, v: 1, p: e.pos() }); AU.play('growl', { quem: 'mutante', k: 3, v: 1, p: e.pos(), occ: 1, max: 60 });
   }
   update(dt) {
-    const g = this.g, F = g.S.flags, Z = g.zone, p = g.pl.pos; if (this.cap) return this.cap.update(dt); this.follow(dt);
+    const g = this.g, F = g.S.flags, Z = g.zone, p = g.pl.pos; if (this.corT > 0) this.corT -= dt; if (this.cap) return this.cap.update(dt); this.follow(dt);
     if (Z.id === 'quinta' && !F.primeiro && g.room?.id === 'estabulo') { const e = g.enemies.find(q => q.id === 'q_z1'); if (e && e.state === 'feed' && e.dist() < 5.6 && Z.los(p, e)) { F.primeiro = 1; g.cine.play('primeiro', { e }); return; } if (e?.state === 'dead' || e?.state === 'chase') F.primeiro = 1; }
     if (this.ines) { const a = this.ines.root, I = this.ines; if (Z.id === 'alva') { const dx = p.x - a.position.x, dz = p.z - a.position.z, d = Math.hypot(dx, dz); a.rotation.y = Math.atan2(dx, dz); const s = d > 2.2 ? Math.min(3.4, d * .8) : 0; if (s) { const q = { x: a.position.x + dx / d * s * dt, z: a.position.z + dz / d * s * dt }; Z.collide(q, .25); a.position.x = q.x; a.position.z = q.z; } a.position.y = Z.groundY(a.position.x, a.position.z); I.play(s > 1.6 ? 'run' : s > .1 ? 'walk' : 'idle'); I.speed = s; const r = Z.roomAt(a.position.x, a.position.z); if (r) I.setRoom(r); a.visible = true; } else { const near = Math.hypot(p.x - a.position.x, p.z - a.position.z) < 6; if (!F.ines_salva && near) { const t = Math.atan2(p.x - a.position.x, p.z - a.position.z); a.rotation.y += Math.sin(t - a.rotation.y) * dt * 2; } a.visible = Z.vis?.has(I.room); } if (a.visible) I.pose(dt); }
     if (this.fires && Z.id === 'alva') { this.smk -= dt; if (this.smk <= 0) { this.smk = .22; const f = this.fires[Math.random() * this.fires.length | 0]; g.parts.emit({ x: f[0], y: f[1] + 2, z: f[2], vy: 3 + Math.random() * 2, vx: 1.2, l: 7, s: 1.6, gs: 1.1, r: .05, gr: .045, b: .045, a: .5, fi: 1 }); } }
@@ -118,7 +122,7 @@ export class Story {
       case 'porta_casa': return this.g.zone.id === 'alva' ? null : this.g.zone.id === 'noite' ? 'Entrar na mansão' : i.label; case 'portao': return this.g.zone.id === 'noite' ? i.label : null; case 'ress0': case 'ress1': case 'ress2': return !this.boss || ['dead', 'sleep'].includes(this.boss.state) || this.cd?.[i.id] > 0 ? null : i.label; default: return i.label; }
   }
   use(i) {
-    const g = this.g, F = g.S.flags, ui = g.ui, say = (t, s) => this.say(t, s || 2.8); const pz = (fn, ...a) => { g.pause('puzzle'); fn.call(PZ, ui, ...a); }; const back = f => r => { g.resume(); if (r) f(r); }; if (this.cap && !['gravar', 'arca'].includes(i.id)) return this.cap.use(i);
+    const g = this.g, F = g.S.flags, ui = g.ui, say = (t, s) => this.say(t, s || 2.8); const pz = (fn, ...a) => { g.pause('puzzle'); fn.call(PZ, ui, ...a); }; const back = f => r => { g.resume(); if (r) f(r); }; if (i.id === 'corda') return this.tocaCaixa(); if (this.cap && !['gravar', 'arca'].includes(i.id)) return this.cap.use(i);
     switch (i.id) {
       // quinta
       case 'carro': if (g.zone.id === 'alva') break; say(g.zone.id === 'noite' ? 'Com o portão fechado, não vou a lado nenhum.' : 'Não saio daqui sem ela.'); break;

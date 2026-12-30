@@ -109,7 +109,7 @@ export class Door {
   build() {
     const Z = this.zone, A = this.A; const ry = this.axis === 'z' ? 0 : Math.PI / 2; this.ry = ry; this.group = new THREE.Group(); this.group.position.set(this.x, Z.groundY(this.x, this.z), this.z); this.group.rotation.y = ry; const { w, h, kind } = this;
     // moldura no vão
-    const f = new Geo(this.x * 7 + this.z | 0); const T = .34; const fr = { wood: ['oak', [.62, .56, .52]], metal: ['paintmetal', [.42, .47, .42]], double: ['oak', [.62, .56, .52]], arch: [A.wall, [.8, .8, .8]], gate: ['paintmetal', [.13, .13, .13]], gate2: ['paintmetal', [.13, .13, .13]], shutter: ['paintmetal', [.5, .5, .45]], lab: ['steel', [.8, .82, .85]], slab: ['stone', [.9, .9, .9]] }[kind] || ['concrete', [1, 1, 1]];
+    const f = new Geo(this.x * 7 + this.z | 0); const T = .34; const fr = { wood: ['oak', [.62, .56, .52]], metal: ['paintmetal', [.42, .47, .42]], double: ['oak', [.62, .56, .52]], arch: [A.wall, [.8, .8, .8]], gate: ['paintmetal', [.13, .13, .13]], gate2: ['paintmetal', [.13, .13, .13]], shutter: ['paintmetal', [.5, .5, .45]], lab: ['steel', [.8, .82, .85]], slab: ['stone', [.9, .9, .9]], estante: ['oak', [.5, .44, .4]] }[kind] || ['concrete', [1, 1, 1]];
     if (kind !== 'none') { f.mat(fr[0], {}, fr[1]); const e = kind === 'arch' ? .001 : .07; const j = kind === 'arch' ? .02 : .1; if (kind === 'wood' || kind === 'double') for (const sd of [-1, 1]) { for (const s of [-1, 1]) f.box(.14, h + .06, .03, s * (w / 2 + .10), 0, sd * (T / 2 + .012), { bev: .01, rot: 1 }); f.box(w + .42, .16, .04, 0, h + .04, sd * (T / 2 + .016), { bev: .014 }).box(w + .5, .04, .07, 0, h + .2, sd * (T / 2 + .03), { bev: .012 }); } for (const s of [-1, 1]) f.box(j, h, T + e, s * (w / 2 + j / 2 - .02), 0, 0, { bev: .008 }); f.box(w + 2 * j - .04, j, T + e, 0, h - .02, 0, { bev: .008 }); f.mat(this.sill || 'concrete', {}, [.6, .6, .6]).box(w, .02, T, 0, -.012, 0, { bev: 0 }); }
     for (const m of f.build((n, o) => A.mat(n, o))) { m.matrixAutoUpdate = true; this.group.add(m); }
     this.leaves = []; const leaf = (lw, px, dir) => { const pv = new THREE.Group(); pv.position.set(px, 0, 0); for (const [room, sd] of [[A, this.frontSide(A)], [this.B || A, -this.frontSide(A)]]) { const g = new Geo(3); leafGeo(g, kind, lw, h - .03, dir, sd, this); for (const m of g.build((n, o) => room.mat(n, o))) { m.matrixAutoUpdate = true; pv.add(m); } } this.group.add(pv); this.leaves.push({ pv, dir, w: lw }); };
@@ -118,13 +118,13 @@ export class Door {
   }
   frontSide(A) { return this.axis === 'z' ? (A.cz > this.z ? 1 : -1) : (A.cx > this.x ? 1 : -1); }
   sync() { this.col.off = this.target > 0; }
-  slides() { return this.kind === 'shutter' || this.kind === 'lab' || this.kind === 'slab'; }
+  slides() { return this.kind === 'shutter' || this.kind === 'lab' || this.kind === 'slab' || this.kind === 'estante'; }
   toggle(px, pz, force) { this.target = force ?? (this.target > 0 ? 0 : 1); if (this.target) { const s = this.axis === 'z' ? pz - this.z : px - this.x; this.swing = s > 0 ? 1 : -1; } this.sync(); this.zone.navDirty = true; }
-  pose() { const k = this.open; for (const l of this.leaves) { if (this.slides()) { if (this.kind === 'lab') l.pv.position.x = -this.w / 2 - k * this.w * .97; else l.pv.position.y = k * (this.h - .12); } else l.pv.rotation.y = k * 1.75 * l.dir * (this.swing || 1) * (this.axis === 'z' ? 1 : 1); } }
+  pose() { const k = this.open; for (const l of this.leaves) { if (this.slides()) { if (this.kind === 'lab' || this.kind === 'estante') l.pv.position.x = -this.w / 2 - k * this.w * .97; else l.pv.position.y = k * (this.h - .12); } else l.pv.rotation.y = k * 1.75 * l.dir * (this.swing || 1) * (this.axis === 'z' ? 1 : 1); } }
   update(dt) { if (Math.abs(this.open - this.target) < .001) return false; const sp = this.slides() ? .55 : 1.9; this.open += clamp(this.target - this.open, -dt * sp, dt * sp); if (Math.abs(this.open - this.target) < .002) this.open = this.target; this.pose(); return true; }
 }
 function leafGeo(g, kind, w, h, dir, sd, D) { // metade da folha virada para o lado sd (+1/-1 em z local)
-  const x = dir * w / 2, t = .024, z = sd * t / 2; const kn = dir * (w - .09);
+  const x = dir * w / 2, t = .024, z = sd * t / 2; const kn = dir * (w - .09); if (D.folha) return D.folha(g, w, h, x, sd, sd === D.frontSide(D.A));
   if (kind === 'wood' || kind === 'double') {
     const c = D.tint || [.78, .70, .64]; g.mat('oak', {}, c); g.box(w - .01, h, t, x, .01, z, { bev: .003, rot: 1 }); g.mat('oak', {}, c.map(v => v * .8)); const P = [[.12, .55], [.75, .45], [1.28, h - 1.45]]; for (const [y, ph] of P) { g.box(w - .26, .03, .016, x, y, sd * (t + .006), { bev: .005 }).box(w - .26, .03, .016, x, y + ph, sd * (t + .006), { bev: .005 }); for (const s of [-1, 1]) g.box(.03, ph, .016, x + s * (w / 2 - .13), y, sd * (t + .006), { bev: .005, rot: 1 }); }
     g.mat('brass', {}, [.6, .6, .6]).box(.05, .2, .008, kn, .95, sd * (t + .004), { bev: .003 }).sphere(.03, kn, 1.05, sd * (t + .045)).cyl(.01, .01, .04, kn, 1.05, sd > 0 ? t : -t - .04, { axis: 'z' });
