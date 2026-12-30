@@ -16,6 +16,23 @@ export const GUNS = {
   frasco: { cd: .9, noise: 2, hip: [.15, -.15, -.33, 0, 0, 0], ads: [.13, -.12, -.33, 0, 0, 0], fov: 60 },
 };
 
+// peças que se montam: arma a que pertencem e o que mudam nela
+export const PECAS = {
+  silenciador: { a: 'pistola', m: () => ({}) },
+  mira: { a: 'pistola', m: D => ({ spread: [D.spread[0] * .85, D.spread[1] * .3], fov: 39, ads: [0, -.0832, -.205, 0, 0, 0] }) },
+  carregador: { a: 'pistola', m: () => ({ mag: 12 }) },
+  coronha: { a: 'pistola', m: D => ({ spread: [D.spread[0] * .62, D.spread[1] * .8], kick: D.kick * .42, cd: .20, firme: .5 }) },
+  cartucheira: { a: 'espingarda', m: () => ({ rel: 1.7 }) },
+  estrangulador: { a: 'espingarda', m: D => ({ spread: [.046, .027] }) },
+};
+const _arma = {};
+export function arma(k, p) { // números da arma com as peças que tem
+  const D = GUNS[k]; if (!D || !p) return D; const L = Object.keys(PECAS).filter(q => p[q] && PECAS[q].a === k); if (!L.length) return D; const c = k + L; if (_arma[c]) return _arma[c]; let o = { ...D }; for (const q of L) o = { ...o, ...PECAS[q].m(o) }; return _arma[c] = o;
+}
+// vidro da mira: o ponto está no infinito, por isso segue o eixo da arma e não a posição do olho
+const VM = 'varying vec2 q;varying vec3 p,d;uniform mat4 uVP;void main(){q=uv;mat4 m=viewMatrix*modelMatrix;vec4 w=m*vec4(position,1.);p=w.xyz;d=-normalize(m[2].xyz);gl_Position=uVP*w;gl_Position.z=-gl_Position.w+(gl_Position.z+gl_Position.w)*.012;}';
+const FM = 'varying vec2 q;varying vec3 p,d;void main(){vec2 u=abs(q-.5)*2.;float b=1.-smoothstep(.86,1.,length(max(u-vec2(.55),0.))/.45);vec3 v=normalize(p);float a=length(v-d);float o=1.-smoothstep(.0036,.0056,a),h=exp(-a*a*7000.)*.30;float r=smoothstep(.55,1.,max(u.x,u.y));gl_FragColor=vec4((vec3(1.7,.012,.008)*o+vec3(1.4,.05,.03)*h+vec3(.006,.012,.018)*(1.+r*1.6))*b,min(1.,o+h*.5)*b);}';
+
 // ombro e sentido do cotovelo, em metros, no espaço da câmara
 const side = (x, y, z, px) => ({ s: new V3(x, y, z), pole: new V3(px, -.8, .1).normalize() });
 const BODY = {
@@ -47,14 +64,14 @@ export class Arms {
     const mf = (n, o) => { const k = n + JSON.stringify(o); const m = this.t[k] || (this.t[k] = vmMat(n, o)); this.mats.add(m); return m; };
     const mesh = (p, par, o = [0, 0, 0]) => { if (Array.isArray(p)) { o = p[1]; p = p[0]; } const m = build(p, mf); m.position.set(...o); par.add(m); return m; };
     const hand = (par, kind, p = [0, 0, 0], r = [0, 0, 0]) => { const M = mao(kind), h = new THREE.Mesh(M.g, this.hm); h.position.set(...p); h.rotation.set(...r); par.add(h); h.userData = { kind, w: M.w.clone(), d: M.d.clone() }; return h; };
-    { const r = new THREE.Group(), P = W.pistola(1), x = this.w.pistola = { r }; x.f = mesh(P.f, r); x.s = mesh(P.s, r); x.h = mesh(P.h, r); x.m = mesh(P.m, r); x.q = mesh(P.q, r); x.R = hand(r, 'R'); x.L = hand(r, 'sup'); x.M = hand(r, 'mag'); }
-    { const r = new THREE.Group(), P = W.espingarda(), x = this.w.espingarda = { r }; x.f = mesh(P.f, r); x.b = new THREE.Group(); x.b.position.set(0, .008, -.052); r.add(x.b); const off = new THREE.Group(); off.position.set(0, -.008, .052); x.b.add(off); mesh(P.b, off); x.sh = mesh(P.sh, off); x.R = hand(r, 'R', [0, -.012, .075], [.55, 0, 0]); x.S = hand(off, 'shell'); x.L = hand(off, 'fore', [0, 0, -.19]); }
+    { const r = new THREE.Group(), P = W.pistola(), x = this.w.pistola = { r }; x.f = mesh(P.f, r); x.s = mesh(P.s, r); x.h = mesh(P.h, r); x.m = mesh(P.m, r); x.q = mesh(P.q, r); x.mi = new THREE.Group(); x.s.add(x.mi); mesh(P.mi, x.mi); { const v = new THREE.Mesh(new THREE.PlaneGeometry(.0262, .0190), new THREE.ShaderMaterial({ uniforms: { uVP: G.uVP }, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, vertexShader: VM, fragmentShader: FM })); v.position.set(0, .0803, -.018); x.mi.add(v); } x.ml = mesh(P.ml, x.m); x.co = mesh(P.co, r); x.R = hand(r, 'R'); x.L = hand(r, 'sup'); x.M = hand(r, 'mag'); }
+    { const r = new THREE.Group(), P = W.espingarda(), x = this.w.espingarda = { r }; x.f = mesh(P.f, r); x.b = new THREE.Group(); x.b.position.set(0, .008, -.052); r.add(x.b); const off = new THREE.Group(); off.position.set(0, -.008, .052); x.b.add(off); mesh(P.b, off); x.sh = mesh(P.sh, off); x.es = mesh(P.es, off); x.ca = mesh(P.ca, r); x.R = hand(r, 'R', [0, -.012, .075], [.55, 0, 0]); x.S = hand(off, 'shell'); x.L = hand(off, 'fore', [0, 0, -.19]); }
     { const r = new THREE.Group(), x = this.w.faca = { r }; const k = new THREE.Group(); mesh(W.faca().f, k); k.rotation.set(Math.PI / 2, 0, 0); k.position.set(0, .004, .006); r.add(k); x.R = hand(r, 'fist'); }
     for (const [n, y] of [['incendiaria', -.222], ['frasco', -.085]]) { const r = new THREE.Group(), x = this.w[n] = { r }; const k = new THREE.Group(); mesh(W[n]().f, k); k.position.set(0, y, .005); r.add(k); x.R = hand(r, 'fist'); x.o = k; }
     { const r = new THREE.Group(), x = this.w.detector = { r }; mesh(W.detector().f, r); x.H = hand(r, 'det', [0, -.05, 0]); const c = this.cv = document.createElement('canvas'); c.width = 160; c.height = 122; this.tx = new THREE.CanvasTexture(c); this.tx.minFilter = THREE.LinearFilter; this.tx.generateMipmaps = false; const s = new THREE.Mesh(new THREE.PlaneGeometry(.088, .066), new THREE.ShaderMaterial({ uniforms: { uVP: G.uVP, t: { value: this.tx } }, vertexShader: VS, fragmentShader: 'varying vec2 q;uniform sampler2D t;void main(){vec3 c=texture2D(t,q).rgb;gl_FragColor=vec4(c*c*1.7+vec3(.004,.010,.006),0.);}' })); s.position.set(0, .078, .0195); r.add(s); }
     for (const k in this.w) { this.w[k].r.visible = false; this.g.add(this.w[k].r); }
     const limb = s => { const L = manga(s, this.hm); this.g.add(L.m); return L; }; this.limbs = { R: limb('r'), L: limb('l'), D: limb('l') };
-    this.fl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: { uVP: G.uVP, k: { value: 0 }, s: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: VS, fragmentShader: 'varying vec2 q;uniform float k,s;void main(){vec2 p=(q-.5)*2.;float r=length(p),a=atan(p.y,p.x);float f=pow(max(0.,1.-r),2.2)*(1.+.8*sin(a*5.+s)*sin(a*3.-s*2.));float c=pow(max(0.,1.-r*2.4),2.);gl_FragColor=vec4((vec3(1.,.55,.18)*f*3.+vec3(1.,.9,.7)*c*8.)*k,0.);}' })); this.fl.visible = false; this.g.add(this.fl); this.g.traverse(o => { o.frustumCulled = false; }); this.vp = new THREE.PerspectiveCamera(46, 2, .01, 5);
+    this.fl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: { uVP: G.uVP, k: { value: 0 }, s: { value: 0 } }, transparent: true, premultipliedAlpha: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: VS, fragmentShader: 'varying vec2 q;uniform float k,s;void main(){vec2 p=(q-.5)*2.;float r=length(p),a=atan(p.y,p.x);float f=pow(max(0.,1.-r),2.2)*(1.+.8*sin(a*5.+s)*sin(a*3.-s*2.));float c=pow(max(0.,1.-r*2.4),2.);gl_FragColor=vec4((vec3(1.,.55,.18)*f*3.+vec3(1.,.9,.7)*c*8.)*k,0.);}' })); this.fl.visible = false; this.g.add(this.fl); this.g.traverse(o => { o.frustumCulled = false; }); this.vp = new THREE.PerspectiveCamera(46, 2, .01, 5);
   }
   room(u) { if (this._u === u) return; this._u = u; for (const m of this.mats) moveMat(m, u); }
   dispose() { this.g.removeFromParent(); }
@@ -92,14 +109,15 @@ export class Arms {
     this.kick = damp(this.kick, 0, 13, dt); this.kickR = damp(this.kickR, 0, 10, dt); const A = smooth(0, 1, s.ads); const runk = this.runK = damp(this.runK || 0, s.run && s.reload <= 0 ? 1 : 0, 7, dt); this.g.position.set(this.sway[0] * .16 + bx, this.sway[1] * .14 + by + br, 0); this.g.rotation.set(this.sway[1] * .35, this.sway[0] * .5, this.sway[0] * .3);
     const c = this.cur, u = s.reload, q = 1 - smooth(0, 1, this.up); let hR = null, hL = null;
     if (c === 'faca' || ATIRA.has(c)) { const x = this.w[c], P = new V3(), B = new V3(), K = MOVES[c !== 'faca' ? 'lanca' : this.move]; const w = this.swing > 0 ? 1 - this.swing : 0; if (this.swing > 0) this.swing = Math.max(0, this.swing - dt * (c === 'faca' ? 2.4 : 1.7)); curve(K.P, w, P); curve(K.B, w, B); P.y -= q * .22 + runk * .02; P.z += runk * .03; this.pt = (this.pt || new V3()).copy(P).addScaledVector(B, .15); if (c !== 'faca') x.o.visible = w < .46 || w > .78; this.grip(x.r, x.R, P, B); hR = x.R; }
-    else if (c) { const D = GUNS[c], x = this.w[c]; const p = D.hip.map((v, i) => lerp(v, D.ads[i], A)); let rx = p[3] - q * .9 + this.kickR * (1 - A * .55), ry = p[4], rz = p[5]; let X = p[0], Y = p[1] - q * .16, Z = p[2] + this.kick * .055; X -= runk * .03; Y -= runk * .035; ry += runk * .55; rx -= runk * .18; rz += runk * .12; hR = x.R;
+    else if (c) { const D = arma(c, s.pecas), x = this.w[c], pc = s.pecas || {}; const p = D.hip.map((v, i) => lerp(v, D.ads[i], A)); let rx = p[3] - q * .9 + this.kickR * (1 - A * .55), ry = p[4], rz = p[5]; let X = p[0], Y = p[1] - q * .16, Z = p[2] + this.kick * .055 * (c === 'pistola' && pc.coronha ? .45 : 1); X -= runk * .03; Y -= runk * .035; ry += runk * .55; rx -= runk * .18; rz += runk * .12; hR = x.R;
       if (c === 'pistola') { // carregador cai; a esquerda vai buscar outro, encaixa-o e volta ao apoio
         const T = 1.75, k = u > 0 ? Math.sin(clamp(Math.min(u / .14, (1 - u) / .16)) * Math.PI / 2) : 0; rx += k * .24; rz -= k * .40; ry += k * .24; X -= k * .040; Y += k * .078; Z -= k * .030;
         const fall = Math.max(0, u - .11) * T; const old = u > 0 && u < .33, come = 1 - smooth(.36, .54, u), seat = smoothK(.52, .56, .56, .62, u); const my = u <= 0 ? 0 : old ? -4.9 * fall * fall : -come * .20 + seat * .002; x.m.position.set(old || u <= 0 ? 0 : -come * .055, my, old || u <= 0 ? 0 : come * .050); x.m.rotation.x = old ? fall * fall * 5 : 0; x.m.visible = !(old && fall > .32);
         const go = smooth(.06, .22, u) * (1 - smooth(.70, .84, u)); const dt2 = smooth(0, .55, this.det); x.L.position.set(-.07 * go - dt2 * .08, -.17 * go - dt2 * .22, .05 * go + dt2 * .06); x.L.rotation.set(0, 0, 0); x.L.visible = !(u > .22 && u < .68) && dt2 < .98;
         const away = smooth(.60, .74, u); x.M.visible = u > .33 && u < .75; x.M.position.set(-.004 - come * .055 - away * .07, -.085 - come * .20 - away * .15, .020 + come * .050 + away * .05); x.M.rotation.set(-.16, 0, 0); hL = x.M.visible ? x.M : x.L.visible ? x.L : null;
-        const sl = u > 0 && u < .80 ? 1 : 0; const bk = s.empty ? 1 : 0; this.sl = damp(this.sl || 0, sl && s.wasEmpty ? 1 : bk, 40, dt); x.s.position.z = Math.max(this.sl * .036, Math.max(0, this.kick - .35) * .06); x.h.rotation.x = .55 - Math.min(1, x.s.position.z * 30) * .1; x.q.visible = !!s.sil; }
+        const sl = u > 0 && u < .80 ? 1 : 0; const bk = s.empty ? 1 : 0; this.sl = damp(this.sl || 0, sl && s.wasEmpty ? 1 : bk, 40, dt); x.s.position.z = Math.max(this.sl * .036, Math.max(0, this.kick - .35) * .06); x.h.rotation.x = .55 - Math.min(1, x.s.position.z * 30) * .1; x.q.visible = !!s.sil; x.mi.visible = !!pc.mira; x.ml.visible = !!pc.carregador; x.co.visible = !!pc.coronha; }
       if (c === 'espingarda') { // a esquerda abre e segura os canos; a direita traz os cartuchos
+        x.es.visible = !!pc.estrangulador; x.ca.visible = !!pc.cartucheira;
         const k = u > 0 ? smoothK(0, .12, .86, 1, u) : 0; rx += k * .40; ry += k * .20; rz += k * .10; X -= k * .075; Y += k * .010; Z -= k * .035; const o = smoothK(.10, .22, .80, .90, u); x.b.rotation.x = -o * .62;
         const T = 2.5, ej = Math.max(0, u - .22) * T, out = u > .22 && u < .40; const v = this._v = (this._v || new V3()); if (out) v.set(.02 * ej, .30 * ej - 4.9 * ej * ej * .55, .95 * ej); else if (u > .40) curve([[.40, .17, -.34, .16], [.52, .050, -.035, .135], [.59, .004, .004, .085], [.66, 0, 0, 0], [1, 0, 0, 0]], u, v); else v.set(0, 0, 0);
         x.sh.position.copy(v); x.sh.rotation.x = out ? -ej * 3 : 0; x.sh.visible = u <= 0 ? s.mag > 0 : !(out && ej > .34);

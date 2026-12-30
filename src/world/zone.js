@@ -86,6 +86,8 @@ export class Room {
   mdl(n, x, y, z, ry = 0, o = {}) { (this.mdls = this.mdls || []).push({ n, x, y, z, ry, t: MT[n], ...o }); const d = model(n); if (d && o.solid !== 0) { const s = Array.isArray(o.s) ? o.s : [o.s || 1, o.s || 1, o.s || 1], b = d.b, k = o.k || .92; this.g.push(x, y, z, ry); this.g.solid((b[3] - b[0]) * s[0] * k, (b[4] - b[1]) * s[1] * (o.kh || 1), (b[5] - b[2]) * s[2] * k, 0, b[1] * s[1], 0, 0, { col: o.col, occ: o.occ, bul: o.bul }); this.g.pop(); } return this; }
   // conteúdo jogável
   item(id, k, x, y, z, n) { this.inter.push({ t: 'item', id, k, x, y, z, n }); return this; }
+  // peça de arma pousada num pano, para se ver de longe
+  peca(id, k, x, y, z, ry = 0, w = .24, d = .30) { const g = this.g; g.at(x, y, z, ry + .22, () => { g.mat('velvet', { wscale: .5 }, [.92, .12, .10]).box(w, .005, d, 0, 0, 0, { bev: .002 }); for (const [a, b, c, e] of [[-.32, .1, .5, .016], [.22, -.2, -.35, .013], [.05, .36, 1.4, .012]]) g.box(e, .006, d * .5, a * w, .002, b * d, { bev: .003, ry: c }); }); this.inter.push({ t: 'item', id, k, x, y: y + .007, z, ry }); return this; }
   doc(id, x, y, z, ry = 0) { this.inter.push({ t: 'doc', id, x, y, z, ry }); return this; }
   use(id, x, y, z, label, o = {}) { this.inter.push({ t: 'use', id, x, y, z, label, ...o }); return this; }
   enemy(id, k, x, z, o = {}) { this.spawns.push({ id, k, x, z, ...o }); return this; }

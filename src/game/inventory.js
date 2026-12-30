@@ -1,5 +1,8 @@
 // Mala em grelha, itens-chave, combinação e arca.
 import { ITEMS, recipe } from './items.js';
+import { PECAS } from './arms.js';
+// peça e arma que encaixam uma na outra, por qualquer ordem
+export const monta = (a, b) => PECAS[a]?.a === b ? a : PECAS[b]?.a === a ? b : null;
 export class Inventory {
   constructor(game) { this.game = game; }
   get S() { return this.game.S.inv; }
@@ -16,7 +19,7 @@ export class Inventory {
   remove(i) { const a = this.S.it, j = a.indexOf(i); if (j >= 0) a.splice(j, 1); }
   dropKey(k) { const a = this.S.keys, j = a.indexOf(k); if (j >= 0) a.splice(j, 1); }
   // combina dois itens da mala; devolve texto ou null
-  combine(a, b) { if (a === b) return null; if (a.k === b.k && (ITEMS[a.k].max || 1) > 1 && !recipe(a.k, b.k)) { const t = Math.min(a.n, ITEMS[b.k].max - b.n); if (t <= 0) return null; b.n += t; a.n -= t; if (!a.n) this.remove(a); return 'Agrupado'; } const g = this.game; if ((a.k === 'silenciador' && b.k === 'pistola') || (a.k === 'pistola' && b.k === 'silenciador')) { this.remove(a.k === 'silenciador' ? a : b); g.S.sil = 1; return 'Silenciador montado na pistola'; } if (a.k === 'mun9' && b.k === 'pistola' || a.k === 'cartuchos' && b.k === 'espingarda') return null; const r = recipe(a.k, b.k); if (!r) return null; const A = { ...a }, B = { ...b }; a.n--; b.n--; if (a.n <= 0) this.remove(a); if (b.n <= 0) this.remove(b); const left = this.add(r[2], r[3]); if (left) { this.S.it = this.S.it.filter(i => i.id !== A.id && i.id !== B.id); Object.assign(a, A); Object.assign(b, B); this.S.it.push(a, b); return null; } g.stats.crafts++; return ITEMS[r[2]].n + (r[3] > 1 ? ' ×' + r[3] : ''); }
+  combine(a, b) { if (a === b) return null; if (a.k === b.k && (ITEMS[a.k].max || 1) > 1 && !recipe(a.k, b.k)) { const t = Math.min(a.n, ITEMS[b.k].max - b.n); if (t <= 0) return null; b.n += t; a.n -= t; if (!a.n) this.remove(a); return 'Agrupado'; } const g = this.game; const pc = monta(a.k, b.k); if (pc) { this.remove(a.k === pc ? a : b); if (pc === 'silenciador') g.S.sil = 1; else (g.S.pecas = g.S.pecas || {})[pc] = 1; return `${ITEMS[pc].n}: ${ITEMS[pc].fem ? 'montada' : 'montado'} na ${pc in { cartucheira: 1, estrangulador: 1 } ? 'caçadeira' : 'pistola'}`; } if (a.k === 'mun9' && b.k === 'pistola' || a.k === 'cartuchos' && b.k === 'espingarda') return null; const r = recipe(a.k, b.k); if (!r) return null; const A = { ...a }, B = { ...b }; a.n--; b.n--; if (a.n <= 0) this.remove(a); if (b.n <= 0) this.remove(b); const left = this.add(r[2], r[3]); if (left) { this.S.it = this.S.it.filter(i => i.id !== A.id && i.id !== B.id); Object.assign(a, A); Object.assign(b, B); this.S.it.push(a, b); return null; } g.stats.crafts++; return ITEMS[r[2]].n + (r[3] > 1 ? ' ×' + r[3] : ''); }
   store(i) { this.remove(i); const B = this.S.box, o = B.find(q => q.k === i.k && (ITEMS[i.k].max || 1) > 1); if (o) o.n += i.n; else B.push({ k: i.k, n: i.n }); }
   fetch(j) { const B = this.S.box, o = B[j]; if (!o) return false; const mx = ITEMS[o.k].max || 1, t = Math.min(o.n, mx); const l = this.add(o.k, t); if (l === t) return false; o.n -= t - l; if (o.n <= 0) B.splice(j, 1); return true; }
   grow() { this.S.h = Math.min(8, this.S.h + 1); }

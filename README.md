@@ -35,6 +35,7 @@ Os módulos JavaScript não carregam a partir de `file://`. No GitHub Pages func
 - Criaturas 3D com esqueleto de 56 ossos, animação com cinemática inversa e queda por física. Caçam pelo som.
 - A Ronda, que não morre e passa às onze, e o Barão, um chefe em três fases que só o som abre.
 - Enigmas: rodas, caixa de música, cofre, circuito eléctrico, válvulas, fechadura sonora, gaveta da escola e quadro da torre. As respostas estão no mundo e nos documentos.
+- Peças para as armas, escondidas pelo caminho: mira de ponto vermelho, carregador de doze, coronha de arame, silenciador, cartucheira e estranguladores. Montam-se na mala e vêem-se na arma.
 - Mala metálica em grelha com rotação, combinação e exame em 3D, retrato com cardiograma, arcas, documentos e mapa.
 - Gravação em fita, em três ranhuras, mais uma automática.
 - Quatro níveis de gráficos, resolução dinâmica, sensibilidade, volume e três dificuldades.

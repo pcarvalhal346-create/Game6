@@ -24,6 +24,7 @@ import { StoryInes } from './game/story_ines.js';
 import { Cine } from './game/cine.js';
 import { Studio, worldItem } from './game/icons.js';
 import { ITEMS, DOCS, docsDe, fala } from './game/items.js';
+import { MOD } from './models/weapons.js';
 import { clamp, damp, angDiff } from './util.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); const KEY = 'surdina.'; const mem = {};
@@ -33,10 +34,10 @@ const breathe = () => new Promise(r => { let d = 0; const f = () => { if (!d) { 
 class Game {
   constructor() {
     this.opt = { q: matchMedia('(pointer:coarse)').matches ? 'medio' : 'alto', dyn: 1, grain: 1, mb: 1, cor: 'cinema', bright: 1, sens: 1, inv: 0, assist: 1, bob: 1, vm: .9, vmus: .7, vs: 1, fps: 0 }; try { Object.assign(this.opt, JSON.parse(store.get('opt') || '{}')); } catch { /* opções corrompidas */ } const Q = new URLSearchParams(location.search); if (PRESETS[Q.get('q')]) this.opt.q = Q.get('q');
-    this.stage = document.getElementById('stage'); this.pl3 = new Pipeline(document.getElementById('c'), this.opt.q); this.fx = this.pl3.fx; this.inp = new Input(this.stage, this); this.inp.sens = this.opt.sens; this.inp.invert = !!this.opt.inv; this.inv = new Inventory(this); this.ui = new UI(this); this.story = new Story(this); this.cine = new Cine(this); this.mode = 'boot'; this.enemies = []; this.timers = []; this.time = 0; this.frame = 0; this.S = this.fresh('normal'); this.ui.safe = [0, 0, 0, 0];
+    this.stage = document.getElementById('stage'); this.pl3 = new Pipeline(document.getElementById('c'), this.opt.q); this.fx = this.pl3.fx; this.inp = new Input(this.stage, this); this.inp.sens = this.opt.sens; this.inp.invert = !!this.opt.inv; this.inv = new Inventory(this); this.ui = new UI(this); this.story = new Story(this); this.cine = new Cine(this); this.mode = 'boot'; this.enemies = []; this.timers = []; this.time = 0; this.frame = 0; this.S = this.fresh('normal'); MOD.de = () => ({ ...this.S?.pecas, silenciador: this.S?.sil }); this.ui.safe = [0, 0, 0, 0];
     addEventListener('resize', () => this.resize()); addEventListener('orientationchange', () => setTimeout(() => this.resize(), 250)); this.resize(); document.addEventListener('visibilitychange', () => { if (document.hidden) { if (this.mode === 'play') this.openPause(); AU.ctx?.suspend?.(); } else AU.ctx?.resume?.(); }); const unlock = () => AU.unlock(); for (const e of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(e, unlock, true); document.getElementById('c').addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; const d = document.createElement('div'); d.className = 'panel'; d.innerHTML = '<h2>A placa gráfica desistiu</h2><p>O teu progresso automático está guardado. Recarrega a página e, se voltar a acontecer, escolhe gráficos mais baixos.</p>'; const b = document.createElement('button'); b.textContent = 'Recarregar'; b.onclick = () => location.reload(); d.append(b); this.ui.modal(d); });
   }
-  fresh(d, camp) { return { v: 1, diff: d, camp, zone: 'quinta', p: null, hp: 100, inv: Inventory.fresh(), docs: [], flags: {}, taken: {}, dead: {}, doors: {}, vis: {}, mag: {}, drops: {}, sil: 0, obj: '', time: 0, stats: { shots: 0, hits: 0, kills: 0, dmg: 0, heals: 0, saves: 0, deaths: 0, stuns: 0, crafts: 0 }, w: 'faca', once: {} }; }
+  fresh(d, camp) { return { v: 1, diff: d, camp, zone: 'quinta', p: null, hp: 100, inv: Inventory.fresh(), docs: [], flags: {}, taken: {}, dead: {}, doors: {}, vis: {}, mag: {}, drops: {}, sil: 0, pecas: {}, obj: '', time: 0, stats: { shots: 0, hits: 0, kills: 0, dmg: 0, heals: 0, saves: 0, deaths: 0, stuns: 0, crafts: 0 }, w: 'faca', once: {} }; }
   get diff() { return DIFF[this.S.diff] || DIFF.normal; } get stats() { return this.S.stats; } get room() { return this._room; } get assist() { return this.opt.assist && this.inp.touch; } get busy() { return this.mode !== 'play'; } get nome() { return this.S.camp === 'ines' ? 'Inês' : 'QuimZé'; }
   saveOpt() { store.set('opt', JSON.stringify(this.opt)); } applyVol() { AU.vol.m = this.opt.vm; AU.vol.mus = this.opt.vmus; AU.vol.sfx = this.opt.vs; AU.setVol(); }
   resize() {
