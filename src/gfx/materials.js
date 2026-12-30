@@ -205,7 +205,7 @@ void main(){
   #ifdef SKIN
   col+=vec3(.5,.06,.03)*alb*uFlC*at*sh*max(0.,.35-abs(dot(N,L)-.05))*.9;
   #endif
-  col+=uFlC*at*sh*nl*(dif*(.6+.4*ao)+Fr*sp*ao);}}
+  vec3 fq=uFlC*at*sh*nl*(dif*(.6+.4*ao)+Fr*sp*ao);col+=fq/(1.+.8*max(fq.r,max(fq.g,fq.b)));}}
  #endif
  for(int i=0;i<2;i++){vec3 tl=uPtP[i].xyz-vW;float d2=dot(tl,tl);float rg=uPtP[i].w;if(d2<rg*rg&&uPtC[i].x>0.){float d=sqrt(d2);vec3 L=tl/d;float at=pow(1.-d/rg,2.)/(1.+d2*.35);float nl=max(dot(N,L),0.);float sp=ggx(N,V,L,max(rough,.15),f0,F);vec3 Fr=F0+(1.-F0)*F*.96;col+=uPtC[i]*at*nl*(dif+Fr*sp);}}
  #ifdef DAY
@@ -296,7 +296,7 @@ export function makeMat(name, room, o = {}) {
   const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: u, defines: d, side: o.double ? THREE.DoubleSide : THREE.FrontSide });
   if (o.blend) { m.transparent = true; m.depthWrite = false; m.blending = THREE.CustomBlending; m.blendSrc = THREE.SrcAlphaFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.ZeroFactor; m.blendDstAlpha = THREE.OneFactor; m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2; }
   if (o.cut) m.side = THREE.DoubleSide;
-  if (key) cache.set(key, m);
+  m.name = name; if (key) cache.set(key, m);
   return m;
 }
 export function signMat(tex, room, o = {}) { const m = makeMat('paper', null, o); Object.assign(m.uniforms, room); m.uniforms.tA = { value: tex }; m.uniforms.uMat.value.w = 0; return m; }

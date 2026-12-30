@@ -49,8 +49,8 @@ export class Room {
   window(q) { // janela embutida com caixilho, parapeito e vidro ao luar
     const W = this.wallInfo(q.s); const g = this.g, dp = .34; const wn = W.n;
     this.onWall(q.s, q.a, q.y, 0, () => {
-      g.mat(q.reveal || this.wallMat || 'plaster', {}, [.8, .78, .72]); g.box(.06, q.h, dp, -q.w / 2 - .03, 0, -dp / 2, { bev: 0 }).box(.06, q.h, dp, q.w / 2 + .03, 0, -dp / 2, { bev: 0 }).box(q.w + .12, .06, dp, 0, q.h, -dp / 2, { bev: 0 });
-      g.mat('planks', {}, [.55, .5, .42]).box(q.w + .24, .05, dp + .12, 0, -.05, -dp / 2 + .06);
+      g.mat(q.reveal || this.wallMat || 'plaster', {}, [.8, .78, .72]); g.box(.06, q.h, dp, -q.w / 2 - .034, 0, -dp / 2 - .003, { bev: 0 }).box(.06, q.h, dp, q.w / 2 + .034, 0, -dp / 2 - .003, { bev: 0 }).box(q.w + .13, .06, dp, 0, q.h + .004, -dp / 2 - .003, { bev: 0 }); /* recuado: o reboco e a cantaria de fora não ficam no mesmo plano */
+      g.mat('planks', {}, [.55, .5, .42]).box(q.w + .24, .05, dp + .12, 0, -.054, -dp / 2 + .06);
       const f = .055, z = -dp + .05; g.mat('paintmetal', {}, q.ft || [.5, .5, .45]); g.box(q.w, f, f, 0, 0, z).box(q.w, f, f, 0, q.h - f, z).box(f, q.h, f, -q.w / 2 + f / 2, 0, z).box(f, q.h, f, q.w / 2 - f / 2, 0, z).box(f * .8, q.h, f * .8, 0, 0, z); for (let i = 1; i < 3; i++) g.box(q.w, f * .6, f * .6, 0, q.h * i / 3, z);
       if (q.boards) { g.mat('planks', {}, [.75, .68, .6]); for (let i = 0; i < q.boards; i++) g.box(q.w + .3, .17, .03, 0, .15 + i * (q.h - .2) / q.boards, .03, { rz: (this.rnd() - .5) * .3 }); }
       if (q.bars) { g.mat('rust'); for (let i = 1; i < 6; i++) g.cyl(.012, .012, q.h, -q.w / 2 + q.w * i / 6, 0, z + .12, { seg: 6 }); }

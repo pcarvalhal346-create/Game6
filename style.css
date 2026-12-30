@@ -12,7 +12,7 @@ html,body{height:100%;background:#000;overflow:hidden;overscroll-behavior:none;p
 #hud{position:absolute;inset:0;pointer-events:none;font-family:var(--cond)}
 .act{pointer-events:auto;touch-action:none;cursor:pointer}
 .rb{position:absolute;display:grid;place-items:center;border-radius:50%;width:calc(var(--u)*14);height:calc(var(--u)*14);color:rgba(226,216,192,.86);background:radial-gradient(circle at 50% 38%,rgba(40,36,30,.38),rgba(6,5,4,.55));border:1.2px solid rgba(216,205,180,.26)}
-.rb svg{width:50%;height:50%;fill:currentColor}.rb.dn,.rb.on{background:rgba(196,170,118,.34);border-color:rgba(232,214,170,.8)}
+.rb svg{width:50%;height:50%;fill:currentColor}.rb.dn,.rb.on{background:rgba(74,56,24,.72);border-color:rgba(232,214,170,.95);color:#ffe9b8}.rb.dn svg,.rb.on svg{filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000)}
 .rb.sm{width:calc(var(--u)*11);height:calc(var(--u)*11);background:rgba(8,7,6,.42)}.rb:after{content:"";position:absolute;inset:-6px;border-radius:50%}
 #b-fire{right:calc(var(--sr) + var(--u)*6);bottom:calc(var(--sb) + var(--u)*24);width:calc(var(--u)*22);height:calc(var(--u)*22);border-color:rgba(200,80,58,.55)}
 #b-aim{right:calc(var(--sr) + var(--u)*31);bottom:calc(var(--sb) + var(--u)*34);width:calc(var(--u)*16);height:calc(var(--u)*16)}
