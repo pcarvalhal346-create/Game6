@@ -1,6 +1,6 @@
 // Jogo sem internet. Cada ficheiro fica guardado com a sua marca (sha-256): uma versão nova só troca o que mudou,
 // e nunca se misturam ficheiros de versões diferentes. A lista é escrita por ferramentas/offline.mjs.
-/* lista */ const V = '363e82a895', F = {
+/* lista */ const V = '553d37512a', F = {
   "index.html": ["a1c66da15b4e",6],
   "manifest.json": ["f1b551acd17f",1],
   "style.css": ["0caebce46ae4",41],
@@ -131,7 +131,7 @@
   "assets/mon/zsocorro.txt": ["525124fe89c2",588],
   "assets/mon/zsocorro_a.webp": ["6327b1214d88",370],
   "assets/mon/zsocorro_n.webp": ["dfa7872239cf",265],
-  "assets/som/falas_i.txt": ["508c221f23f4",3373],
+  "assets/som/falas_i.txt": ["2a8a6ff51c4c",3471],
   "assets/som/falas_q.txt": ["9bad473052fc",6847],
   "assets/som/vozes.txt": ["a7f57ab54265",696],
   "assets/tex/ashlar_a.webp": ["c6ca465e82a6",205],
@@ -224,7 +224,7 @@
   "src/game/enemies.js": ["328cf4810484",32],
   "src/game/extras.js": ["86f90cd228de",13],
   "src/game/falas.js": ["064791dfa801",5],
-  "src/game/falas_idx.js": ["6d5422b1851d",11],
+  "src/game/falas_idx.js": ["a14f7920058c",11],
   "src/game/icons.js": ["c11f40f88951",12],
   "src/game/input.js": ["c33fd28e0795",8],
   "src/game/instala.js": ["49cd113584b7",7],
@@ -239,7 +239,7 @@
   "src/game/story.js": ["1ef6d3b81a79",21],
   "src/game/story_casa.js": ["1bd7922d4543",7],
   "src/game/story_cave.js": ["2624c607ab97",20],
-  "src/game/story_ines.js": ["d71c29e8b8ee",29],
+  "src/game/story_ines.js": ["f2ff7ce6084d",30],
   "src/game/story_quartel.js": ["03927c363006",6],
   "src/game/story_vila.js": ["c759b6b5404a",16],
   "src/game/ui.js": ["2c105ac78b6f",37],
@@ -272,7 +272,7 @@
   "src/world/cave.js": ["5d1d816d74bd",19],
   "src/world/draw.js": ["238d40621671",28],
   "src/world/fim.js": ["1275cfe0ac33",4],
-  "src/world/ines.js": ["cdaf84a0529e",13],
+  "src/world/ines.js": ["af1f42cd90ad",13],
   "src/world/mansao.js": ["5158e0a30927",29],
   "src/world/merc.js": ["0e762efa9126",3],
   "src/world/quartel.js": ["76471c24e4bd",17],
