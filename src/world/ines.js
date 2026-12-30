@@ -38,7 +38,7 @@ const PLANO = {
     sala: { quarto1: { safe: 1, name: 'Quarto da Rosa' }, segura: { safe: 0 } },
     portas: { m_seg: { lock: 'i_seg' }, m_q2: { lock: 'chave_servico' }, m_cave: { lock: 'i_cave' }, m_cd: { lock: 'i_desp' } },
     salas: {
-      atrio(r) { r.item('i_at1', 'ligadura', r.x0 + .55, .5, M.Z(690) + .35); morto(r, 'i_a1', 'zumbi', -1.9, M.Z(538), { skin: 5 }); quieto(r, 'i_a2', 1.7, M.Z(560), 2.4, 1); quieto(r, 'i_a3', -1.6, M.Z(452), .4, 3); r.trig('i_t_atrio', r.x0, M.Z(470), r.x1, M.Z(560)); },
+      atrio(r) { r.item('i_at1', 'ligadura', r.x0 + 1.75, .02, M.Z(690) + .35); morto(r, 'i_a1', 'zumbi', -1.9, M.Z(538), { skin: 5 }); quieto(r, 'i_a2', 1.7, M.Z(560), 2.4, 1); quieto(r, 'i_a3', -1.6, M.Z(452), .4, 3); r.trig('i_t_atrio', r.x0, M.Z(470), r.x1, M.Z(560)); },
       salao(r) { r.doc('i_convite', M.X(100), .925, r.z1 - .3, .3); r.item('i_sa1', 'frasco', r.cx + .4, .775, M.Z(438) + .1, 2); quieto(r, 'i_s3', M.X(168), M.Z(404), 1.2, 0); quieto(r, 'i_s4', M.X(110), M.Z(330), -.6, 7); morto(r, 'i_s5', 'zumbi', M.X(176), M.Z(300), { skin: 5 }); },
       escada0(r) { r.trig('i_escada', r.x0, r.z1 - 2.4, r.x1, r.z1); r.trig('i_volta', r.x0, r.z1 - 2.6, r.x1, r.z1); r.use('i_hv', -2.2, 1, r.z1 - 1.9, 'Homem ferido', { rad: 1.6 }); },
       cozinha(r) { morto(r, 'i_rita', 'socorrista', M.X(478), M.Z(356), { ry: 2.6 }); r.item('i_saco', 'saco', M.X(462), .02, M.Z(366)); espera(r, 'i_escada'); r.use('i_ver_rita', M.X(474), .4, M.Z(360), 'Rita', { rad: 1.5 }); r.doc('i_rita', r.cx - .1, .775, M.Z(326), -.3); r.item('i_co1', 'antisseptico', M.X(452) + .4, .92, r.z0 + .3); r.item('i_co2', 'frasco', r.cx + .9, .77, M.Z(316), 1); r.enemy('i_c1', 'zumbi', M.X(510), M.Z(290), { st: 'fake', wake: 'i_saco', skin: 1 }).enemy('i_c2', 'zumbi', M.X(398), M.Z(268), { st: 'fake', wake: 'i_saco', skin: 4 }); },
@@ -52,7 +52,7 @@ const PLANO = {
       },
       quarto2(r) { r.item('i_q2', 'antisseptico', r.x0 + .42, .56, M.Z(614) + 1.3); r.item('i_q3', 'frasco', M.X(704), .8, r.z1 - .62, 1); },
       arquivo(r) { morto(r, 'i_ar1', 'zumbi', M.X(1020), M.Z(536), { skin: 1, ry: 1.2 }); r.item('i_pist', 'pistola', M.X(1008), .03, M.Z(548)); r.item('i_ar2', 'mun9', M.X(1000), .02, M.Z(500), 9); r.doc('i_tratador', M.X(1036) + .15, .768, M.Z(566), .5); r.doc('i_orfeu', M.X(935) + 1, 1.33, r.z1 - .3, .1); },
-      escritorio(r) { r.doc('i_plano', r.cx + .2, .795, M.Z(320) + .1, .1); r.item('i_es1', 'mun9', M.X(1050) - .4, .02, M.Z(262), 8); r.item('i_es2', 'penso', r.cx + .8, .81, M.Z(320) + .15); },
+      escritorio(r) { r.doc('i_plano', r.cx + .2, .795, M.Z(320) + .1, .1); r.item('i_es1', 'mun9', M.X(1050) - .4, .02, M.Z(262), 8); r.item('i_es2', 'penso', r.cx - .3, .81, M.Z(320) - .2); },
       varanda(r) { r.item('i_va1', 'frasco', r.x1 - .6, .02, r.z0 + .5, 1); },
     },
   },

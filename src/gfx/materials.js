@@ -4,7 +4,7 @@ import { MATS, CARDS, useTex } from './textures.js';
 
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const G = {
-  uTime: { value: 0 }, uNoise: { value: null },
+  uTime: { value: 0 }, uReal: { value: 1 }, uNoise: { value: null },
   uSky: { value: V3(.05, .07, .1) }, uFire: { value: 1 },
   uFlP: { value: V3() }, uFlD: { value: V3(0, 0, -1) }, uFlC: { value: V3() }, uFlK: { value: new THREE.Vector2(.80, .97) },
   uShM: { value: new THREE.Matrix4() }, uShT: { value: null }, uShTx: { value: 1 / 1024 },
@@ -52,7 +52,7 @@ const FRAG = /* glsl */`
 precision highp float;precision highp sampler3D;precision highp sampler2DShadow;
 #define PI 3.14159265
 varying vec3 vW;varying vec3 vN;varying vec2 vUv;varying vec2 vLm;varying vec4 vCol;
-uniform sampler2D tA,tN,uNoise;uniform vec4 uMat;uniform float uBump,uEm;uniform vec3 uTint;
+uniform sampler2D tA,tN,uNoise;uniform vec4 uMat;uniform float uBump,uEm,uReal;uniform vec3 uTint;
 uniform float uTime,uFire,uElec,uRain;uniform vec3 uSky,uFlP,uFlD,uFlC,uSunD,uSunC,uVKey;uniform vec2 uFlK;uniform vec4 uFog;
 uniform mat4 uShM;uniform sampler2DShadow uShT;uniform sampler2D uShC;uniform vec4 uShP;uniform float uShTx;uniform vec4 uPtP[2];uniform vec3 uPtC[2];
 #ifdef LM
@@ -234,6 +234,13 @@ void main(){
   vec3 L2=normalize((vec4(.8,.15,-.55,0.)*viewMatrix).xyz);float n2=max(dot(N,L2),0.);sp=ggx(N,V,L2,max(rough,.2),f0,F);col+=uVKey*.35*(dif*n2+F0*sp*n2);
   float ry=(viewMatrix*vec4(R,0.)).y;col+=uVKey*metal*F0*ao*(.05+.30*smoothstep(-.1,.8,ry)+.75*exp(-pow((ry-.12)*(5.-3.*rough),2.)))*(1.-rough*.55);}
  #endif
+ #ifdef REAL
+ {float pu=.5+.5*sin(uTime*2.6+vW.x*3.+vW.z*2.);vec3 re=alb*(.16+.16*pu)+vec3(1.,.86,.62)*pow(1.-nv,2.2)*(.10+.20*pu);
+  #ifdef DAY
+  re*=2.4;
+  #endif
+  col+=re*uReal;} // o que se apanha destaca-se do resto
+ #endif
  #ifdef GLASS
   // vidro com escorridos de chuva, iluminado pelo céu
   vec2 g=vUv*vec2(9.,1.6);g.y+=uTime*(.18+.25*h21(vec2(floor(g.x),1.)))*uRain;float dr=texture2D(uNoise,g*vec2(.11,.09)).g;float st=smoothstep(.55,.72,dr);vec3 sk=uSky*(.55+.9*texture2D(uNoise,vUv*.35+vCol.r).b)*(1.+st*1.4);col=col*.35+sk*uEm*(.6+.4*vUv.y);refl=.0;
@@ -278,7 +285,7 @@ export function makeMat(name, room, o = {}) {
   if (key && cache.has(key)) return cache.get(key);
   const t = o.card ? CARDS[name] : MATS[name]; if (!t) throw new Error('material? ' + name); useTex(t);
   const P = PARAM[name] || {}; const d = { PCSS: Q.pcss, PCSB: Q.pcsb };
-  for (const k of ['LM', 'SHELL', 'WET', 'TRI', 'SKIN', 'CUT', 'DOUBLE', 'EMIS', 'VIEW', 'BLEND', 'GLASS', 'DAY', 'FACEUP', 'MIX', 'SECO']) if (o[k.toLowerCase()]) d[k] = 1;
+  for (const k of ['LM', 'SHELL', 'WET', 'TRI', 'SKIN', 'CUT', 'DOUBLE', 'EMIS', 'VIEW', 'BLEND', 'GLASS', 'DAY', 'FACEUP', 'MIX', 'SECO', 'REAL']) if (o[k.toLowerCase()]) d[k] = 1;
   if (o.wind) d.WIND = o.wind.toFixed(3); if (o.tri) d.UV2 = (o.uv2 || 1).toFixed(2);
   const u = {
     ...G, ...(room || roomUniforms()), tA: { value: t.A }, tN: { value: t.N }, uMat: { value: new THREE.Vector4((o.scale || 1) * (o.tri ? t.scale : 1), o.rough || 1, o.grime ?? P.grime ?? .6, o.metal ?? 1) },

@@ -12,13 +12,13 @@ export const MODEL = {
   ...I, chave_casa: K([.34, .30, .27], 0), chave_corvo: K([.62, .46, .24], 1), chave_lua: K([1.1, 1.12, 1.2], 0), chave_cave: K([.8, .84, .9], 2), chave_armaria: K([1.0, .82, .5], 2), chave_servico: K([.9, .88, .84], 0), chave_torre: K([.24, .22, .21], 1), chave_estudio: K([.95, .86, .66], 2),
   reagente_a: g => I.reagente(g, [.95, .50, .10]), reagente_b: g => I.reagente(g, [.18, .75, .32]), penso: g => { I.ligadura(g); g.mat('plastic', {}, [.34, .15, .05]).cyl(.020, .020, .03, .02, .032, 0, { seg: 16 }); },
 };
-const LAY = { pistola: 'side', espingarda: 'side', silenciador: 'side', mira: 'none', relogio: 'none', carregador: 'side', coronha: 'side', cartucheira: 'side', estrangulador: 'side', alicate: 'flat', papel: 'flat', chave: 'flat', chave_casa: 'flat', chave_corvo: 'flat', chave_lua: 'flat', chave_cave: 'flat', chave_armaria: 'flat', chave_servico: 'flat', chave_torre: 'flat', chave_estudio: 'flat', manivela: 'flat', fusivel: 'none', detector: 'flat' };
+const LAY = { pistola: 'side', espingarda: 'side', silenciador: 'side', mira: 'none', relogio: 'none', carregador: 'side', coronha: 'side', cartucheira: 'side', estrangulador: 'side', alicate: 'flat', papel: 'flat', ficha: 'flat', chave: 'flat', chave_casa: 'flat', chave_corvo: 'flat', chave_lua: 'flat', chave_cave: 'flat', chave_armaria: 'flat', chave_servico: 'flat', chave_torre: 'flat', chave_estudio: 'flat', manivela: 'flat', fusivel: 'none', detector: 'flat' };
 const ms = n => MATS[n]?.scale || 1;
 const cache = {};
 export function itemGeo(k, seed = 5) { const g = new Geo(seed); g.vary = .03; MODEL[k](g); return g; }
 // modelo no mundo: deitado e assente na superfície y=0
-export function worldItem(k, room, day) {
-  const g = new Geo(5); g.vary = .03; const l = LAY[k]; if (l === 'side') g.push(0, 0, 0, 0, 0, Math.PI / 2); else if (l === 'flat') g.push(0, 0, 0, 0, -Math.PI / 2, 0); else g.push(0, 0, 0); MODEL[k](g); g.pop(); let y = 1e9; for (const b of g.bufs.values()) for (let i = 1; i < b.p.length; i += 3) y = Math.min(y, b.p[i]); for (const b of g.bufs.values()) for (let i = 1; i < b.p.length; i += 3) b.p[i] -= y; const m = meshGroup(g, (n, o) => { const { wscale, ...r } = o; return makeMat(n, room.u, { ...r, scale: (wscale || 1) * ms(n), ...(day ? { day: 1 } : {}) }); }, false); void cache; return m;
+export function worldItem(k, room, day, pe) { // pe: pendurado na parede
+  const g = new Geo(5); g.vary = .03; const l = pe ? 'none' : LAY[k]; if (l === 'side') g.push(0, 0, 0, 0, 0, Math.PI / 2); else if (l === 'flat') g.push(0, 0, 0, 0, -Math.PI / 2, 0); else g.push(0, 0, 0); MODEL[k](g); g.pop(); let y = 1e9; for (const b of g.bufs.values()) for (let i = 1; i < b.p.length; i += 3) y = Math.min(y, b.p[i]); for (const b of g.bufs.values()) for (let i = 1; i < b.p.length; i += 3) b.p[i] -= y; const m = meshGroup(g, (n, o) => { const { wscale, ...r } = o; return makeMat(n, room.u, { ...r, scale: (wscale || 1) * ms(n), ...(day ? { day: 1 } : {}), real: 1 }); }, false); void cache; return m;
 }
 export class Studio {
   constructor(pl) {

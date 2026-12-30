@@ -6,7 +6,7 @@ import { clamp } from '../util.js';
 import { ARENAS } from '../world/merc.js';
 const $ = s => document.querySelector(s);
 const VALE = { zumbi: [100, 4], socorrista: [180, 6], mastim: [150, 5], mutante: [2500, 45] }; // pontos, segundos
-export const NOTAS = [[0, 'Sussurro'], [4000, 'Elegia'], [9000, 'Cantata'], [16000, 'Sinfonia']];
+export const NOTAS = [[0, 'Sussurro'], [5000, 'Elegia'], [12000, 'Cantata'], [25000, 'Sinfonia']];
 export const nota = p => NOTAS.filter(q => p >= q[0]).pop()[1];
 export const QUEM = {
   quimze: { n: 'QuimZé', d: 'Caçadeira e mira.', armas: ['pistola', 'espingarda'], pecas: { mira: 1, cartucheira: 1 }, itens: [['mun9', 42], ['cartuchos', 14], ['penso', 1], ['ligadura', 2], ['incendiaria', 2]], mag: { pistola: 7, espingarda: 2 } },
@@ -32,7 +32,7 @@ export class StoryMerc {
   mais(s, t) { this.t = Math.min(300, this.t + s); this.salta(`+${s} s`, t, 'tm'); }
   salta(a, b, c = '') { const e = document.createElement('div'); e.className = c; e.innerHTML = `<b>${a}</b>${b ? `<small>${b}</small>` : ''}`; const L = $('#mercl'); L.append(e); while (L.children.length > 4) L.firstChild.remove(); setTimeout(() => e.remove(), 1500); }
   morreu(e, zona, w) { // chamado por cada criatura que cai
-    if (this.fim) return; const [p, s] = VALE[e.kind] || VALE.zumbi; this.comb = this.ct > 0 ? this.comb + 1 : 1; this.ct = 9; this.cmax = Math.max(this.cmax, this.comb); this.n++; this.cont[e.kind]++; const cab = zona === 'head', fa = w === 'faca'; let v = p * (1 + Math.min(this.comb - 1, 20) * .1) * (fa ? 1.6 : cab ? 1.4 : 1); v = Math.round(v / 10) * 10; this.pts += v; const sg = Math.max(1, Math.round((s + (fa ? 4 : cab ? 2 : 0)) * (e.kind === 'mutante' ? 1 : clamp(1.05 - this.vivo / 420, .2, 1)))); /* o tempo ganho vai encolhendo */ this.t = Math.min(300, this.t + sg); this.salta('+' + v, `${fa ? 'Faca · ' : cab ? 'Cabeça · ' : ''}+${sg} s`); this.mort.push(e); if (this.comb === 10) this.say('Dez seguidos. Venham mais.', 2);
+    if (this.fim) return; const [p, s] = VALE[e.kind] || VALE.zumbi; this.comb = this.ct > 0 ? this.comb + 1 : 1; this.ct = 9; this.cmax = Math.max(this.cmax, this.comb); this.n++; this.cont[e.kind]++; const cab = zona === 'head', fa = w === 'faca'; let v = p * (1 + Math.min(this.comb - 1, 10) * .1) * (fa ? 1.6 : cab ? 1.4 : 1); v = Math.round(v / 10) * 10; this.pts += v; const sg = Math.max(1, Math.round((s + (fa ? 4 : cab ? 2 : 0)) * (e.kind === 'mutante' ? 1 : clamp(1.05 - this.vivo / 300, .08, 1)))); /* o tempo ganho vai encolhendo */ this.t = Math.min(300, this.t + sg); this.salta('+' + v, `${fa ? 'Faca · ' : cab ? 'Cabeça · ' : ''}+${sg} s`); this.mort.push(e); if (this.comb === 10) this.say('Dez seguidos. Venham mais.', 2);
     const g = this.g, r = Math.random(), poucas = g.inv.count('mun9') < 20; if (e.kind === 'mutante') { g.drop('kit', e.x + .5, e.z, 1); g.drop('mun9', e.x - .4, e.z, 20); if (g.inv.has('espingarda')) g.drop('cartuchos', e.x, e.z + .5, 6); } else if (r < (poucas ? .66 : .34)) g.drop('mun9', e.x, e.z, 7 + Math.random() * 6 | 0); else if (r < (poucas ? .80 : .48) && g.inv.has('espingarda')) g.drop('cartuchos', e.x, e.z, 2 + Math.random() * 2 | 0); else if (r > .93) g.drop(g.pl.hp < 50 ? 'penso' : 'ligadura', e.x, e.z, 1); else if (r > .90) g.drop('incendiaria', e.x, e.z, 1);
   }
   nasce(k) { // longe e fora de vista, mas com caminho até cá

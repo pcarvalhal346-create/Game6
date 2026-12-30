@@ -23,7 +23,7 @@ export class Cine {
   key(i, p, c, r = 7) { G.uPtP.value[i].set(p[0], p[1], p[2], r); this.run.K[i] = c; } // luz principal (0) e recorte (1)
   snd(n, o) { AU.play(n, o); }
   async play(id, o = {}) {
-    const g = this.g, ui = g.ui, Z = g.zone; if (this.run || !SCENES[id]) return; const run = this.run = { id, o, A: [], K: [], t: 0, T: 0, i: -1, F: [], busy: 1, done: null }; g.mode = 'cine'; g.inp.on(false); ui.show(false); ui.clearSubs(); ui.boss(null); g.pl.aim = false; g.pl.arms.g.visible = false; this.lp = G.uFlC.value.clone(); ui.q.place.classList.remove('on');
+    const g = this.g, ui = g.ui, Z = g.zone; if (this.run || !SCENES[id]) return; g.sinais?.cala(); const run = this.run = { id, o, A: [], K: [], t: 0, T: 0, i: -1, F: [], busy: 1, done: null }; g.mode = 'cine'; g.inp.on(false); ui.show(false); ui.clearSubs(); ui.boss(null); g.pl.aim = false; g.pl.arms.g.visible = false; this.lp = G.uFlC.value.clone(); ui.q.place.classList.remove('on');
     const fin = new Promise(r => { run.done = r; }); await ui.fade(true, o.fast ? 180 : 420); g.stage.classList.add('cine');
     try {
       const need = SCENES[id].need || ['quimze']; await loadMonsters(need, g.pl3.q.tex < 700 ? .5 : 1, true); run.s = SCENES[id](this, o); for (const e of g.enemies) e.a.root.visible = false; if (g.enx) g.enx.a.root.visible = false; this.next(); this.frame(0); const cam = this.cam; try { await Promise.race([g.pl3.r.compileAsync(Z.scene, cam), new Promise(r => setTimeout(r, 5000))]); } catch { /* compila ao desenhar */ }
