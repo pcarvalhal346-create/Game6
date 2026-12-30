@@ -3,7 +3,7 @@
 import { AU } from './audio.js';
 
 const BOT = { 0: 'use', 1: 'crouch', 2: 'reload', 3: 'weapon', 4: 'knife', 5: 'detector', 6: 'aimhold', 7: 'fire', 8: 'bag', 9: 'pause', 12: 'light', 13: 'map', 14: 'heal', 15: 'weapon' };
-const VOLTA = /^(Voltar|Fechar|Sair|Continuar|Feito|Ficar|Cancelar|Percebi)$/, NOME = { a: 'A', x: '✕' };
+const VOLTA = /^(Voltar|Fechar|Sair|Continuar|Feito|Ficar|Cancelar|Percebi|Afastar)$/, NOME = { a: 'A', x: '✕' };
 const zona = (x, y, m = .15) => { const l = Math.hypot(x, y); if (l < m) return [0, 0, 0]; const k = Math.min(1, (l - m) / (.96 - m)); return [x / l * k, y / l * k, k]; };
 let tic = null; // iPhone: o interruptor do sistema dá um toque curto quando muda de lado
 const toque = () => { if (tic === null) { tic = 0; const i = document.createElement('input'); i.type = 'checkbox'; if ('switch' in i) { i.setAttribute('switch', ''); const l = document.createElement('label'); l.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0;pointer-events:none'; l.setAttribute('aria-hidden', 'true'); i.tabIndex = -1; l.append(i); document.body.append(l); tic = l; } } tic && tic.click(); };
@@ -12,13 +12,13 @@ export class Comando {
   constructor(g) {
     this.g = g; this.b = []; this.x = 0; this.y = 0; this.on = 0; this.corre = 0; this.rep = 0; this.vt = 0; const c = this.cur = document.createElement('div'); c.id = 'cursor'; g.stage.append(c);
     addEventListener('gamepadconnected', e => { this.i = e.gamepad.index; g.ui.toast('Comando ligado', null, g.mode === 'play' ? this.nome(e.gamepad) : ''); }); addEventListener('gamepaddisconnected', () => { this.larga(); if (g.mode === 'play') g.openPause(); g.ui.toast('Comando desligado'); });
-    for (const e of ['touchstart', 'mousedown', 'keydown']) addEventListener(e, q => { if (q.isTrusted && this.on) this.mostra(0); }, true);
+    addEventListener('keydown', e => this.tecla(e)); for (const e of ['touchstart', 'mousedown', 'keydown']) addEventListener(e, q => { if (q.isTrusted && this.on) this.mostra(0); }, true);
   }
   nome(p) { return /xbox/i.test(p.id) ? 'Xbox' : /dual|054c|playstation/i.test(p.id) ? 'PlayStation' : ''; }
   get letra() { const p = this.pad(); return p && this.nome(p) === 'PlayStation' ? NOME.x : NOME.a; }
   pad() { if (this.nega) return null; let L; try { L = navigator.getGamepads?.() || []; } catch { this.nega = 1; return null; } // dentro de outra página o navegador pode recusar
     const a = L[this.i]; if (a?.connected) return a; for (const q of L) if (q?.connected && (q.mapping === 'standard' || q.buttons.length > 11)) { this.i = q.index; return q; } return null; }
-  mostra(v) { if (this.on === v) return; this.on = v; this.g.stage.classList.toggle('comando', !!v); if (v) { const b = document.querySelector('#use b'); if (b) b.textContent = this.letra; } }
+  mostra(v) { if (this.on === v) return; this.on = v; this.g.stage.classList.toggle('comando', !!v); this.g.inp.letra(v ? this.letra : ''); }
   larga() { const inp = this.g.inp; for (const k of Object.values(BOT)) inp.release(k); inp.pad = null; this.b = []; this.corre = 0; this.cap = null; this.mostra(0); }
   // --- a cada quadro, em qualquer ecrã
   tick(dt) {
@@ -44,9 +44,17 @@ export class Comando {
     if (Math.abs(ly) > .2) { let e = this.sob(); while (e && e !== g.stage && !(e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; if (e && e !== g.stage) e.scrollTop += ly * dt * 620; }
     this.rep -= dt; const d = [B[15] - B[14], B[13] - B[12]]; if (d[0] || d[1]) { if (edge(12) || edge(13) || edge(14) || edge(15) || this.rep <= 0) { this.rep = edge(12) || edge(13) || edge(14) || edge(15) ? .38 : .13; this.pula(d); } }
     if (edge(0)) { this.cap = this.sob(); this.manda('pointerdown'); this.cur.classList.add('dn'); } if (solta(0) && this.cap) { const c = this.cap; this.manda('pointerup'); this.cap = null; this.cur.classList.remove('dn'); const s = this.sob(); if (s && (s === c || c.contains(s) || s.contains(c)) && c.isConnected) this.manda('click', s === c || s.contains(c) ? c : s); }
-    if (edge(1) || edge(9) && g.mode === 'pause') { const b = [...T.querySelectorAll('button')].filter(e => e.offsetParent !== null && !e.disabled && VOLTA.test(e.textContent.trim())).pop(); if (b) b.click(); else if (g.ui.hasModal) g.ui.mod.onclick?.({ target: g.ui.mod }); else if (g.mode === 'pause' && ['menu', 'inv'].includes(g.why)) g.resume(); }
+    if (edge(1) || edge(9) && g.mode === 'pause') this.volta();
     if (edge(8) && g.mode === 'pause' && g.why === 'inv' && !g.ui.hasModal) g.resume();
     if (g.ui.open === 'inv' && !g.ui.hasModal && (edge(4) || edge(5))) { const t = [...T.querySelectorAll('.tabs button:not(.x)')], i = t.findIndex(e => e.classList.contains('on')); t[(i + (edge(5) ? 1 : t.length - 1)) % t.length]?.click(); }
+  }
+  volta() { const g = this.g, b = [...this.topo().querySelectorAll('button')].filter(e => e.offsetParent !== null && !e.disabled && VOLTA.test(e.textContent.trim())).pop(); if (b) b.click(); else if (g.ui.hasModal) g.ui.mod.onclick?.({ target: g.ui.mod }); else if (g.mode === 'pause' && ['menu', 'inv'].includes(g.why)) g.resume(); }
+  // teclado fora do jogo: Esc volta atrás, Tab, I e M abrem e fecham a mala e o mapa, as setas saltam de botão em botão
+  tecla(e) {
+    const g = this.g, u = g.ui, c = e.code; if (e.repeat && !c.startsWith('Arrow') || !['pause', 'menu', 'over', 'end'].includes(g.mode)) return; const mala = g.mode === 'pause' && g.why === 'inv' && !u.hasModal; const D = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[c];
+    if (D) { if (e.target.type === 'range' && D[0]) return; e.preventDefault(); const L = this.alvos().filter(o => o.e.matches('button,input')), f = document.activeElement, a = L.find(o => o.e === f) || L.find(o => o.e.classList.contains('on')); if (!a) { L[0]?.e.focus(); return; } let m = null, mv = 1e9; for (const o of L) { const x = o.x - a.x, y = o.y - a.y, p = x * D[0] + y * D[1], l = Math.abs(x * D[1]) + Math.abs(y * D[0]); if (p < 6) continue; const v = p + l * 2.2; if (v < mv) { mv = v; m = o; } } if (m) { m.e.focus(); m.e.scrollIntoView?.({ block: 'nearest' }); } return; }
+    if (c === 'Escape' || c === 'KeyP' && g.why === 'menu' && !u.hasModal || c === 'KeyE' && g.why === 'doc') { if (g.mode === 'pause' || u.hasModal || g.montra) { e.preventDefault(); this.volta(); } return; }
+    if (!mala) return; if (c === 'Tab' || c === 'KeyI') { e.preventDefault(); g.resume(); } else if (c === 'KeyM') { if (u.tab === 'mapa') g.resume(); else [...u.scr.querySelectorAll('.tabs button')].find(b => b.textContent.trim() === 'Mapa')?.click(); } else if (c === 'KeyR') [...u.scr.querySelectorAll('.acts button')].find(b => b.textContent.trim() === 'Rodar')?.click();
   }
   pula([dx, dy]) {
     const L = this.alvos(), s = this.sob(); if (dx && s?.type === 'range') { s.value = +s.value + dx * (s.max - s.min) / 16; s.dispatchEvent(new Event('input', { bubbles: true })); return; } let m = null, mv = 1e9;

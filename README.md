@@ -33,11 +33,13 @@ As gravações feitas no Safari não passam para o ícone. Quando há versão no
 | Correr | empurrar até ao limite | Shift |
 | Olhar | lado direito do ecrã | rato |
 | Disparar / apontar | botão grande / mira | botão esquerdo / direito |
-| Interagir | botão que aparece ao pé do objecto | E |
-| Recarregar, trocar, faca | botões | R, Q, V |
+| Interagir | botão que aparece ao pé do objecto | E ou Espaço |
+| Recarregar, trocar, faca | botões | R, Q ou a roda do rato, V |
 | Agachar | botão | C |
 | Lanterna, detector, curar | botões no topo | F, G, H |
-| Mala, mapa | botões no topo | Tab, M |
+| Mala, mapa, pausa | botões no topo | Tab, M, P ou Esc |
+
+No PC os botões de toque desaparecem assim que se usa o rato ou o teclado. Nos menus, as setas e Enter escolhem e Esc volta atrás. Em Opções há ecrã inteiro e gráficos Alto e Ultra.
 
 Com comando: manípulo esquerdo anda e, carregado, corre; gatilhos apontam e disparam; A usa, B agacha, X recarrega, Y troca de arma; LB faca, RB detector; cruz para lanterna, mapa e curar; View abre a mala e Menu faz pausa.
 
