@@ -19,13 +19,14 @@ export const KIND = {
 };
 // variações baratas de cor: [camisa, calças, cabelo]
 const COR = [[[1, 1, 1], [1, 1, 1], [1, 1, 1]], [[1.25, .86, .72], [.80, .84, 1.0], [.6, .5, .4]], [[.78, .96, .84], [1.15, 1.0, .82], [1.5, 1.45, 1.4]]];
+export const HEROI = { k: 'quimze' }; // quem se joga: mãos, retrato e corpo
 export const skinFile = (k, s = 0) => KIND[k].f[s % KIND[k].f.length];
 const CACHE = {}, TEX = {};
 const img = (u, sc) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { if (sc >= 1) return ok(i); const c = document.createElement('canvas'); c.width = Math.round(i.width * sc); c.height = Math.round(i.height * sc); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(c); }; i.onerror = () => no(new Error('imagem ' + u)); i.src = u; });
 const tex = i => { const t = new THREE.Texture(i); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t; };
 const BASEURL = new URL('../../assets/mon/', import.meta.url);
 export async function loadMonsters(kinds, q = 1, keep) { // 'tipo' ou 'tipo:pele'; descarrega só o que a zona usa e liberta o resto
-  const want = new Set(['quimze']); for (const k of kinds) { const [n, s] = k.split(':'); if (!KIND[n]) continue; if (s === undefined) KIND[n].f.forEach(f => want.add(f)); else want.add(skinFile(n, +s)); }
+  const want = new Set([HEROI.k]); for (const k of kinds) { const [n, s] = k.split(':'); if (!KIND[n]) continue; if (s === undefined) KIND[n].f.forEach(f => want.add(f)); else want.add(skinFile(n, +s)); }
   if (!keep) for (const k in TEX) if (!want.has(k)) { TEX[k].A.dispose(); TEX[k].N.dispose(); delete TEX[k]; delete MATS['mon_' + k]; }
   await Promise.all([...want].flatMap(f => [CACHE[f] ? 0 : modelo(new URL(f, BASEURL)).then(b => { CACHE[f] = parse(b); }), TEX[f] ? 0 : Promise.all([img(new URL(f + '_a.webp', BASEURL), q), img(new URL(f + '_n.webp', BASEURL), q)]).then(([a, n]) => { TEX[f] = { A: tex(a), N: tex(n), scale: 1 }; MATS['mon_' + f] = TEX[f]; })]));
 }

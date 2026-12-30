@@ -28,8 +28,9 @@ Os módulos JavaScript não carregam a partir de `file://`. No GitHub Pages func
 
 ## O que tem
 
+- Duas campanhas. A do QuimZé, três noites depois, com armas. A da Inês, na própria noite, com uma pistola quase vazia, portas que se ouvem antes de abrir e uma febre a contar. Cada uma tem as suas gravações e o seu final.
 - A quinta e a mansão completas, desenhadas a partir das plantas: estrada, pátio, estábulo, casa do caseiro, jardins, estufa, dois pisos da casa, cave, canil e túnel. De dia, de noite e ao amanhecer.
-- Dez cenas cinematográficas, algumas pelas câmaras de vigilância, e dois finais.
+- Dezanove cenas cinematográficas, algumas pelas câmaras de vigilância.
 - Criaturas 3D com esqueleto de 56 ossos, animação com cinemática inversa e queda por física. Caçam pelo som.
 - A Ronda, que não morre e passa às onze, e o Barão, um chefe em três fases que só o som abre.
 - Enigmas: rodas, caixa de música, cofre, circuito eléctrico, válvulas e fechadura sonora. As respostas estão no mundo e nos documentos.

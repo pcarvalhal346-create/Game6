@@ -11,6 +11,7 @@ export const ITEMS = {
   polvora_a: { n: 'Pólvora fina', w: 1, h: 1, max: 1, t: 'mat', d: 'Rótulo amarelo. Duas doses fazem munições 9 mm; com pólvora grossa, cartuchos.' },
   polvora_b: { n: 'Pólvora grossa', w: 1, h: 1, max: 1, t: 'mat', d: 'Rótulo branco. Com pólvora fina faz cartuchos; duas doses fazem uma garrafa incendiária.' },
   incendiaria: { n: 'Garrafa incendiária', w: 1, h: 2, max: 2, t: 'arma', d: 'Gasolina, sabão e um trapo. O vírus não gosta de calor. Quem o tem, também não.' },
+  frasco: { n: 'Frasco de soro', w: 1, h: 1, max: 3, t: 'arma', d: 'Vidro fino, soro fisiológico. Atirado para longe, parte-se com estrondo. Eles vão ver o que foi, e tu vais para o outro lado.' },
   silenciador: { n: 'Silenciador', w: 2, h: 1, t: 'peca', d: 'Rosca no cano da pistola. Contra quem caça pelo ouvido, vale mais do que balas.' },
   bolsa: { n: 'Bolsa de couro', key: 1, d: 'Mais uma fila na mala.' },
   // chave / equipamento
@@ -24,6 +25,11 @@ export const ITEMS = {
   fusivel: { n: 'Fusível de porcelana', key: 1, d: 'Sessenta amperes. O quadro do gerador tem um lugar vazio deste tamanho.' },
   reagente_a: { n: 'Reagente A', key: 1, d: 'Extracto âmbar de surdina-branca, a flor da estufa. Falta-lhe a outra metade.' },
   reagente_b: { n: 'Reagente B', key: 1, d: 'Soro verde. A etiqueta diz: «Ensaio 1. Rosa S., 1971.» É o nome da minha mãe.' },
+  saco: { n: 'Saco de socorro', key: 1, d: 'Compressas, garrote, tesoura. É da Rita. Ela nunca o larga.' },
+  insulina: { n: 'Insulina', key: 1, d: 'Um frasco e uma seringa. O Amílcar conta as horas do outro lado da porta.' },
+  chave_servico: { n: 'Chave de serviço', key: 1, d: 'Chave de criado: abre os quartos e mais nada. Passou por baixo de uma porta.' },
+  lencois: { n: 'Lençóis atados', key: 1, d: 'Três lençóis de linho e nós de bombeira. Aguentam uma pessoa.' },
+  manivela: { n: 'Manivela do estore', key: 1, d: 'Ferro com cabo de madeira. Encaixa no estore que fecha o túnel, do lado da mata.' },
   soro: { n: 'Soro da Rosa', key: 1, d: 'Âmbar mais verde dá azul. A cura do Eco. Uma dose, uma pessoa.' },
 };
 export const RECIPES = [['ligadura', 'antisseptico', 'penso', 1], ['polvora_a', 'polvora_a', 'mun9', 15], ['polvora_a', 'polvora_b', 'cartuchos', 5], ['polvora_b', 'polvora_b', 'incendiaria', 1], ['reagente_a', 'reagente_b', 'soro', 1]];
@@ -58,4 +64,21 @@ export const DOCS = {
   valv: ['Tabela de pressões', `<p>Valores de serviço dos colectores:</p><p class=big>A = 4 &nbsp; B = 6 &nbsp; C = 4</p><p>Atenção: cada volante mexe em <b>dois</b> manómetros. O vermelho empurra A e B. O azul, B e C. O amarelo, C e A.</p>`],
   preso: ['Riscado na parede da cela', `<p>O Barão só pára com os <b>três altifalantes de bronze</b>. O doutor usava-os para o chamar à ração. Dói-lhe tanto que se deita e fica de peito aberto.</p><p>Tem de estar <b>perto</b> deles. Longe, só o irrita.</p><p>Eu era o tratador. A doutora fechou-me aqui para ver quanto tempo levava.</p>`],
   ines2: ['Diário da Inês', `<p>Domingo. Morderam-me. Fechei-me nesta cela. Os outros aguentaram três horas.</p><p>Segunda. A Leal vem tirar-me sangue e toma notas. Diz que sou «a mais nova dos dois».</p><p>Às onze, ele pára à minha porta. O homem da escada, ou o que sobra. Não tenta entrar. <b>Fica só a ouvir-me respirar.</b></p><p>Escrevi os nomes de todos os que reconheci. Cheguei aos duzentos e doze. Alguém tem de os saber.</p><p>Do canil sai um túnel. Vai dar à mata, ao pé da estrada.</p>`],
+  // --- campanha da Inês
+  i_rita: ['Bloco da Rita', `<p>Turno com a Inês. Era o irmão, mas ele tinha um baptizado. Ela diz que não faz mal. Ela diz sempre que não faz mal.</p><p>02:53. Fui à frente com o saco. A cozinha tem luz e cheira a comida.</p><p>02:55. Está aqui um senhor sentado à mesa, muito direito. Perguntei-lhe se foi ele que ligou. <b>Só virou a cabeça quando pousei o saco.</b></p>`],
+  i_convite: ['Convite', `<p class=st>FUNDAÇÃO VILHENA E LABORATÓRIOS ORFEU</p><p>Convidam a população de Valdrava para o <b>rastreio auditivo gratuito</b>, sábado, 14 de Novembro, das seis às dez da noite.</p><p>Haverá jantar, baile e água da nascente. Tragam os avós.</p><p><i>No verso, com letra de criança:</i> a minha avó ouviu-me a pensar.</p>`],
+  i_enf: ['Regra da enfermaria', `<p>O armário dos remédios fica na casa de banho do primeiro andar e está fechado a código, por causa do que aconteceu com o Sr. Lino.</p><p>Quem se esquecer do código, que olhe para os relógios. O senhor doutor parou-os todos <b>à hora em que a Rosa saiu daqui</b>, em 71, e nunca mais deixou dar-lhes corda.</p><p>Quatro algarismos, com o zero.</p>`],
+  i_diario: ['Agenda de uma hóspede', `<p>18:40. Bebi o copo. Sabe a moeda.</p><p>20:15. Oiço o meu marido mastigar no andar de baixo.</p><p>21:30. Oiço o sangue dele. É bonito, é como mar.</p><p>22:50. A bandeja caiu e doeu-me nos dentes. Fomos todos ver quem foi.</p><p>Se eu ficar <b>muito quieta</b> não dói. Vamos ficar todos muito quietos no corredor.</p>`],
+  i_tratador: ['Caderno do tratador', `<p>O Barão não vê nada, mas <b>dorme com os ouvidos</b>. Entre as quatro e as cinco dorme bem. Quem tiver de passar no canil, passa agachado e larga as botas à porta.</p><p>Do lado de dentro há uma consola a pilhas para eu poder sair. É a mesma nota de sempre: <b>sol grave, 196 hertz</b>, e a onda virada do avesso, <b>180 graus</b>.</p><p>O doutor diz que é uma cantiga de embalar. Eu cá não dormia com aquilo.</p>`],
+  i_orfeu: ['Fax da Dra. Leal', `<p class=st>14-11-98, 23:52</p><p>O Vilhena já não é interlocutor. Fechou-me na cave antes de cair. Tenho o telefone interno, a estirpe e tempo.</p><p>Vou mandar vir <b>a mais nova dos dois</b>. Trabalha numa ambulância. Vem sozinha, vem depressa e pelo próprio pé.</p><p>Se a imunidade da Rosa passou para os filhos, amanhã temos produto. Se não passou, temos mais um doente.</p>`],
+  i_plano: ['Planta do túnel', `<p>Túnel de serviço do canil, 1887, alargado em 1974.</p><p>Entrada <b>pela mata, atrás do muro do estábulo</b>. O estore blindado só sobe à mão: a <b>manivela está pendurada no estábulo</b>, que é onde o Osvaldo arruma tudo.</p><p><i>A tinta permanente, noutra letra:</i> se a escada estiver fechada, é por aqui que se tira gente.</p>`],
+  i_tunel: ['Bilhete no túnel', `<p>Aos rapazes da carga:</p><p>O cão está ferrado. <b>Não corram, não falem, não deixem cair nada.</b> O Tomé deixou cair uma chave inglesa e agora somos três.</p><p>A porta para a cave é a do meio. A consola está mesmo ao lado.</p>`],
+  i_celas: ['Registo das celas', `<p>Cela 1: homem, 61. Deixou de dizer o nome às <b>2 h 10</b>.</p><p>Cela 2: mulher, 34. <b>2 h 40</b>. Cantou até ao fim.</p><p>Cela 3: livre. <b>Reservada para a Salgueiro.</b></p><p>Sem corrente, a porta das celas não abre. Eles pedem água pela grade e falam com muita educação. <b>Falam sempre até ao fim.</b> Não dar a mão a ninguém.</p><p class=as>M. L.</p>`],
+  i_saida: ['Requisição de transporte', `<p>Elevador do canil, segunda-feira, 06:00. Uma mala refrigerada, uma passageira.</p><p>Condições: <b>corrente no gerador</b> e <b>pressão nos três colectores</b>. Sem as duas coisas, a porta do canil não abre e o elevador não sobe.</p><p>Não há plano B. Nunca houve ninguém nesta casa capaz de o estragar.</p><p class=as>M. L.</p>`],
 };
+// cada campanha tem os seus ficheiros e olha para as mesmas coisas de outra maneira
+const DA_INES = ['socorro', 'ines1', 'ines2'];
+export const docsDe = camp => Object.keys(DOCS).filter(k => camp === 'ines' ? k.startsWith('i_') || DA_INES.includes(k) : !k.startsWith('i_'));
+const VOZ = { ines: { pistola: 'Era de um segurança da Orfeu. Sete balas. Aprendi a tirá-las de pessoas, não a pô-las lá.', fusivel: 'Sessenta amperes. Sem isto, nada naquela cave volta a abrir.', chave_lua: 'Prata velha, com uma lua cheia. Estava na caixa que toca a cantiga da mãe.', incendiaria: 'Gasolina, sabão e um trapo. Não gosto de queimaduras. Eles também não.' } };
+const BASE = Object.fromEntries(Object.entries(ITEMS).map(([k, v]) => [k, v.d]));
+export const fala = camp => { for (const k in ITEMS) ITEMS[k].d = VOZ[camp]?.[k] || BASE[k]; };

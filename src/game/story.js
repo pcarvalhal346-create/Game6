@@ -19,7 +19,11 @@ export const keyOf = l => LOCK_ITEM[l] || l;
 const QZ = 'QuimZé:', IN = 'Inês:', DL = 'Dra. Leal:';
 
 export class Story {
-  constructor(game) { this.g = game; }
+  constructor(game) { this.g = game; this.tips = TIPS; this.trancas = LOCKMSG; this.inicio = 'quinta'; }
+  // o que cada campanha pode mudar
+  prepara() { } porta() { return false; } rotulo() { return null; } fica() { return false; }
+  final() { const s = this.g.S.flags.ines_salva; return s ? ['Os nomes', 'O QuimZé e a Inês leram os duzentos e doze nomes na rádio local, a uma hora a que ninguém ouve. Demorou onze minutos. A Orfeu desmentiu tudo antes de eles acabarem.'] : ['Por cantar', 'Os jornais falaram numa fuga de gás e em nome nenhum. O QuimZé guarda a lista da irmã no bolso do casaco. No fim, com outra letra, há mais um nome.']; }
+  fins() { return ['Ouviram-te.', 'Duzentos e treze.', 'Às onze, a Ronda passa por ti.']; }
   obj(t) { const g = this.g; if (g.S.obj === t) return; g.S.obj = t; g.ui.toast('Objectivo', null, t); }
   say(t, s = 2.8, who) { this.g.ui.sub(t, s, who); }
   // --- ao preparar uma zona (antes de se ver)

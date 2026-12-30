@@ -13,6 +13,7 @@ export const GUNS = {
   espingarda: { mag: 2, ammo: 'cartuchos', dmg: 15, pel: 9, cd: .42, rel: 2.5, spread: [.060, .042], noise: 32, kick: .085, hip: [.112, -.128, -.285, .02, .055, 0], ads: [0, -.0715, -.304, .045, 0, 0], fov: 54 },
   faca: { dmg: 24, cd: .62, noise: 3, hip: [.15, -.155, -.34, 0, 0, 0], ads: [.13, -.14, -.33, 0, 0, 0], fov: 62 },
   incendiaria: { cd: .9, noise: 6, hip: [.15, -.15, -.33, 0, 0, 0], ads: [.13, -.12, -.33, 0, 0, 0], fov: 60 },
+  frasco: { cd: .9, noise: 2, hip: [.15, -.15, -.33, 0, 0, 0], ads: [.13, -.12, -.33, 0, 0, 0], fov: 60 },
 };
 
 // ombro e sentido do cotovelo, em metros, no espaço da câmara
@@ -37,6 +38,7 @@ const MOVES = {
   reves: { P: [[0, ...KNIFE], [.19, -.060, -.105, -.315], [.37, .040, -.105, -.405], [.53, .185, -.150, -.375], [.66, .215, -.190, -.335], [1, ...KNIFE]], B: [[0, ...KB], [.19, -.72, .66, -.18], [.37, -.18, .46, -.87], [.53, .52, .22, -.82], [.66, .46, .40, -.78], [1, ...KB]] },
   lanca: { P: [[0, .150, -.170, -.330], [.26, .215, -.020, -.200], [.36, .190, .005, -.290], [.47, .120, -.045, -.455], [.62, .080, -.200, -.400], [.78, .130, -.360, -.300], [1, .150, -.170, -.330]], B: [[0, .05, .97, -.20], [.26, .10, .82, .56], [.36, .08, .92, .10], [.47, .0, .62, -.78], [.62, -.10, .30, -.95], [.78, 0, .9, -.4], [1, .05, .97, -.20]] },
 };
+export const ATIRA = new Set(['incendiaria', 'frasco']); // o que se atira à mão
 const smoothK = (a, b, c, d, x) => smooth(a, b, x) * (1 - smooth(c, d, x));
 
 export class Arms {
@@ -48,7 +50,7 @@ export class Arms {
     { const r = new THREE.Group(), P = W.pistola(1), x = this.w.pistola = { r }; x.f = mesh(P.f, r); x.s = mesh(P.s, r); x.h = mesh(P.h, r); x.m = mesh(P.m, r); x.q = mesh(P.q, r); x.R = hand(r, 'R'); x.L = hand(r, 'sup'); x.M = hand(r, 'mag'); }
     { const r = new THREE.Group(), P = W.espingarda(), x = this.w.espingarda = { r }; x.f = mesh(P.f, r); x.b = new THREE.Group(); x.b.position.set(0, .008, -.052); r.add(x.b); const off = new THREE.Group(); off.position.set(0, -.008, .052); x.b.add(off); mesh(P.b, off); x.sh = mesh(P.sh, off); x.R = hand(r, 'R', [0, -.012, .075], [.55, 0, 0]); x.S = hand(off, 'shell'); x.L = hand(off, 'fore', [0, 0, -.19]); }
     { const r = new THREE.Group(), x = this.w.faca = { r }; const k = new THREE.Group(); mesh(W.faca().f, k); k.rotation.set(Math.PI / 2, 0, 0); k.position.set(0, .004, .006); r.add(k); x.R = hand(r, 'fist'); }
-    { const r = new THREE.Group(), x = this.w.incendiaria = { r }; const k = new THREE.Group(); mesh(W.incendiaria().f, k); k.position.set(0, -.222, .005); r.add(k); x.R = hand(r, 'fist'); x.o = k; }
+    for (const [n, y] of [['incendiaria', -.222], ['frasco', -.085]]) { const r = new THREE.Group(), x = this.w[n] = { r }; const k = new THREE.Group(); mesh(W[n]().f, k); k.position.set(0, y, .005); r.add(k); x.R = hand(r, 'fist'); x.o = k; }
     { const r = new THREE.Group(), x = this.w.detector = { r }; mesh(W.detector().f, r); x.H = hand(r, 'det', [0, -.05, 0]); const c = this.cv = document.createElement('canvas'); c.width = 160; c.height = 122; this.tx = new THREE.CanvasTexture(c); this.tx.minFilter = THREE.LinearFilter; this.tx.generateMipmaps = false; const s = new THREE.Mesh(new THREE.PlaneGeometry(.088, .066), new THREE.ShaderMaterial({ uniforms: { uVP: G.uVP, t: { value: this.tx } }, vertexShader: VS, fragmentShader: 'varying vec2 q;uniform sampler2D t;void main(){vec3 c=texture2D(t,q).rgb;gl_FragColor=vec4(c*c*1.7+vec3(.004,.010,.006),0.);}' })); s.position.set(0, .078, .0195); r.add(s); }
     for (const k in this.w) { this.w[k].r.visible = false; this.g.add(this.w[k].r); }
     const limb = s => { const L = manga(s, this.hm); this.g.add(L.m); return L; }; this.limbs = { R: limb('r'), L: limb('l'), D: limb('l') };
@@ -82,14 +84,14 @@ export class Arms {
     r.quaternion.setFromRotationMatrix(A.multiply(C)); r.position.copy(P).sub(h.userData.w.clone().applyQuaternion(r.quaternion));
   }
   ecra() { if (!this.cur || !this.pt || this.pt.z > -.05) return null; const p = this.pt, e = this.vp.projectionMatrix.elements; return [p.x / -p.z * e[0] * .5, p.y / -p.z * e[5] * .5]; } // ponto da arma no ecrã, para o desfoque de movimento
-  slash() { const t = this.tt || 0; this.move = this.cur === 'incendiaria' ? 'lanca' : t - (this.last ?? -9) < 1.1 && this.move === 'corte' ? 'reves' : 'corte'; this.last = t; this.swing = 1; return this.move; }
+  slash() { const t = this.tt || 0; this.move = ATIRA.has(this.cur) ? 'lanca' : t - (this.last ?? -9) < 1.1 && this.move === 'corte' ? 'reves' : 'corte'; this.last = t; this.swing = 1; return this.move; }
   update(dt, s) { // s: {weapon, ads, move, run, look:[dx,dy], reload:0..1, det, crouch, air}
     this.tt = s.t; if (this.next === undefined) this.next = s.weapon; if (s.weapon !== this.next) this.next = s.weapon; if (this.cur !== this.next) { this.up = Math.max(0, this.up - dt * 5); if (this.up <= 0) { if (this.cur) this.w[this.cur].r.visible = false; this.cur = this.next; this.swing = 0; if (this.cur) this.w[this.cur].r.visible = true; } } else this.up = Math.min(1, this.up + dt * 3.6);
     const wantDet = s.det && this.cur !== 'espingarda' && s.reload <= 0; this.det = damp(this.det, wantDet ? 1 : 0, 9, dt); if (!wantDet && this.det < .01) this.det = 0;
     this.sway[0] = damp(this.sway[0], clamp(s.look[0] * 2.2, -.09, .09), 9, dt); this.sway[1] = damp(this.sway[1], clamp(s.look[1] * 2.2, -.07, .07), 9, dt); const m = s.move * (1 - s.ads * .75); this.bobA = damp(this.bobA || 0, m, 8, dt); const b = s.phase, bx = Math.sin(b) * .0075 * this.bobA * (s.run ? 2.1 : 1), by = -Math.abs(Math.cos(b)) * .0075 * this.bobA * (s.run ? 2 : 1) + .003; const br = Math.sin(s.t * 1.5) * .0016 * (1 - s.ads * .6) + (s.hurt ? Math.sin(s.t * 2.7) * .002 : 0);
     this.kick = damp(this.kick, 0, 13, dt); this.kickR = damp(this.kickR, 0, 10, dt); const A = smooth(0, 1, s.ads); const runk = this.runK = damp(this.runK || 0, s.run && s.reload <= 0 ? 1 : 0, 7, dt); this.g.position.set(this.sway[0] * .16 + bx, this.sway[1] * .14 + by + br, 0); this.g.rotation.set(this.sway[1] * .35, this.sway[0] * .5, this.sway[0] * .3);
     const c = this.cur, u = s.reload, q = 1 - smooth(0, 1, this.up); let hR = null, hL = null;
-    if (c === 'faca' || c === 'incendiaria') { const x = this.w[c], P = new V3(), B = new V3(), K = MOVES[c === 'incendiaria' ? 'lanca' : this.move]; const w = this.swing > 0 ? 1 - this.swing : 0; if (this.swing > 0) this.swing = Math.max(0, this.swing - dt * (c === 'faca' ? 2.4 : 1.7)); curve(K.P, w, P); curve(K.B, w, B); P.y -= q * .22 + runk * .02; P.z += runk * .03; this.pt = (this.pt || new V3()).copy(P).addScaledVector(B, .15); if (c === 'incendiaria') x.o.visible = w < .46 || w > .78; this.grip(x.r, x.R, P, B); hR = x.R; }
+    if (c === 'faca' || ATIRA.has(c)) { const x = this.w[c], P = new V3(), B = new V3(), K = MOVES[c !== 'faca' ? 'lanca' : this.move]; const w = this.swing > 0 ? 1 - this.swing : 0; if (this.swing > 0) this.swing = Math.max(0, this.swing - dt * (c === 'faca' ? 2.4 : 1.7)); curve(K.P, w, P); curve(K.B, w, B); P.y -= q * .22 + runk * .02; P.z += runk * .03; this.pt = (this.pt || new V3()).copy(P).addScaledVector(B, .15); if (c !== 'faca') x.o.visible = w < .46 || w > .78; this.grip(x.r, x.R, P, B); hR = x.R; }
     else if (c) { const D = GUNS[c], x = this.w[c]; const p = D.hip.map((v, i) => lerp(v, D.ads[i], A)); let rx = p[3] - q * .9 + this.kickR * (1 - A * .55), ry = p[4], rz = p[5]; let X = p[0], Y = p[1] - q * .16, Z = p[2] + this.kick * .055; X -= runk * .03; Y -= runk * .035; ry += runk * .55; rx -= runk * .18; rz += runk * .12; hR = x.R;
       if (c === 'pistola') { // carregador cai; a esquerda vai buscar outro, encaixa-o e volta ao apoio
         const T = 1.75, k = u > 0 ? Math.sin(clamp(Math.min(u / .14, (1 - u) / .16)) * Math.PI / 2) : 0; rx += k * .24; rz -= k * .40; ry += k * .24; X -= k * .040; Y += k * .078; Z -= k * .030;

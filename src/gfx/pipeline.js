@@ -125,7 +125,7 @@ void main(){vec2 c=vUv-.5;float r2=dot(c*vec2(uAsp/1.7,1.),c*vec2(uAsp/1.7,1.));
     else { cam = this.shCam; const p = G.uFlP.value, d = G.uFlD.value; cam.position.copy(p); cam.up.set(0, 1, 0); cam.lookAt(p.x + d.x, p.y + d.y, p.z + d.z); cam.fov = 58; cam.updateProjectionMatrix(); G.uShP.value.set(.902, .15, 30, 0); }
     cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); G.uShM.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     const sw = []; scene.traverseVisible(o => { if (o.isMesh && o.userData.cast) { sw.push(o, o.material); o.material = o.userData.depth || depthMat; o.layers.enable(1); } });
-    cam.layers.set(1); r.setRenderTarget(this.sh); r.setClearColor(0xffffff, 1); r.clear(true, true, false); r.render(scene, cam); for (let i = 0; i < sw.length; i += 2) sw[i].material = sw[i + 1];
+    cam.layers.set(1); r.setRenderTarget(this.sh); r.setClearColor(0xffffff, 1); r.clear(true, true, false); r.render(scene, cam); for (let i = 0; i < sw.length; i += 2) { sw[i].material = sw[i + 1]; sw[i].layers.disable(1); }
   }
   // cor: passa para outra tabela em s segundos
   grade(name, day, s = 1.6) { const g = this.gr, t = lut(name, day); if (g.b === t || !g.b && g.a === t) return; if (!g.a || s <= 0) { g.a = t; g.b = null; return; } if (g.b && g.k > .5) g.a = g.b; g.b = t; g.k = 0; g.s = s; }

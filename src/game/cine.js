@@ -5,8 +5,10 @@ import { Actor, loadMonsters } from '../models/monsters.js';
 import { makeFire } from '../gfx/sky.js';
 import { AU } from './audio.js';
 import { clamp, damp, lerp, smooth, angDiff } from '../util.js';
+import { V, head, at, vig, title, LOGO } from './planos.js';
+import { CENAS_INES } from './cine_ines.js';
 
-const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); const QZ = 'QuimZé:', IN = 'Inês:', HV = 'Altifalante:', DL = 'Dra. Leal:';
+const QZ = 'QuimZé:', IN = 'Inês:', HV = 'Altifalante:', DL = 'Dra. Leal:';
 const mix3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
 export class Cine {
   constructor(g) {
@@ -27,7 +29,7 @@ export class Cine {
     run.busy = 0; ui.fade(false, 700); await fin; await this.finish();
   }
   next() {
-    const run = this.run; run.i++; run.t = 0; const s = run.s.shots[run.i]; if (!s) { this.end(); return; } this.shot = s; this.first = 1; this.g.ui.clearSubs(); for (const q of [s.sub].flat(1).length ? (Array.isArray(s.sub?.[0]) ? s.sub : s.sub ? [s.sub] : []) : []) this.g.ui.sub(q[0], q[1] || 3, q[2]); run.ev = (s.ev || []).map(e => [...e]); this.tv.innerHTML = s.tv ? `<b>${s.tv}</b><i>REC</i><span>ORFEU · 17-11-98</span>` : ''; this.tv.classList.toggle('on', !!s.tv); if (s.tv) AU.play('static', { v: .3 }); s.on?.(this); this.g.gcut = 1; if (s.cut) this.g.fx.fade = 0;
+    const run = this.run; run.i++; run.t = 0; const s = run.s.shots[run.i]; if (!s) { this.end(); return; } this.shot = s; this.first = 1; this.g.ui.clearSubs(); this.g.ui.q.place.classList.remove('on'); for (const q of [s.sub].flat(1).length ? (Array.isArray(s.sub?.[0]) ? s.sub : s.sub ? [s.sub] : []) : []) this.g.ui.sub(q[0], q[1] || 3, q[2]); run.ev = (s.ev || []).map(e => [...e]); this.tv.innerHTML = s.tv ? `<b>${s.tv}</b><i>REC</i><span>ORFEU · ${this.g.S.camp === 'ines' ? '15' : '17'}-11-98</span>` : ''; this.tv.classList.toggle('on', !!s.tv); if (s.tv) AU.play('static', { v: .3 }); s.on?.(this); this.g.gcut = 1; if (s.cut) this.g.fx.fade = 0;
   }
   end() { const r = this.run; if (!r || r.out) return; r.out = 1; r.done(); }
   async finish() {
@@ -46,14 +48,8 @@ export class Cine {
     g.env(dt, c, room); g.fx.hurt = 0; g.fx.fade = damp(g.fx.fade, 0, 4, dt); g.fx.exposure = g.opt.bright * (s.ex || 1); g.fx.sat = s.tv ? .16 : 1; g.fx.noise = s.tv ? .10 + .75 * Math.exp(-run.t * 6) + (v(s.ns) || 0) : 0; const fd = s.fd === undefined ? c.position.distanceTo(this.tgt) : v(s.fd); g.pl3.dof(s.dof ?? .8, fd); g.lamps(c.position); g.pl3.vm = [0, 0]; g.pl3.rastos([...run.A, ...g.enemies.map(q => q.a)], c); g.pl3.render(Z.scene, c, dt, { day: Z.day, wet: Z.def.wet || (room?.floorO?.wet ? 1 : 0), focus: c.position, exposure: (Z.def.ex || 1) * (run.s.ex || 1) }); g.ui.tick(dt); if (g.frame % 30 === 0) AU.listener(c.position, V(l[0] - p[0], 0, l[2] - p[2]).normalize()); AU.tick(); if (run.t >= s.t && !run.busy) this.next();
   }
 }
-const head = (a, up = .08) => { const p = V(); a.B.head.getWorldPosition(p); return [p.x, p.y + up, p.z]; };
-const at = (a, d, h, ang = 0) => { const p = a.root.position, r = a.root.rotation.y + ang; return [p.x + Math.sin(r) * d, p.y + h, p.z + Math.cos(r) * d]; }; // ponto à volta de um actor (0 = à frente)
-// câmara de vigilância: canto alto da sala, grande angular, a rodar devagar
-const vig = (nome, a, la, lb, o = {}) => ({ tv: nome, a, la, lb, f: 66, hand: 0, col: 0, dof: 0, lin: 1, ex: 1.5, ...o });
-const LOGO = '<img src=assets/logo.webp alt=UNSUNG>';
-const title = (c, t, s) => c.g.ui.place(t, s);
-
 export const SCENES = {
+  ...CENAS_INES,
   // ---------------------------------------------------------------- chegada à quinta
   chegada(c) {
     const q = c.act('quimze', -21.9, 39.9, 1.9); q.eye = [0, 0]; const sol = [2.2, 1.45, .8];
