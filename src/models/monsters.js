@@ -23,7 +23,7 @@ const COR = [[[1, 1, 1], [1, 1, 1], [1, 1, 1]], [[1.25, .86, .72], [.80, .84, 1.
 export const HEROI = { k: 'quimze' }; // quem se joga: mãos, retrato e corpo
 export const skinFile = (k, s = 0) => KIND[k].f[s % KIND[k].f.length];
 const CACHE = {}, TEX = {};
-const img = (u, sc) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { if (sc >= 1) return ok(i); const c = document.createElement('canvas'); c.width = Math.round(i.width * sc); c.height = Math.round(i.height * sc); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(c); }; i.onerror = () => no(new Error('imagem ' + u)); i.src = u; });
+const img = (u, sc) => new Promise((ok, no) => { const i = new Image(); if (self.origin === 'null') i.crossOrigin = 'anonymous'; i.onload = () => { if (sc >= 1) return ok(i); const c = document.createElement('canvas'); c.width = Math.round(i.width * sc); c.height = Math.round(i.height * sc); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); ok(c); }; i.onerror = () => no(new Error('imagem ' + u)); i.src = u; });
 const tex = i => { const t = new THREE.Texture(i); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true; return t; };
 const BASEURL = new URL('../../assets/mon/', import.meta.url);
 export async function loadMonsters(kinds, q = 1, keep) { // 'tipo' ou 'tipo:pele'; descarrega só o que a zona usa e liberta o resto
