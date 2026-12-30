@@ -96,7 +96,7 @@ export class Story {
   soro() { const g = this.g; if (g.S.flags.soro) return; g.S.flags.soro = 1; g.after(.4, () => this.say('Uma dose. Uma pessoa.', 3)); this.obj('Leva o soro à Inês, na cela 3.'); }
   power() { const g = this.g; AU.play('power', { v: 1 }); g.flashK = .3; for (const r of g.zone.rooms) if (!r.elec.base) { r.elec.base = 1; r.elec.v = 0; } }
   genLoop() { const r = this.g.zone.room.gerador; this.g.loopAt('gerador', { x: r.cx, y: 1, z: r.z0 + 3 }, .9); }
-  alarm(re) { const g = this.g, F = g.S.flags; this.unlock('c_tun'); if (!re) for (const k of ['ce_z1', 'ce_s1']) F['solta_' + k] = 1; this.esc = { t: re ? 60 : 75, r: 1 }; F.fuga = 1; }
+  alarm(re) { const g = this.g, F = g.S.flags; this.unlock('c_tun'); if (!re) for (const k of ['ce_z1', 'ce_s1']) F['solta_' + k] = 1; this.esc = { t: re ? 45 : 50, r: 1 }; F.fuga = 1; }
   bossDead(b) {
     const g = this.g, F = g.S.flags; g.ui.boss(null); F.barao = 1; g.stats.kills++; AU.music(null); for (const e of g.enemies) if (e !== b && e.state !== 'dead' && e.id.startsWith('sm_')) e.damage(999, 'torso', null); g.pl.invul = 6;
     g.after(2.6, () => g.cine.play('fimbarao', { e: b }).then(() => { if (this.ines) { this.ines.dispose(); this.ines = null; } this.obj('Foge pelo túnel atrás do canil.'); this.alarm(); if (F.ines_salva) this.say('A Inês já corre à minha frente. Ouço-lhe os passos.', 3.4); }));

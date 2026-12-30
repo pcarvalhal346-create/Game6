@@ -9,7 +9,7 @@ float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*vn(p);p=p*2.03+vec2(1
 const PRES = { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
 export function makeSky(kind) {
   const m = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, defines: { [kind.toUpperCase()]: 1 }, uniforms: { uTime: G.uTime, uFlash: { value: 0 }, uFA: { value: 0 }, uSunD: G.uSunD, uSunC: G.uSunC, uFog: G.uFog },
+    side: THREE.BackSide, depthWrite: false, defines: Object.fromEntries(kind.toUpperCase().split(' ').map(k => [k, 1])), uniforms: { uTime: G.uTime, uFlash: { value: 0 }, uFA: { value: 0 }, uSunD: G.uSunD, uSunC: G.uSunC, uFog: G.uFog },
     vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
     fragmentShader: `precision highp float;varying vec3 d;uniform float uTime,uFlash,uFA;uniform vec3 uSunD,uSunC;uniform vec4 uFog;${NO}
 void main(){vec3 r=normalize(d);float el=r.y;float az=atan(r.x,r.z);vec3 c;
@@ -17,7 +17,13 @@ void main(){vec3 r=normalize(d);float el=r.y;float az=atan(r.x,r.z);vec3 c;
  vec2 p=r.xz/(max(el,0.)+.22);float n=fb(p*1.1+vec2(uTime*.02,uTime*.011));float n2=fb(p*2.7-vec2(uTime*.03,0.)+n);float cl=smoothstep(.25,.85,n*.65+n2*.45);
  c=mix(vec3(.014,.024,.034),vec3(.072,.098,.115),cl);
  float fd=.5+.5*cos(az-uFA);c+=uFlash*vec3(.55,.68,1.)*(.08+pow(fd,6.)*1.6*smoothstep(.2,.9,n2)*exp(-abs(el-.35)*2.2));
- float sd=max(dot(r,uSunD),0.);float mo=smoothstep(.99955,.9997,sd)*(.75+.25*n);c+=mo*vec3(1.6,1.9,2.0)*(1.-cl*.8)+(vec3(.30,.44,.50)*pow(sd,260.)+vec3(.075,.115,.135)*pow(sd,14.))*(1.-cl*.35);
+ float sd=max(dot(r,uSunD),0.);float mo=smoothstep(.99955,.9997,sd)*(.75+.25*n);
+ #ifdef CAPA
+ float vl=smoothstep(.35,.75,n2*.7+n*.4);c=mix(vec3(.040,.056,.078),vec3(.150,.185,.230),smoothstep(.18,.82,n*.6+n2*.5))*(.72+.5*smoothstep(.75,.0,el));c+=vec3(.16,.20,.25)*pow(sd,9.)*(1.-vl*.45)+vec3(.20,.24,.28)*pow(sd,70.)*(1.-vl*.6);
+ #else
+ c+=mo*vec3(1.6,1.9,2.0)*(1.-cl*.8)+(vec3(.30,.44,.50)*pow(sd,260.)+vec3(.075,.115,.135)*pow(sd,14.))*(1.-cl*.35);
+ #endif
+
  for(int k=0;k<2;k++){float hh=.05+float(k)*-.018+.050*fb(vec2(az*(k==0?2.2:4.),float(k)*7.+1.))+.012*fb(vec2(az*(k==0?40.:70.),3.));float s=smoothstep(hh+.002,hh-.002,el);vec3 b=mix(uFog.rgb*1.7,vec3(.020,.032,.036),k==0?.35:.75);c=mix(c,b+uFlash*vec3(.05,.065,.09),s);}
  c=mix(c,uFog.rgb*1.5+uFlash*.05,smoothstep(.10,-.05,el)*.7);
 #else

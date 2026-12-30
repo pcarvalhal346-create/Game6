@@ -22,7 +22,7 @@ export function mansaoFora(g, o = {}) {
 }
 import * as THREE from 'three';
 const X_anel = () => new THREE.TorusGeometry(.09, .016, 6, 18);
-const corpo = (g, o) => { // lados, traseira e telhado
+export const corpo = (g, o) => { // lados, traseira e telhado
   const H = 8, sd = [2.4, 6.4, 10.8].map(x => J(x - 7.4, 1.0)).concat([2.4, 6.4, 10.8].map(x => J(x - 7.4, 5.0))); g.at(12, 0, -7.4, Math.PI / 2, () => X.pano(g, 14.8, H, sd, 'stone', [1, .98, .92])); g.at(-12.5, 0, -7.4, -Math.PI / 2, () => X.pano(g, 14.8, H, sd.filter(q => q.y > 2), 'stone', [1, .98, .92])); g.at(-.25, 0, -14.8, Math.PI, () => X.pano(g, 24.5, H, [-9, -5, 5, 9].flatMap(x => [J(x, 1), J(x, 5, { luz: o.luz && x === 5 })]).concat([J(0, 3.2, { w: 1.6, h: 2.6 })]), 'stone', [1, .98, .92])); X.cunhais(g, 12, -14.8, H, 1, -1); X.cunhais(g, -12.5, -14.8, H, -1, -1); X.telhado(g, -12.5, -14.8, 12, 0, H + .2, 4.6); for (const [x, z, h] of [[-7.6, -3.6, 3.4], [7.4, -3.6, 3.4], [-5.6, -11, 3.6], [6, -11, 3.6]]) X.chamine(g, x, H + .6, z, h); g.solid(24.5, H, 14.4, -.25, 0, -7.5, 0, { al: [.22, .2, .17] });
 };
 const ESTR = [[-3.1, 19.6], [-3.4, 25], [-5.6, 30.5], [-9.8, 35.5], [-15.5, 39.5], [-23, 42.5], [-30, 44]];

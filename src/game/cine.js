@@ -48,6 +48,7 @@ export class Cine {
 }
 const head = (a, up = .08) => { const p = V(); a.B.head.getWorldPosition(p); return [p.x, p.y + up, p.z]; };
 const at = (a, d, h, ang = 0) => { const p = a.root.position, r = a.root.rotation.y + ang; return [p.x + Math.sin(r) * d, p.y + h, p.z + Math.cos(r) * d]; }; // ponto à volta de um actor (0 = à frente)
+const LOGO = '<img src=assets/logo.webp alt=UNSUNG>';
 const title = (c, t, s) => c.g.ui.place(t, s);
 
 export const SCENES = {
@@ -59,7 +60,7 @@ export const SCENES = {
       { t: 5.2, a: () => at(q, 1.75, 1.66, .5), b: () => at(q, 1.25, 1.67, .28), la: () => head(q, .06), f: 30, dof: 1, on() { c.key(0, [-23.5, 2.6, 42.4], sol, 7); q.look = [.25, .05]; }, up(k) { q.look[0] = lerp(.45, -.05, smooth(.2, .7, k)); }, sub: [['Três noites sem notícias da Inês.', 2.5, QZ], ['A última chamada que ela atendeu foi para esta morada.', 2.9, QZ]] },
       { t: 6.0, a: [-20.6, .55, 41.3], b: [-13.0, .75, 39.4], la: [-14, 1.2, 37.2], lb: [-6.6, 1.35, 33.8], f: 38, dof: .5, on() { c.walk(q, -9.5, 35.4, 1.45); } },
       { t: 5.4, a: [-9.2, 1.5, 36.4], b: [-7.4, 1.35, 35.0], la: [-5.2, 1.1, 33.2], f: [44, 36], dof: .7, on() { q.root.position.set(-11, 0, 36.8); q.go = null; AU.play('static', { v: .35 }); c.key(1, [-5.2, 1.7, 33.0], (k, t) => Math.sin(t * 7) > .2 ? [2.4, .2, .12] : [.1, .02, .02], 6); }, sub: [['A ambulância ficou.', 2.1, QZ], ['Ela não.', 2, QZ]] },
-      { t: 6.0, a: [-3.1, 1.1, 24.6], b: [-3.0, 1.5, 21.4], la: [-.6, 3.4, 0], lb: [0, 5.4, 0], f: [38, 32], dof: .2, on() { AU.play('crow', { v: .6 }); AU.play('bell', { v: .35, d: 2.2, r: .7 }); }, ev: [[2.4, () => title(c, 'SURDINA')]] },
+      { t: 6.0, a: [-3.1, 1.1, 24.6], b: [-3.0, 1.5, 21.4], la: [-.6, 3.4, 0], lb: [0, 5.4, 0], f: [38, 32], dof: .2, on() { AU.play('crow', { v: .6 }); AU.play('bell', { v: .35, d: 2.2, r: .7 }); }, ev: [[2.4, () => title(c, LOGO)]] },
     ], end() { const p = c.g.zone.def.start; c.g.pl.place(p.x, p.z, p.ry); } };
   },
   // ---------------------------------------------------------------- o primeiro (a cabeça vira-se devagar)
