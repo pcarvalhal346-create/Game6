@@ -18,10 +18,17 @@ float lin(vec2 u){float z=texture(tD,u).r*2.-1.;return 2.*uNF.x*uNF.y/(uNF.y+uNF
 vec3 vpos(vec2 u,float d){vec4 p=uIP*vec4(u*2.-1.,1.,1.);vec3 r=p.xyz/p.w;return r/-r.z*d;}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}`;
 
+// um shader que a placa recuse fica de fora do desenho: insistir nele, no Chrome para Windows, deita abaixo a imagem toda
+export function protege(r) {
+  let ult = null; const R = r.render, maus = r.maus = []; THREE.Material.prototype.onBeforeRender = function () { ult = this; };
+  r.debug.onShaderError = (gl, p, v, f) => { const t = [gl.getProgramInfoLog(p), gl.getShaderInfoLog(v), gl.getShaderInfoLog(f)].filter(Boolean).join(' ').trim().slice(0, 300) || 'sem explicação'; if (ult) ult.visible = false; maus.push(t); console.error('Shader recusado pela placa: ' + t); const e = new Error('shader recusado'); e.shader = !gl.isContextLost(); throw e; };
+  r.render = (s, c) => { for (let i = 0; ; i++) { try { R.call(r, s, c); return; } catch (e) { if (!e.shader || i > 60) throw e; } } };
+}
+
 export class Pipeline {
   constructor(canvas, preset) {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
-    r.autoClear = false; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false; r.setPixelRatio(1);
+    r.autoClear = false; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false; r.setPixelRatio(1); protege(r);
     this.dyn = 1; this.lamps = Array.from({ length: 4 }, () => ({ p: new THREE.Vector4(), c: new THREE.Vector4(), a: new THREE.Vector3(), b: new THREE.Vector3() }));
     this.fx = { hurt: 0, fade: 0, dead: 0, grain: 1, chroma: 1, vig: 1, warm: 0, exposure: 1, focus: 0, sat: 1, noise: 0, ln: 0, mb: 1 };
     this.shCam = new THREE.PerspectiveCamera(60, 1, .15, 30); this.shOrtho = new THREE.OrthographicCamera(-26, 26, 26, -26, 1, 120);
@@ -60,8 +67,8 @@ void main(){float m=texture(tC,vUv).a;if(m<.03){o=vec4(0);return;}float d=lin(vU
  float ns=ign(gl_FragCoord.xy);float st=.12+d*.03;float t=st*(.4+ns);vec3 c=vec3(0);float hit=0.;vec2 hu=vec2(0);float pt=0.;
  for(int i=0;i<SSR;i++){vec3 p=vp+vr*t;if(p.z>-.1)break;vec4 q=uP*vec4(p,1.);vec2 u=q.xy/q.w*.5+.5;if(any(lessThan(u,vec2(0)))||any(greaterThan(u,vec2(1))))break;float sd=lin(u);float df=-p.z-sd;if(df>0.&&df<st*3.+t*.14){float a=pt,b=t;for(int k=0;k<4;k++){float mm=(a+b)*.5;vec3 p2=vp+vr*mm;vec4 q2=uP*vec4(p2,1.);vec2 u2=q2.xy/q2.w*.5+.5;if(-p2.z-lin(u2)>0.){b=mm;u=u2;}else a=mm;}hu=u;hit=1.;break;}pt=t;st*=1.17;t+=st;}
  if(hit>.5){vec2 e=smoothstep(vec2(0),vec2(.10),hu)*smoothstep(vec2(0),vec2(.10),1.-hu);hit=e.x*e.y;c=min(texture(tC,hu).rgb,vec3(6.));}
- float f=.03+.97*pow(1.-max(dot(-rd,n),0.),5.);f=clamp(f*1.25+.05,0.,1.);o=vec4(c*hit,hit)*f*m;}`, { ...cam, tC: { value: null }, uNoise: G.uNoise, uRain: G.uRain }, { SSR: Math.max(1, q.ssr) }),
-      down: mk(`uniform sampler2D tA;uniform vec2 uTx;uniform float uTh;void main(){vec3 a=texture(tA,vUv+uTx*vec2(-1,-1)).rgb,b=texture(tA,vUv+uTx*vec2(1,-1)).rgb,c=texture(tA,vUv+uTx*vec2(-1,1)).rgb,d=texture(tA,vUv+uTx*vec2(1,1)).rgb,e=texture(tA,vUv).rgb;vec3 s=min((a+b+c+d+e*2.)/6.,vec3(24.));if(uTh>0.){float l=max(s.r,max(s.g,s.b));s*=smoothstep(uTh*.4,uTh*2.2,l);}o=vec4(s,1.);}`, { tA: { value: null }, uTx: { value: new THREE.Vector2() }, uTh: { value: 0 } }),
+ float f=.03+.97*pow(clamp(1.-dot(-rd,n),0.,1.),5.);f=clamp(f*1.25+.05,0.,1.);o=vec4(c*hit,hit)*f*m;}`, { ...cam, tC: { value: null }, uNoise: G.uNoise, uRain: G.uRain }, { SSR: Math.max(1, q.ssr) }),
+      down: mk(`uniform sampler2D tA;uniform vec2 uTx;uniform float uTh;void main(){vec3 a=texture(tA,vUv+uTx*vec2(-1,-1)).rgb,b=texture(tA,vUv+uTx*vec2(1,-1)).rgb,c=texture(tA,vUv+uTx*vec2(-1,1)).rgb,d=texture(tA,vUv+uTx*vec2(1,1)).rgb,e=texture(tA,vUv).rgb;vec3 s=(a+b+c+d+e*2.)/6.;float k=s.r+s.g+s.b;s=k>=0.&&k<2e5?min(s,vec3(24.)):vec3(0.);if(uTh>0.){float l=max(s.r,max(s.g,s.b));s*=smoothstep(uTh*.4,uTh*2.2,l);}o=vec4(s,1.);}`, { tA: { value: null }, uTx: { value: new THREE.Vector2() }, uTh: { value: 0 } }),
       up: mk(`uniform sampler2D tA;uniform vec2 uTx;void main(){vec3 s=texture(tA,vUv).rgb*4.;s+=(texture(tA,vUv+uTx*vec2(1,0)).rgb+texture(tA,vUv-uTx*vec2(1,0)).rgb+texture(tA,vUv+uTx*vec2(0,1)).rgb+texture(tA,vUv-uTx*vec2(0,1)).rgb)*2.;s+=texture(tA,vUv+uTx).rgb+texture(tA,vUv-uTx).rgb+texture(tA,vUv+uTx*vec2(1,-1)).rgb+texture(tA,vUv+uTx*vec2(-1,1)).rgb;o=vec4(s/16.,1.);}`, { tA: { value: null }, uTx: { value: new THREE.Vector2() } }),
       comp: mk(`uniform sampler2D tC,tF,tB,tS,uNoise,tZ,tE;uniform float uOlho;uniform sampler2D tP;uniform sampler3D tG0,tG1;uniform vec4 uA,uB2,uC2,uDof;uniform float uT,uAsp,uSSR,uBr,uLn,uOp,uGm,uPs;uniform vec2 uTx;uniform vec4 uMb;uniform mat4 uIVP,uPVP;uniform vec4 uMc[6];uniform vec3 uMv[6];
 float lz(vec2 u){float d=texture(tZ,u).r*2.-1.;return 2.*uDof.z*uDof.w/(uDof.w+uDof.z-d*(uDof.w-uDof.z));}
@@ -85,7 +92,7 @@ void main(){vec2 c=vUv-.5;float r2=dot(c*vec2(uAsp/1.7,1.),c*vec2(uAsp/1.7,1.));
  if(uMb.x>0.)col=rasto(u,col);
  vec4 f=texture(tF,u);
  if(uSSR>.5){vec4 s=texture(tS,u)*.4+(texture(tS,u+uTx*vec2(1.5,2.5))+texture(tS,u-uTx*vec2(1.5,2.5))+texture(tS,u+uTx*vec2(-1.,4.))+texture(tS,u-uTx*vec2(-1.,4.)))*.15;col=col*(1.-min(s.a*.9,.9))+s.rgb;}
- col*=mix(1.,f.a,.85);if(uPs>.5){vec4 pt=texture(tP,u);col=col*pt.a+pt.rgb;}col+=f.rgb;col*=1.+gt.z*.10;vec3 bl=texture(tB,u).rgb;col+=bl*uBr;col+=max(bl-.10,0.)*vec3(.075,.020,.004)*uC2.w;
+ col*=mix(1.,f.a,.85);if(uPs>.5){vec4 pt=texture(tP,u);if(dot(pt,pt)<1e6)col=col*pt.a+pt.rgb;}col+=f.rgb;col*=1.+gt.z*.10;vec3 bl=texture(tB,u).rgb;col+=bl*uBr;col+=max(bl-.10,0.)*vec3(.075,.020,.004)*uC2.w;
  col*=uB2.x*(uOlho>.5?texture(tE,vec2(.5)).r:1.);
  float vg=1.-smoothstep(.10,.62,r2)*.62*uB2.y;col*=vg;
  col=aces(col*1.12);col=clamp(col,0.,1.);
@@ -96,6 +103,8 @@ void main(){vec2 c=vUv-.5;float r2=dot(c*vec2(uAsp/1.7,1.),c*vec2(uAsp/1.7,1.));
  float g=fract(sin(dot(gl_FragCoord.xy+fract(uT)*91.,vec2(12.9898,78.233)))*43758.5453)-.5;col+=g*(.026*uC2.y)*(1.-l*.6);
  if(uC2.z>.001){float jt=texture(uNoise,vec2(vUv.y*2.3,uT*2.7)).a,wv=smoothstep(.62,.9,texture(uNoise,vec2(uT*.37,vUv.y*.35-uT*.21)).r);col*=1.-uC2.z*(.30+.5*wv*jt);col=mix(col,vec3(l*.92,l*.98,l*1.05),uC2.z*.7);col+=(jt-.5)*.05*uC2.z*(.3+wv);}
  col*=1.-uA.y;o=vec4(col,uOp>.5?1.:dot(col,vec3(.299,.587,.114)));}`, { tC: { value: null }, tF: { value: null }, tB: { value: null }, tS: { value: null }, uNoise: G.uNoise, uA: { value: new THREE.Vector4() }, uB2: { value: new THREE.Vector4() }, uC2: { value: new THREE.Vector4() }, uT: cam.uT, uAsp: cam.uAsp, uSSR: { value: 0 }, uBr: { value: .06 }, uLn: { value: 0 }, uOp: { value: 0 }, uMb: { value: new THREE.Vector4() }, tZ: { value: null }, tE: { value: null }, uOlho: { value: 0 }, uDof: { value: new THREE.Vector4(1, 0, .05, 150) }, uTx: { value: new THREE.Vector2() }, tP: { value: null }, uPs: { value: 0 }, tG0: { value: lut('natural', 0) }, tG1: { value: lut('natural', 0) }, uGm: { value: 0 }, uIVP: { value: new THREE.Matrix4() }, uPVP: { value: new THREE.Matrix4() }, uMc: { value: this.mc }, uMv: { value: this.mv } }, { MB: q.mb }),
+      // recurso, se a placa recusar o passo final: a cena sem efeitos, mas à vista
+      tosco: mk(`uniform sampler2D tC;uniform float uEx;void main(){vec3 c=max(texture(tC,vUv).rgb,0.)*uEx;o=vec4(pow(c/(c+.55)*1.35,vec3(1./2.2)),1.);}`, { tC: { value: null }, uEx: { value: 1 } }),
       // adaptação do olho: um só píxel guarda a exposição e aproxima-se devagar do valor certo para o que se vê
       olho: mk(`uniform sampler2D tC,tE;uniform float uEx,uDt,uKey;void main(){float s=0.,w=0.;for(int y=0;y<6;y++)for(int x=0;x<10;x++){vec2 u=vec2((float(x)+.5)/10.,(float(y)+.5)/6.);vec3 c=min(textureLod(tC,u,0.).rgb,vec3(3.));float k=1.-.55*length((u-.5)*vec2(1.3,1.1));s+=log(max(dot(c,vec3(.2126,.7152,.0722)),.0012))*k;w+=k;}float a=exp(s/w)*uEx;float t=clamp(pow(uKey/a,.52),.66,2.3);float p=texture(tE,vec2(.5)).r;o=vec4(uDt>=1.||!(p>.1)?t:mix(p,t,uDt),a,0.,1.);}`, { tC: { value: null }, tE: { value: null }, uEx: { value: 1 }, uDt: { value: 1 }, uKey: { value: .078 } }),
       fxaa: mk(`uniform sampler2D tA;uniform vec2 uTx;void main(){vec4 M=texture(tA,vUv);float l=M.a,a=texture(tA,vUv+uTx*vec2(-1,-1)).a,b=texture(tA,vUv+uTx*vec2(1,-1)).a,c=texture(tA,vUv+uTx*vec2(-1,1)).a,d=texture(tA,vUv+uTx*vec2(1,1)).a;float mn=min(l,min(min(a,b),min(c,d))),mx=max(l,max(max(a,b),max(c,d)));
@@ -111,9 +120,10 @@ void main(){vec2 c=vUv-.5;float r2=dot(c*vec2(uAsp/1.7,1.),c*vec2(uAsp/1.7,1.));
     for (let i = 0; i < 6; i++) this.rt['b' + i] = new THREE.WebGLRenderTarget(Math.max(2, w >> (i + 1)), Math.max(2, h >> (i + 1)), hf);
   }
   dynamic(ms) { // resolução dinâmica; devolve 'lento' quando nem a resolução mínima chega
-    if (ms > 250) return; this._ms = (this._ms || 16) * .95 + ms * .05; this._dt = (this._dt || 0) + 1; if (this._dt < 45) return; this._dt = 0; const t = this._ms; let d = this.dyn; if (this._lock > 0) { this._lock--; return; }
+    if (ms > 250) { this._lt = (this._lt || 0) + 1; if (this._lt < 4) return; ms = 250; } else this._lt = 0; // um soluço não conta; vários seguidos, sim
+    const J = this._j || (this._j = []); J.push(ms); this._ac = (this._ac || 0) + ms; if (J.length < 45 && this._ac < 1800) return; const lim = J.sort((a, b) => a - b)[J.length >> 1] * 2.5, t = J.reduce((s, x) => s + Math.min(x, lim), 0) / J.length; J.length = this._ac = 0; let d = this.dyn; if (this._lock > 0) { this._lock--; return; }
     if (t > 19.5) {
-      if (d >= .999) this._ref = t; d = Math.max(.6, d - .08);
+      if (t > 60 && d <= .61) { this._lock = 4; return 'lento'; } if (d >= .999) this._ref = t; d = t > 60 ? .6 : Math.max(.6, d - .08);
       // baixar a resolução não ajudou: o limite é do ecrã (ex.: poupança de bateria a 30 fps), não da placa
       if (this.dyn <= .77 && this._ref && t > this._ref * .93) { this._lock = 60; d = 1; if (t > 36) { this.dyn = d; this.resize(this.cw, this.ch); return 'lento'; } } else if (this.dyn <= .61 && t > 23) { this._lock = 6; return 'lento'; }
     } else if (t < 17.2 && d < 1) d = Math.min(1, d + .03);
@@ -152,7 +162,7 @@ void main(){vec2 c=vUv-.5;float r2=dot(c*vec2(uAsp/1.7,1.),c*vec2(uAsp/1.7,1.));
     { // de que lado veio cada píxel: matriz da imagem anterior; um corte de câmara não deixa rasto
       const v = u.uMb.value.set(0, 0, 0, 0), M = this._vp || (this._vp = { p: new THREE.Matrix4(), c: new THREE.Vector3(), d: new THREE.Vector3() }), P = u.uPVP.value.copy(M.p), e = cam.matrixWorld.elements, n = _a.set(-e[8], -e[9], -e[10]).normalize(), c0 = _b.set(e[12], e[13], e[14]); M.p.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); u.uIVP.value.copy(M.p).invert(); void P;
       if (f.mb > 0 && M.cam === cam && M.d.dot(n) > .75 && M.c.distanceTo(c0) < .9) { const k = Math.min(1.1, .0135 / Math.max(dt, .004)) * f.mb; let x = this.vm[0] * k, y = this.vm[1] * k; const l = Math.hypot(x, y); if (l > .10) { x *= .10 / l; y *= .10 / l; } v.set(k, l > .004 ? x : 0, l > .004 ? y : 0, 0); } M.c.copy(c0); M.d.copy(n); M.cam = cam; }
-    if (q.fxaa) { fsQuad(r, m.comp, t.l); m.fxaa.uniforms.tA.value = t.l.texture; m.fxaa.uniforms.uTx.value.set(1 / this.w, 1 / this.h); fsQuad(r, m.fxaa, null); } else fsQuad(r, m.comp, null);
+    if (!m.comp.visible) { m.tosco.uniforms.tC.value = t.c.texture; m.tosco.uniforms.uEx.value = f.exposure * (o.exposure || 1) * (1 - f.fade); fsQuad(r, m.tosco, null); } else if (q.fxaa && m.fxaa.visible) { fsQuad(r, m.comp, t.l); m.fxaa.uniforms.tA.value = t.l.texture; m.fxaa.uniforms.uTx.value.set(1 / this.w, 1 / this.h); fsQuad(r, m.fxaa, null); } else fsQuad(r, m.comp, null);
   }
 }
 void MATS;

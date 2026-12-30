@@ -33,7 +33,7 @@ void trace(vec3 p,vec3 n,bool probe,out vec4 A,out vec3 B,out vec4 D){A=vec4(0);
  for(int i=0;i<uN;i++){vec2 h=ham(i,uN);vec3 rd;if(probe){float z=1.-2.*h.x,r=sqrt(1.-z*z);rd=vec3(r*cos(TAU*h.y),z,r*sin(TAU*h.y));}else{float r=sqrt(h.x);rd=normalize(T*r*cos(TAU*h.y)+Bt*r*sin(TAU*h.y)+n*sqrt(1.-h.x));}
   float t=1e5;vec3 hn=vec3(0,1,0),al=aW;for(int j=0;j<128;j++){if(j>=nB)break;float q;vec3 nn;if(box(j,p,rd,q,nn)&&q<t){t=q;hn=nn;al=texelFetch(tB,ivec2(2,j),0).rgb;}}
   vec3 m=1./(rd+1e-6);vec3 te=max((rMin-p)*m,(rMax-p)*m);float ts=min(te.x,min(te.y,te.z));
-  bool sky=false;if(ts<t){t=ts;if(te.y<=te.x&&te.y<=te.z){hn=vec3(0,-sign(rd.y),0);al=rd.y>0.?aC:aF;if(rd.y>0.&&uOpen>.5)sky=true;}else if(te.x<te.z){hn=vec3(-sign(rd.x),0,0);if(uOpen>.5&&p.y+rd.y*ts>(rd.x<0.?uWH.z:uWH.w))sky=true;}else{hn=vec3(0,0,-sign(rd.z));if(uOpen>.5&&p.y+rd.y*ts>(rd.z<0.?uWH.x:uWH.y))sky=true;}}
+  bool sky=false;if(ts<t){t=ts;if(te.y<=te.x&&te.y<=te.z){hn=vec3(0.,-sign(rd.y),0.);al=rd.y>0.?aC:aF;if(rd.y>0.&&uOpen>.5)sky=true;}else if(te.x<te.z){hn=vec3(-sign(rd.x),0.,0.);if(uOpen>.5&&p.y+rd.y*ts>(rd.x<0.?uWH.z:uWH.w))sky=true;}else{hn=vec3(0.,0.,-sign(rd.z));if(uOpen>.5&&p.y+rd.y*ts>(rd.z<0.?uWH.x:uWH.y))sky=true;}}
   if(sky){gA.a+=1.;continue;}
   vec4 a2=vec4(0);vec3 b2=vec3(0);vec3 sv=g_dir;lights(p+rd*max(t-.02,0.),hn,false,1,false,a2,b2,1.);g_dir=sv;
   // segunda reflexão aproximada + oclusão por proximidade
@@ -62,7 +62,9 @@ export function bakeRoom(renderer, room, q) {
   if (!progs.lm) progs.lm = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, depthTest: false, depthWrite: false, uniforms: cpU(uni), vertexShader: `precision highp float;in vec3 position,o,u,v;in vec4 st;out vec3 vo,vu,vv;out vec4 vs;void main(){vo=o;vu=u;vv=v;vs=st;gl_Position=vec4(position.xy,0.,1.);}`, fragmentShader: COMMON + `in vec3 vo,vu,vv;in vec4 vs;void main(){vec2 s=clamp(vs.xy,vs.zw,1.-vs.zw);vec3 n=normalize(cross(vu,vv));vec3 p=vo+vu*s.x+vv*s.y+n*.015;vec4 A,D;vec3 B;trace(p,n,false,A,B,D);oA=A;oB=vec4(B,1.);oD=D;}` });
   setU(progs.lm, uni);
   const sc = new THREE.Scene(), cam = new THREE.Camera(); const mesh = new THREE.Mesh(geo, progs.lm); mesh.frustumCulled = false; sc.add(mesh);
-  renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(sc, cam);
+  renderer.setRenderTarget(rt); renderer.setClearColor(0, 0); renderer.clear();
+  // às fatias: no Windows, um só desenho com mais de dois segundos faz o sistema reiniciar a placa gráfica
+  { const N = size > 256 ? 12 : size > 128 ? 6 : 3, gl = renderer.getContext(); rt.scissorTest = true; for (let i = 0; i < N; i++) { const a = Math.floor(size * i / N), b = Math.floor(size * (i + 1) / N); rt.scissor.set(0, a, size, b - a); renderer.setRenderTarget(rt); renderer.render(sc, cam); gl.flush(); } rt.scissorTest = false; }
   // --- sondas
   const sz = [0, 1, 2].map(i => room.max[i] - room.min[i]); const step = room.open ? 2.4 : 1.0; const n = sz.map((s, i) => Math.max(2, Math.min(24, Math.round(s / (i === 1 ? step * .8 : step)) + 1)));
   const o3 = { ...opt, count: 1 }; const p3 = new THREE.WebGL3DRenderTarget(n[0], n[1], n[2], o3);

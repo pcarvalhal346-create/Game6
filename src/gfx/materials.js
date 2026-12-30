@@ -70,7 +70,7 @@ float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return f
 vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
 vec2 ripple(vec2 p,float t){vec2 n=vec2(0);for(int i=0;i<2;i++){vec2 q=p*(1.+float(i)*.6)+float(i)*3.7;vec2 id=floor(q),f=fract(q)-.5;float r=h21(id);float ph=fract(t*(.9+r*.5)+r*7.);vec2 c=f-(h22(id)-.5)*.5;float d=length(c)+1e-4;n+=c/d*sin((d-ph*.42)*46.)*smoothstep(.09,.0,abs(d-ph*.42))*(1.-ph);}return n;}
 vec3 bumpN(vec3 N,vec2 uv,vec3 nm){vec3 p=vW;vec3 dp1=dFdx(p),dp2=dFdy(p);vec2 du1=dFdx(uv),du2=dFdy(uv);vec3 a=cross(dp2,N),b=cross(N,dp1);vec3 T=a*du1.x+b*du2.x,B=a*du1.y+b*du2.y;float im=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-12));return normalize(T*im*nm.x+B*im*nm.y+N*nm.z);}
-float ggx(vec3 N,vec3 V,vec3 L,float r,float f0,out float F){vec3 H=normalize(L+V);float a=r*r,a2=a*a;float nh=max(dot(N,H),0.),nl=max(dot(N,L),0.),nv=max(dot(N,V),.05),vh=max(dot(V,H),0.);float d=nh*nh*(a2-1.)+1.;float D=a2/(PI*d*d+1e-6);float k=a*.5+.03;float vis=.25/((nl*(1.-k)+k)*(nv*(1.-k)+k));F=f0+(1.-f0)*pow(1.-vh,5.);return min(D*vis,60.);}
+float ggx(vec3 N,vec3 V,vec3 L,float r,float f0,out float F){vec3 H=normalize(L+V);float a=r*r,a2=a*a;float nh=max(dot(N,H),0.),nl=max(dot(N,L),0.),nv=max(dot(N,V),.05),vh=max(dot(V,H),0.);float d=nh*nh*(a2-1.)+1.;float D=a2/(PI*d*d+1e-6);float k=a*.5+.03;float vis=.25/((nl*(1.-k)+k)*(nv*(1.-k)+k));F=f0+(1.-f0)*pow(clamp(1.-vh,0.,1.),5.);return min(D*vis,60.);}
 // sombra com penumbra: nítida junto do objecto que a faz, cada vez mais macia com a distância
 float sombra(vec3 p,float nl){vec4 s=uShM*vec4(p,1.);if(s.w<=0.)return 1.;vec3 c=s.xyz/s.w*.5+.5;if(any(lessThan(c.xy,vec2(.002)))||any(greaterThan(c.xy,vec2(.998)))||c.z>1.)return 1.;
 #if PCSS>0
@@ -242,7 +242,7 @@ void main(){
   float ry=(viewMatrix*vec4(R,0.)).y;col+=uVKey*metal*F0*ao*(.05+.30*smoothstep(-.1,.8,ry)+.75*exp(-pow((ry-.12)*(5.-3.*rough),2.)))*(1.-rough*.55);}
  #endif
  #ifdef REAL
- {float pu=.5+.5*sin(uTime*2.6+vW.x*3.+vW.z*2.);vec3 re=alb*(.16+.16*pu)+vec3(1.,.86,.62)*pow(1.-nv,2.2)*(.10+.20*pu);
+ {float pu=.5+.5*sin(uTime*2.6+vW.x*3.+vW.z*2.);vec3 re=alb*(.16+.16*pu)+vec3(1.,.86,.62)*pow(max(0.,1.-nv),2.2)*(.10+.20*pu);
   #ifdef DAY
   re*=2.4;
   #endif

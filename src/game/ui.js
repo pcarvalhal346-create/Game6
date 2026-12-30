@@ -43,7 +43,7 @@ export class UI {
   // --- ecrãs genéricos
   set(h, name) { this.scr.innerHTML = ''; this.scr.className = ''; this.open = name; if (typeof h === 'string') this.scr.innerHTML = h; else this.scr.append(h); return this.scr; }
   close() { this.scr.innerHTML = ''; this.scr.className = 'hid'; this.open = null; this.modal(null); }
-  modal(n, onClose) { this.mod.innerHTML = ''; this.mod.className = n ? '' : 'hid'; if (n) { this.mod.append(n); this.mod.onclick = e => { if (e.target === this.mod) { AU.play('ui2', { v: .4 }); this.modal(null); onClose?.(); } }; } this.hasModal = !!n; }
+  modal(n, onClose) { if (this.fixo) return; this.mod.innerHTML = ''; this.mod.className = n ? '' : 'hid'; if (n) { this.mod.append(n); this.mod.onclick = e => { if (e.target === this.mod) { AU.play('ui2', { v: .4 }); this.modal(null); onClose?.(); } }; } this.hasModal = !!n; }
   B(t, fn, c) { const b = el('button', c || '', t); b.onclick = e => { e.stopPropagation(); AU.play('ui', { v: .5 }); fn(b); }; return b; }
   mainMenu() { // título ao centro, lista fina e uma linha que explica a opção marcada
     const g = this.game, m = el('div', 'capa'), last = g.lastSave(), cx = el('div', 'meio'), n = el('nav'), pe = el('p', 'dica'); m.append(...ervas(), el('div', 'veu')); cx.append(el('img', 'titulo'), el('div', 'subt', 'O silêncio de Valdrava'), n); cx.firstChild.src = 'assets/logo.webp'; cx.firstChild.alt = 'UNSUNG'; m.append(cx, pe); APP.canto(this, m);

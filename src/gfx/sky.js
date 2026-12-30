@@ -17,7 +17,7 @@ void main(){vec3 r=normalize(d);float el=r.y;float az=atan(r.x,r.z);vec3 c;
 #ifdef STORM
  vec2 p=r.xz/(max(el,0.)+.22);float n=fb(p*1.1+vec2(uTime*.02,uTime*.011));float n2=fb(p*2.7-vec2(uTime*.03,0.)+n);float cl=smoothstep(.25,.85,n*.65+n2*.45);
  c=mix(vec3(.014,.024,.034),vec3(.072,.098,.115),cl);
- float fd=.5+.5*cos(az-uFA);c+=uFlash*vec3(.55,.68,1.)*(.08+pow(fd,6.)*1.6*smoothstep(.2,.9,n2)*exp(-abs(el-.35)*2.2));
+ float fd=max(0.,.5+.5*cos(az-uFA));c+=uFlash*vec3(.55,.68,1.)*(.08+pow(fd,6.)*1.6*smoothstep(.2,.9,n2)*exp(-abs(el-.35)*2.2));
  float sd=max(dot(r,uSunD),0.);float mo=smoothstep(.99955,.9997,sd)*(.75+.25*n);
  #ifdef CAPA
  float vl=smoothstep(.35,.75,n2*.7+n*.4);c=mix(vec3(.040,.056,.078),vec3(.150,.185,.230),smoothstep(.18,.82,n*.6+n2*.5))*(.72+.5*smoothstep(.75,.0,el));c+=vec3(.16,.20,.25)*pow(sd,9.)*(1.-vl*.45)+vec3(.20,.24,.28)*pow(sd,70.)*(1.-vl*.6);
