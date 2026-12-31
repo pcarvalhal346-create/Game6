@@ -1,9 +1,9 @@
 // Jogo sem internet. Cada ficheiro fica guardado com a sua marca (sha-256): uma versão nova só troca o que mudou,
 // e nunca se misturam ficheiros de versões diferentes. A lista é escrita por ferramentas/offline.mjs.
-/* lista */ const V = '0e385e81a6', F = {
+/* lista */ const V = 'b7e334b06e', F = {
   "index.html": ["25e12f1ae035",6],
   "manifest.json": ["f1b551acd17f",1],
-  "style.css": ["867c379bd8a8",42],
+  "style.css": ["20d7886ff92f",43],
   "assets/icone-180.png": ["769a5adddd92",35],
   "assets/icone-192.png": ["51dc714b46d8",39],
   "assets/icone-512.png": ["5ea4257e7b86",123],
@@ -229,7 +229,7 @@
   "src/game/humor.js": ["ac2fd8939077",14],
   "src/game/icons.js": ["c11f40f88951",12],
   "src/game/input.js": ["bb70379fe498",8],
-  "src/game/instala.js": ["49cd113584b7",7],
+  "src/game/instala.js": ["3e61e269b605",9],
   "src/game/inventory.js": ["409157e1183c",4],
   "src/game/items.js": ["6d6d2ee03b4f",31],
   "src/game/merc.js": ["77e9a43ca6a4",10],
@@ -244,17 +244,17 @@
   "src/game/story_ines.js": ["c0b1bde482cc",30],
   "src/game/story_quartel.js": ["675cde830382",6],
   "src/game/story_vila.js": ["d1b84bcde5de",16],
-  "src/game/ui.js": ["f8942724771b",39],
+  "src/game/ui.js": ["01be73a20b00",39],
   "src/gfx/geo.js": ["577a90edb1a2",12],
   "src/gfx/grade.js": ["c8327e125e0f",6],
   "src/gfx/lightbake.js": ["fd12bd83fe6f",11],
   "src/gfx/materials.js": ["e6c671010f55",19],
   "src/gfx/particles.js": ["59cad61bdde5",17],
   "src/gfx/photo.js": ["d1074f8b5b0f",1],
-  "src/gfx/pipeline.js": ["b1ba07a710ce",28],
+  "src/gfx/pipeline.js": ["b1eee1efad0b",28],
   "src/gfx/sky.js": ["3cd2343a678c",10],
   "src/gfx/textures.js": ["e61f9cb9055c",31],
-  "src/main.js": ["34e463b8003f",53],
+  "src/main.js": ["ab65409d90cf",54],
   "src/models/casa.js": ["01ad2f4234e8",31],
   "src/models/espantalho.js": ["0fd63ba49b04",12],
   "src/models/fatos.js": ["3be74259eecc",9],
@@ -269,6 +269,7 @@
   "src/models/vila.js": ["4819a05e563d",32],
   "src/models/weapons.js": ["719a886c3c9b",37],
   "src/util.js": ["513ee0efdf48",2],
+  "src/versao.js": ["bb8ee55c46d4",1],
   "src/world/capa.js": ["e8a08f41394d",3],
   "src/world/casa.js": ["35f85d5bb26d",15],
   "src/world/cave.js": ["539ed426cd88",19],
@@ -294,11 +295,27 @@ const guarda = async (p, r) => { const b = await r.arrayBuffer(); if (await marc
 const vai = p => fetch(base + p, { cache: 'no-cache' });
 const falta = async () => { const c = await caches.open(CAIXA), t = new Set((await c.keys()).map(q => q.url)); return Object.keys(F).filter(p => !t.has(chave(p))); };
 
+// pode trocar já de versão? As páginas dizem se alguém está a jogar; as mais antigas não sabem responder, e essas só se recarregam se ainda agora abriram
+const SOZINHO = base + 'sozinho';
+const livre = async t0 => {
+  if (!self.registration.active) return false; const J = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(j => j.url.startsWith(base) && j.visibilityState === 'visible');
+  const R = await Promise.all(J.map(j => new Promise(ok => { const c = new MessageChannel(); setTimeout(ok, 1500, null); c.port1.onmessage = m => ok(m.data); j.postMessage('trocar?', [c.port2]); })));
+  if (R.includes('nao') || R.includes(null) && Date.now() - t0 > 25000) return false; await (await caches.open(CAIXA)).put(SOZINHO, new Response(String(Date.now()))); return true; // em disco: o navegador pode desligar isto antes de activar
+};
+// pedida a meio da rajada de ficheiros de uma página a abrir, a troca às vezes fica presa no Chrome: espera pela acalmia e insiste
+let activo = 0; const salta = (n = 0) => setTimeout(() => { if (activo || n > 9) return; self.skipWaiting(); salta(n + 1); }, 2000);
 self.addEventListener('install', e => e.waitUntil((async () => { // quem já tem o jogo todo só muda de versão quando a nova também estiver toda
-  if (!await (await caches.open(CAIXA)).match(base + FEITO)) return; const L = await falta(); const um = async () => { for (let p; p = L.pop();) { const r = await vai(p); if (!r.ok || !await guarda(p, r)) throw new Error('versão incompleta: ' + p); } }; await Promise.all([um(), um(), um()]);
+  const t0 = Date.now(); await completa(); if (await livre(t0)) salta();
 })()));
-self.addEventListener('activate', e => e.waitUntil((async () => { const c = await caches.open(CAIXA), bons = new Set([base + FEITO, ...Object.keys(F).map(chave)]); for (const q of await c.keys()) if (!bons.has(q.url)) await c.delete(q); await self.clients.claim(); })()));
-self.addEventListener('message', e => { const p = e.ports[0]; if (e.data === 'troca') self.skipWaiting(); else if (e.data === 'estado') e.waitUntil((async () => { const L = await falta(), t = Object.values(F).reduce((a, q) => a + q[1], 0); if (!L.length) await (await caches.open(CAIXA)).put(base + FEITO, new Response(V)); p.postMessage({ V, total: t, falta: L.map(q => [q, F[q][1]]) }); })()); });
+const completa = async () => {
+  const tudo = !!await (await caches.open(CAIXA)).match(base + FEITO), L = (await falta()).filter(p => tudo || /^(index\.html|style\.css|src\/|vendor\/)/.test(p)); // o código vem sempre completo: nunca se misturam versões
+  const um = async () => { for (let p; p = L.pop();) { const r = await vai(p); if (!r.ok || !await guarda(p, r)) throw new Error('versão incompleta: ' + p); } }; await Promise.all([um(), um(), um()]);
+};
+self.addEventListener('activate', e => e.waitUntil((async () => { activo = 1; const c = await caches.open(CAIXA), so = Date.now() - (await (await c.match(SOZINHO))?.text() || 0) < 12000, bons = new Set([base + FEITO, ...Object.keys(F).map(chave)]); for (const q of await c.keys()) if (!bons.has(q.url)) await c.delete(q); await self.clients.claim();
+  // tudo o que está aberto neste instante veio da versão anterior. Sem esperar: a página nova só chega depois de isto acabar
+  if (so) for (const j of await self.clients.matchAll({ type: 'window' })) if (j.visibilityState === 'visible') { const vai = async () => j.navigate ? j.navigate(j.url) : j.postMessage('recarrega'); vai().catch(() => new Promise(ok => setTimeout(ok, 1500)).then(vai)).catch(() => { }); }
+})()));
+self.addEventListener('message', e => { const p = e.ports[0]; if (e.data === 'troca') salta(); else if (e.data === 'estado') e.waitUntil((async () => { const L = await falta(), t = Object.values(F).reduce((a, q) => a + q[1], 0); if (!L.length) await (await caches.open(CAIXA)).put(base + FEITO, new Response(V)); p.postMessage({ V, total: t, falta: L.map(q => [q, F[q][1]]) }); })()); });
 self.addEventListener('fetch', e => {
   const u = e.request.url; if (e.request.method !== 'GET' || !u.startsWith(base)) return; let p = decodeURIComponent(u.slice(base.length).split(/[?#]/)[0]); if (!p && e.request.mode === 'navigate') p = 'index.html'; if (!Object.hasOwn(F, p)) return;
   e.respondWith((async () => { const t = await (await caches.open(CAIXA)).match(chave(p)); if (t) return t; const r = await vai(p); if (r.ok) e.waitUntil(guarda(p, r.clone()).catch(() => { })); return r; })());

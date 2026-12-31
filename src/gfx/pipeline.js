@@ -28,7 +28,7 @@ export function protege(r) {
 export class Pipeline {
   constructor(canvas, preset) {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
-    r.autoClear = false; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false; r.setPixelRatio(1); protege(r);
+    r.autoClear = false; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.info.autoReset = false; r.setPixelRatio(1); protege(r); try { const g = r.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); this.placa = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER) || '').replace(/^ANGLE \((.*)\)$/, '$1').slice(0, 110); } catch { this.placa = ''; }
     this.dyn = 1; this.lamps = Array.from({ length: 4 }, () => ({ p: new THREE.Vector4(), c: new THREE.Vector4(), a: new THREE.Vector3(), b: new THREE.Vector3() }));
     this.fx = { hurt: 0, fade: 0, dead: 0, grain: 1, chroma: 1, vig: 1, warm: 0, exposure: 1, focus: 0, sat: 1, noise: 0, ln: 0, mb: 1 };
     this.shCam = new THREE.PerspectiveCamera(60, 1, .15, 30); this.shOrtho = new THREE.OrthographicCamera(-26, 26, 26, -26, 1, 120);
