@@ -1,7 +1,7 @@
 // Jogo sem internet. Cada ficheiro fica guardado com a sua marca (sha-256): uma versão nova só troca o que mudou,
 // e nunca se misturam ficheiros de versões diferentes. A lista é escrita por ferramentas/offline.mjs.
-/* lista */ const V = 'ba5671cad6', F = {
-  "index.html": ["25e12f1ae035",6],
+/* lista */ const V = '2c428c151d', F = {
+  "index.html": ["b84c446e8764",7],
   "manifest.json": ["f1b551acd17f",1],
   "style.css": ["169892fe7480",43],
   "assets/icone-180.png": ["769a5adddd92",35],
@@ -253,23 +253,23 @@
   "src/gfx/photo.js": ["d1074f8b5b0f",1],
   "src/gfx/pipeline.js": ["98011f9ed399",31],
   "src/gfx/sky.js": ["3cd2343a678c",10],
-  "src/gfx/textures.js": ["e61f9cb9055c",31],
-  "src/main.js": ["0650b193f119",56],
+  "src/gfx/textures.js": ["848ff91b5303",31],
+  "src/main.js": ["e052ad63f14f",56],
   "src/models/casa.js": ["01ad2f4234e8",31],
   "src/models/espantalho.js": ["0fd63ba49b04",12],
   "src/models/fatos.js": ["3be74259eecc",9],
   "src/models/fora.js": ["135dd5fa6e08",28],
   "src/models/maos.js": ["796ba3addba5",10],
   "src/models/mdl.js": ["6515b8352594",3],
-  "src/models/monsters.js": ["3bbcffc202b5",37],
+  "src/models/monsters.js": ["041b1e12399b",37],
   "src/models/props.js": ["fb2edb59d535",44],
   "src/models/quartel.js": ["754717e2752a",10],
   "src/models/ragdoll.js": ["531c58b84e2c",12],
   "src/models/sdf.js": ["f3b12c50b855",11],
   "src/models/vila.js": ["4819a05e563d",32],
   "src/models/weapons.js": ["719a886c3c9b",37],
-  "src/util.js": ["513ee0efdf48",2],
-  "src/versao.js": ["63f3d2638f21",1],
+  "src/util.js": ["6a3cf53a0dda",3],
+  "src/versao.js": ["326db4341810",1],
   "src/world/capa.js": ["e8a08f41394d",3],
   "src/world/casa.js": ["35f85d5bb26d",15],
   "src/world/cave.js": ["539ed426cd88",19],
@@ -292,7 +292,7 @@ const CAIXA = 'unsung', FEITO = 'completo', base = new URL('./', self.location).
 const chave = p => base + p + '?h=' + F[p][0];
 const marca = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 6).map(v => v.toString(16).padStart(2, '0')).join('');
 const guarda = async (p, r) => { const b = await r.arrayBuffer(); if (await marca(b) !== F[p][0]) return false; await (await caches.open(CAIXA)).put(chave(p), new Response(b, { headers: { 'content-type': r.headers.get('content-type') || 'application/octet-stream' } })); return true; };
-const vai = p => fetch(base + p, { cache: 'no-cache' });
+const vai = async p => { for (const t of [500, 1500, 0]) { const r = await fetch(base + p, { cache: 'no-cache' }); if (r.status < 500 || !t) return r; await new Promise(ok => setTimeout(ok, t)); } }; // um soluço do servidor não deita fora a versão nova
 const falta = async () => { const c = await caches.open(CAIXA), t = new Set((await c.keys()).map(q => q.url)); return Object.keys(F).filter(p => !t.has(chave(p))); };
 
 // pode trocar já de versão? As páginas dizem se alguém está a jogar; as mais antigas não sabem responder, e essas só se recarregam se ainda agora abriram

@@ -13,7 +13,9 @@
 <link rel="apple-touch-icon" href="assets/icone-180.png">
 <link rel="icon" type="image/png" href="assets/icone-192.png">
 <meta name="apple-mobile-web-app-title" content="UNSUNG">
-<link rel="stylesheet" href="style.css">
+<script>/* se um ficheiro do jogo não chegar, tenta abrir outra vez sozinho, até três vezes */
+function soluco(){let n=3;try{n=+sessionStorage.soluco||0;sessionStorage.soluco=n+1}catch{}if(n<3)setTimeout(()=>location.reload(),1200*(n+1));else{try{delete sessionStorage.soluco}catch{}const m=document.getElementById('lmsg');if(m)m.textContent='O jogo não chegou completo. Verifica a internet e recarrega a página.'}}</script>
+<link rel="stylesheet" href="style.css" onerror="soluco()">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -68,6 +70,6 @@
   <symbol id="i-pause" viewBox="0 0 48 48"><path d="M12 9h8v30h-8zM28 9h8v30h-8z"/></symbol>
 </defs></svg>
 <noscript>É preciso JavaScript para jogar.</noscript>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="src/main.js" onerror="soluco()"></script>
 </body>
 </html>
