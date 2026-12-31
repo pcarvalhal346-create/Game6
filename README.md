@@ -25,7 +25,7 @@ Precisa de um endereço próprio com HTTPS, por exemplo o GitHub Pages deste rep
 3. Abre o jogo pelo ícone. Fica em ecrã inteiro.
 4. Deixa-o no menu com Wi‑Fi até acabar de guardar tudo (cerca de 44 MB). A partir daí joga-se sem internet.
 
-As gravações feitas no Safari não passam para o ícone. Quando há versão nova, o jogo descarrega só o que mudou e usa-a na vez seguinte.
+As gravações feitas no Safari não passam para o ícone. Quando há versão nova, o jogo descarrega só o que mudou. Se ainda ninguém mexeu, troca logo; a meio de uma partida, espera pelo menu.
 
 | | Telemóvel | Teclado e rato |
 |---|---|---|
@@ -40,7 +40,7 @@ As gravações feitas no Safari não passam para o ícone. Quando há versão no
 | Mala, mapa, pausa | botões no topo | Tab, M, P ou Esc |
 | Acender o caminho | tocar na seta do objectivo | T |
 
-No PC os botões de toque desaparecem assim que se usa o rato ou o teclado. Nos menus, as setas e Enter escolhem e Esc volta atrás. Em Opções há ecrã inteiro e gráficos Alto e Ultra.
+No PC os botões de toque desaparecem assim que se usa o rato ou o teclado. Nos menus, as setas e Enter escolhem e Esc volta atrás. Em Opções há ecrã inteiro e gráficos Alto e Ultra. No PC o jogo mede a placa no menu e escolhe a qualidade sozinho; quem a escolher em Opções fica com a que escolheu.
 
 Com comando: manípulo esquerdo anda e, carregado, corre; gatilhos apontam e disparam; A usa, B agacha, X recarrega, Y troca de arma; LB faca, RB detector; cruz para lanterna, mapa, curar e caminho; View abre a mala e Menu faz pausa.
 

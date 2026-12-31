@@ -1,2 +1,2 @@
 // escrito por ferramentas/offline.mjs
-export const VERSAO = '07d20e';
+export const VERSAO = '69f78f';
