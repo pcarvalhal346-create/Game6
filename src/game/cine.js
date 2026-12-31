@@ -54,7 +54,7 @@ export class Cine {
     g.env(dt, c, room); g.fx.hurt = 0; g.fx.fade = damp(g.fx.fade, 0, 4, dt); g.fx.exposure = g.opt.bright * (s.ex || 1); g.fx.sat = s.tv ? .16 : 1; g.fx.noise = s.tv ? .10 + .75 * Math.exp(-run.t * 6) + (v(s.ns) || 0) : 0; const fd = s.fd === undefined ? c.position.distanceTo(this.tgt) : v(s.fd); g.pl3.dof(s.dof ?? .8, fd); g.lamps(c.position); g.pl3.vm = [0, 0]; g.pl3.rastos([...run.A, ...g.enemies.map(q => q.a)], c); g.pl3.render(Z.scene, c, dt, { day: Z.day, wet: Z.def.wet || (room?.floorO?.wet ? 1 : 0), focus: c.position, exposure: (Z.def.ex || 1) * (run.s.ex || 1) }); g.ui.tick(dt); if (g.frame % 30 === 0) AU.listener(c.position, V(l[0] - p[0], 0, l[2] - p[2]).normalize()); AU.tick(); if (run.t >= s.t && !run.busy) this.next();
   }
 }
-const BOCA = { quimze: 'QuimZé', ines: 'Isaura', zines: 'Isaura', leal: 'Dra. Perpétua', chico: 'Tibúrcio', mutante: 'A Ronda' }; // quem mexe a boca com que voz
+const BOCA = { quimze: 'QuimZé', ines: 'Isaura', zines: 'Isaura', leal: 'Dra. Perpétua', chico: 'Tibúrcio', mutante: 'Snape Dog' }; // quem mexe a boca com que voz
 export const SCENES = {
   ...CENAS_INES, ...CENAS_VILA, ...CENAS_CASA, ...CENAS_QUARTEL,
   // ---------------------------------------------------------------- chegada à quinta
@@ -88,7 +88,7 @@ export const SCENES = {
       { t: 5.0, a: [0, 1.3, -3], b: [0, 1.9, -5.4], la: [0, 1.7, -12], lb: [0, 2.6, -12], f: [44, 38], dof: .2, on() { q.look = [0, 0]; q.root.position.set(0, 0, -2); g.lightning(); }, sub: [['A Isaura está lá em baixo. Eu também.', 2.8, DL], ['Só falta tu desceres.', 2, DL]], ev: [[2.6, () => AU.play('moan', { k: 6, v: .5, r: .8 })]] },
     ], end() { r.elec.fl = 0; } };
   },
-  // ---------------------------------------------------------------- a Ronda
+  // ---------------------------------------------------------------- o Snape Dog
   osvaldo(c) {
     const g = c.g, Z = g.zone, r = Z.room.corredor, d = Z.door.m_var, m = c.act('mutante', r.cx, r.z1 + 1.5, Math.PI); const q = c.act('quimze', g.pl.pos.x, g.pl.pos.z, Math.PI / 2); m.alert = 0; const X = r.cx; return { hide: ['cr_s', 'cr_z', 'osvaldo'], shots: [
       { t: 3.4, a: () => at(q, 1.2, 1.55, .6), b: () => at(q, .95, 1.6, .5), la: () => head(q, .05), f: 30, dof: 1, on() { c.key(0, at(q, 1.5, 2.0, -.9), [2.4, 1.4, .7], 5); AU.play('mbox', { v: .5, r: .75 }); AU.play('mbox', { v: .4, r: .5, d: .7 }); for (let i = 0; i < 3; i++) AU.play('stepbig', { k: 2, v: .5 + i * .2, d: 1.1 + i * .75 }); }, up(k, t) { if (Math.abs(t % .75 - .35) < .02) g.pl.shake = .25; q.look = [lerp(0, 1.0, smooth(.4, .7, k)), 0]; } },

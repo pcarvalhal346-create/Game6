@@ -1,4 +1,4 @@
-// Capítulos II a IV: a vila de noite. A Perpétua nos altifalantes, a Ronda na escola, o padre no confessionário, o sino e a rádio.
+// Capítulos II a IV: a vila de noite. A Perpétua nos altifalantes, o Snape Dog na escola, o padre no confessionário, o sino e a rádio.
 import { AU } from './audio.js';
 import { PZ } from './puzzles.js';
 import { Enemy } from './enemies.js';
@@ -59,7 +59,7 @@ export class Vila {
     const g = this.g, F = this.F, D = DEF[g.S.diff] || DEF.normal; if (g.pl.dead) { this.on = 0; g.ui.timer(null); return; } this.aq -= dt; g.ui.timer(Math.max(0, this.aq)); this.wv -= dt; this.rt -= dt;
     if (this.wv <= 0 && this.aq > 5) { const vivos = g.enemies.filter(e => e.onda && e.state !== 'dead').length; this.wv = vivos < D.max ? D.cad * (.8 + Math.random() * .4) : 1.5; if (vivos < D.max) this.vem(); }
     if (this.rt <= 0) { this.rt = 2.2; for (const e of g.enemies) if ((e.onda || e === g.enx && this.rv === 1) && ['idle', 'wander', 'search', 'return', 'investigate'].includes(e.state)) { e.goal = [g.pl.pos.x, g.pl.pos.z]; if (e.state !== 'investigate') e.set('investigate'); } }
-    if (this.aq < 20 && !this.rv) { this.rv = 1; if (g.enx) { const e = g.enx, d = e.dist(); if (d > 9 || e.state === 'down') { if (!e.vis) { e.x = 9.4; e.z = 1.8; e.path = null; e.room = g.zone.room.largo; e.a.setRoom(e.room); } } if (e.state !== 'down') { e.hu = 0; e.goal = [g.pl.pos.x, g.pl.pos.z]; e.set('investigate'); } } else this.ronda(0, [9.4, 1.8]); AU.play('roar', { quem: 'mutante', v: 1, p: { x: 10, y: 1.6, z: 1.8 }, max: 60, occ: 1 }); this.diz('É a Ronda. Está no largo.', 2.4); }
+    if (this.aq < 20 && !this.rv) { this.rv = 1; if (g.enx) { const e = g.enx, d = e.dist(); if (d > 9 || e.state === 'down') { if (!e.vis) { e.x = 9.4; e.z = 1.8; e.path = null; e.room = g.zone.room.largo; e.a.setRoom(e.room); } } if (e.state !== 'down') { e.hu = 0; e.goal = [g.pl.pos.x, g.pl.pos.z]; e.set('investigate'); } } else this.ronda(0, [9.4, 1.8]); AU.play('roar', { quem: 'mutante', v: 1, p: { x: 10, y: 1.6, z: 1.8 }, max: 60, occ: 1 }); this.diz('É o Snape Dog. Está no largo.', 2.4); }
     if (this.aq <= 0) { this.on = 0; F.v_ar = 1; g.ui.timer(null); AU.play('power', { v: .9 }); g.zone.room.estudio.elec.base = 1.5; this.st.obj('Passa a linha à Perpétua: a mesa de emissão, no estúdio.'); g.ui.toast('No ar', null, 'O emissor está quente. Estúdio, nas traseiras do café.'); this.diz('Já tenho sinal. Agora passa-me a linha.', 3, 'Dra. Perpétua (telefone):'); }
   }
   vem() { // nasce onde não se vê

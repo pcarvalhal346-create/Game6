@@ -1,4 +1,4 @@
-// Capítulo V: a casa do pai. A voz que não é da Isaura, o compartimento atrás dos livros, a caixa de música e a Ronda à porta.
+// Capítulo V: a casa do pai. A voz que não é da Isaura, o compartimento atrás dos livros, a caixa de música e o Snape Dog à porta.
 import { AU } from './audio.js';
 import { PZ } from './puzzles.js';
 
@@ -16,7 +16,7 @@ export class Casa {
   }
   abre(ja) { const g = this.g, d = g.zone.door.c_sec; d.lock = null; g.S.doors.c_sec = { u: 1, o: 1 }; g.zone.addCol({ x: d.x - 1.08, z: d.z + .34, hx: .56, hz: .16, ry: 0, y0: 0, y1: 2.3 }); if (ja) { d.target = d.open = 1; d.pose(); d.sync(); } else { d.toggle(d.x, d.z + 1, 1); AU.play('scrape', { v: 1, r: .7 }); AU.play('slide', { v: .8, d: .2 }); } g.zone.navDirty = true; }
   update() {
-    const g = this.g, F = this.F; if (g.inv.key('caixa') && !F.c_ronda && g.room?.id === 'hall' && g.pl.pos.z < 2 && !g.cine.run) { F.c_ronda = 1; for (const e of g.enemies) if (['chase', 'attack', 'grab', 'hunt'].includes(e.state)) e.set('search', 4); g.cine.play('c_ronda').then(() => { const d = g.zone.door.c_porta; g.S.doors.c_porta = { u: 1, o: 1 }; if (d.target <= 0) d.toggle(0, 7, 1); this.st.obj('Segue pela estrada da quinta. O portão fica do lado direito do pátio.'); g.ui.toast('Caixa de música', 'caixa', 'Quando a Ronda estiver perto, dá corda à caixa. Demora a recuperar.'); g.saveGame('auto'); }); }
+    const g = this.g, F = this.F; if (g.inv.key('caixa') && !F.c_ronda && g.room?.id === 'hall' && g.pl.pos.z < 2 && !g.cine.run) { F.c_ronda = 1; for (const e of g.enemies) if (['chase', 'attack', 'grab', 'hunt'].includes(e.state)) e.set('search', 4); g.cine.play('c_ronda').then(() => { const d = g.zone.door.c_porta; g.S.doors.c_porta = { u: 1, o: 1 }; if (d.target <= 0) d.toggle(0, 7, 1); this.st.obj('Segue pela estrada da quinta. O portão fica do lado direito do pátio.'); g.ui.toast('Caixa de música', 'caixa', 'Quando o Snape Dog estiver perto, dá corda à caixa. Demora a recuperar.'); g.saveGame('auto'); }); }
   }
   trig(id) {
     const g = this.g, F = this.F; switch (id) {

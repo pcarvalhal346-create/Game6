@@ -12,7 +12,7 @@ Nada aqui vem de outros jogos. Os materiais de terceiros têm licença livre.
 | Vozes das falas (`som/falas_q.txt`, `som/falas_i.txt`): sintetizadas por computador para este jogo, sem gravar actores | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), modelo multilingue 1.0 | Apache 2.0 |
 | Three.js r180 (`../vendor`) | [three.js](https://threejs.org) | MIT |
 
-Feito para este jogo: o mapa, a arquitectura, a folhagem, o esqueleto e a animação das criaturas, as feridas e o sangue, a Ronda, os cães, as armas, o espantalho, os restantes sons, a música e a história.
+Feito para este jogo: o mapa, a arquitectura, a folhagem, o esqueleto e a animação das criaturas, as feridas e o sangue, o Snape Dog, os cães, as armas, o espantalho, os restantes sons, a música e a história.
 
 ## Licença do Freedoom
 

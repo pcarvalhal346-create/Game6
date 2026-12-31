@@ -1,4 +1,4 @@
-// Cutscenes da vila de noite: a chegada, a voz nos altifalantes, a Ronda na escola, o padre, o sino e a ponte.
+// Cutscenes da vila de noite: a chegada, a voz nos altifalantes, o Snape Dog na escola, o padre, o sino e a ponte.
 import { AU } from './audio.js';
 import { head, at, title } from './planos.js';
 import { lerp, smooth } from '../util.js';
@@ -31,13 +31,13 @@ export const CENAS_VILA = {
       { t: 7.2, a: [2.2, 1.7, 5.2], b: [2.6, 2.4, 3.2], la: [5.6, 5.2, -12], lb: [6.6, 9.4, -13], f: [44, 34], dof: .1, on() { g.lightning(); AU.play('static', { v: .3 }); }, sub: [['Liga-me o emissor da torre, Joaquim.', 2.4, LA], ['Com a vila inteira a ouvir-me, levo-os para longe do teu caminho.', 3.8, LA]] },
     ], end() { g.pl.place(.3, 7.8, 0); } };
   },
-  // ---------------------------------------------------------------- a Ronda, na escola
+  // ---------------------------------------------------------------- o Snape Dog, na escola
   v_ronda(c) {
     const g = c.g, q = c.act('quimze', -29.0, 3.5, PI + .25), m = c.act('mutante', -30.75, -2.2, -PI / 2); m.alert = 0; m.look = [0, .3];
     return { ex: 1.02, shots: [
       { t: 5.0, a: [-28.75, 1.75, 4.7], b: [-28.9, 1.7, 4.3], la: [-30.4, 1.3, -1.8], f: [46, 40], dof: .4, on() { c.key(0, [-29.4, 2.4, -2.8], frio, 6); AU.play('growl', { quem: 'mutante', k: 3, v: .4 }); }, sub: [['Está ali alguém.', 1.8, QZ]] },
       { t: 6.0, a: [-31.35, 1.35, -.6], b: [-31.4, 1.45, -.85], la: () => head(m, -.12), f: [36, 30], dof: 1, on() { c.key(0, [-30.2, 1.9, -.7], quente, 4); c.key(1, [-29.0, 2.6, -3.6], frio, 6); m.play('kneel'); AU.play('growl', { quem: 'mutante', k: 3, v: .45, d: 1 }); }, up(k, t) { m.look = [Math.sin(t * .7) * .18, .35]; }, sub: [['Anda à procura de um casaco.', 2.6, QZ], ['Um a um. Com cuidado, como quem não quer acordar ninguém.', 3.2, QZ]] },
-      { t: 3.6, a: [-29.6, 1.25, .5], b: [-29.7, 1.3, .3], la: () => head(m, .02), f: [30, 24], dof: 1, hand: .6, on() { c.key(0, [-30.0, 2.0, -.4], [1.8, 1.7, 1.6], 5); AU.play('creak', { v: .5 }); }, up(k) { m.look = [lerp(0, 1.25, smooth(.25, .45, k)), lerp(.3, .02, smooth(.25, .45, k))]; }, ev: [[1.6, () => { title(c, 'A Ronda'); AU.play('growl', { quem: 'mutante', k: 3, v: .9 }); }]] },
+      { t: 3.6, a: [-29.6, 1.25, .5], b: [-29.7, 1.3, .3], la: () => head(m, .02), f: [30, 24], dof: 1, hand: .6, on() { c.key(0, [-30.0, 2.0, -.4], [1.8, 1.7, 1.6], 5); AU.play('creak', { v: .5 }); }, up(k) { m.look = [lerp(0, 1.25, smooth(.25, .45, k)), lerp(.3, .02, smooth(.25, .45, k))]; }, ev: [[1.6, () => { title(c, 'Snape Dog'); AU.play('growl', { quem: 'mutante', k: 3, v: .9 }); }]] },
       { t: 6.4, a: [-29.75, 1.6, 3.5], b: [-29.6, 1.6, 3.15], la: () => { const h = head(q, .02); return [h[0] - .3, h[1], h[2]]; }, f: [38, 34], dof: .7, hand: .5, on() { roda(q, -PI / 2 + .25); q.root.position.set(-28.72, 0, 1.6); m.play('idle'); m.look = [0, .05]; m.root.position.set(-30.4, 0, -2.4); c.walk(m, -29.75, .95, 1.0); q.look = [0, .08]; c.key(0, [-29.9, 2.0, 2.5], [1.6, 1.4, 1.1], 5); c.key(1, [-28.8, 2.6, -.4], frio, 5); for (let i = 0; i < 4; i++) AU.play('stepbig', { k: 2, v: .5 + i * .1, d: .3 + i * .95 }); }, up(k) { const s = smooth(.55, .66, k); m.look = [lerp(0, 1.0, s), .12]; q.look = [lerp(0, -.12, s), .08]; }, ev: [[4.2, () => AU.play('growl', { quem: 'mutante', k: 3, v: .7 })]] },
       { t: 5.2, a: () => at(q, 1.35, 1.56, .5), b: () => at(q, 1.15, 1.57, .4), la: () => head(q, .03), f: 30, dof: 1, on() { m.root.position.set(-27, 0, 3.2); m.go = null; roda(q, -PI / 2 + .1); AU.play('door_wood', { k: 2, v: .9, p: { x: -28.2, y: 1, z: 3.2 } }); AU.play('gasp', { v: .6, d: .8 }); c.key(0, [-30.2, 2.2, 1.0], quente, 5); }, sub: [['Parou à minha frente. Ouviu-me respirar.', 2.6, QZ], ['E foi-se embora.', 1.8, QZ]] },
     ], end() { g.pl.place(-29.2, 2.6, .3); } };
@@ -59,7 +59,7 @@ export const CENAS_VILA = {
       { t: 7.4, ...cort, sub: [['Anda aí um que não é como os outros.', 2.8, PA], ['Distingue os sons. Atirei-lhe um castiçal para longe e nem virou a cabeça.', 4.2, PA]] },
       { t: 6.0, ...cara, sub: [['O que é que ele fez?', 1.6, QZ], ['Veio direito à minha respiração. E ficou à porta, a ouvir.', 3.8, PA]] },
       { t: 8.0, ...cort, a: [-3.05, 1.3, -13.45], b: [-3.2, 1.34, -13.6], sub: [['As portas, parte-as. E faz sempre o mesmo caminho.', 3.2, PA], ['O quartel, a escola, a casa abandonada do caminho velho, a quinta.', 4.0, PA]] },
-      { t: 4.4, ...cara, sub: [['Anda à procura de alguém.', 2, QZ], ['Eu chamo-lhe a Ronda.', 2, PA]] },
+      { t: 4.4, ...cara, sub: [['Anda à procura de alguém.', 2, QZ], ['Eu chamo-lhe Snape Dog.', 2, PA]] },
       { t: 7.4, ...cort, on() { cort.on(); AU.play('pickup', { v: .6, d: .6 }); }, sub: [['Toma. É a chave da torre.', 2, PA], ['E deixa o Zé Badaladas em paz. Já não ouve nada. Só tiros.', 4.0, PA]] },
       { t: 6.0, ...cara, sub: [['Venha comigo.', 1.4, QZ], ['E quem é que lhes abria a porta de manhã?', 3.2, PA]] },
     ], end() { g.pl.place(-2.3, -14.4, PI / 2); } };
@@ -72,7 +72,7 @@ export const CENAS_VILA = {
       { t: 5.0, a: [6.0, 3.4, 1.0], b: [6.5, 5.2, -1.6], la: [6.6, 8.4, -12.4], lb: [6.62, 10.7, -13], f: [34, 24], dof: .1, up(k, t, dt) { g.story.cap?.badala?.(dt, t > 1.2); }, ev: [[1.2, () => { AU.play('lever', { v: .9, r: .6 }); }], [2.0, () => { AU.play('bell', { v: 1.1, jit: 0 }); g.pl.shake = .5; }]], sub: ['O relógio. Estava parado porque não tinha corrente.', 3.4, QZ] },
       ...(z ? [{ t: 5.0, a: [5.9, 1.35, -13.6], b: [6.0, 1.45, -13.9], la: () => head(z, -.05), f: [38, 30], dof: .9, on() { c.key(0, [5.5, 2.4, -14.2], quente, 5); c.key(1, [8.2, 2.6, -15.0], frio, 5); q.root.position.set(8.0, 0, -12.9); AU.play('bell', { v: .9, d: .2, jit: 0 }); AU.play('growl', { quem: 'mutante', k: 3, v: .7, r: .8, d: 2.2 }); }, up(k) { const s = smooth(.42, .72, k); roda(z, PI - s * 2.6); z.look = [0, lerp(.25, 0, s)]; }, sub: [['Não ouve o sino. Mas tem as cordas nas mãos.', 3.4, QZ]] }] : []),
       { t: 4.6, a: [.5, 1.5, -26.2], b: [.4, 1.55, -25.4], la: [0, 1.45, -21], f: [38, 30], dof: .6, on() { c.key(0, [0, 2.8, -24.6], quente, 8); AU.play('bell', { v: .9, d: .3, jit: 0 }); }, up(k, t) { v.forEach((a, i) => { const s = smooth(.16 + i * .10, .34 + i * .10, k); roda(a, ouve[i] - s * 2.9 * (i % 2 ? -1 : 1)); a.look = [0, -.2 * s]; }); }, ev: [[2.6, () => AU.play('alert', { k: 3, v: .7 })]] },
-      { t: 5.0, a: [-1.4, 1.1, 8.4], b: [-1.0, 1.2, 9.4], la: [.4, 1.7, 20], f: [34, 26], dof: .4, on() { m.alert = 0; m.root.position.set(.4, 0, 22.4); c.walk(m, .2, 14.0, 1.25); c.key(1, [2.4, 3.2, 16], [1.6, 1.6, 1.7], 9); AU.play('bell', { v: .7, d: .4, jit: 0 }); for (let i = 0; i < 5; i++) AU.play('stepbig', { k: 2, v: .5 + i * .08, d: .6 + i * .9 }); }, sub: [['E lá vem a Ronda. Essa não vem ao sino.', 3.0, QZ]] },
+      { t: 5.0, a: [-1.4, 1.1, 8.4], b: [-1.0, 1.2, 9.4], la: [.4, 1.7, 20], f: [34, 26], dof: .4, on() { m.alert = 0; m.root.position.set(.4, 0, 22.4); c.walk(m, .2, 14.0, 1.25); c.key(1, [2.4, 3.2, 16], [1.6, 1.6, 1.7], 9); AU.play('bell', { v: .7, d: .4, jit: 0 }); for (let i = 0; i < 5; i++) AU.play('stepbig', { k: 2, v: .5 + i * .08, d: .6 + i * .9 }); }, sub: [['E lá vem o Snape Dog. Esse não vem ao sino.', 3.0, QZ]] },
     ] };
   },
   // ---------------------------------------------------------------- a vila vai para a ponte

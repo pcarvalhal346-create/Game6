@@ -50,7 +50,7 @@ Regras, iguais para todos e em todo o jogo:
 - **QuimZé** — Joaquim José Salgueiro, 29 anos, bombeiro voluntário. Teimoso, protector, com humor seco. Perdeu o pai aos 16.
 - **Isaura Salgueiro** — 27 anos, irmã, também bombeira. Fez o turno dele.
 - **Dra. Perpétua Leal** — directora dos Laboratórios Orfeu. Acredita que vai salvar milhares. Trata QuimZé por «Joaquim» e por tu: conheceu‑o em criança. Está infectada e a perder a vista.
-- **Dr. Belmiro Vilhena, a Ronda** — o pai. Treze anos fechado. Alto, quase cego, resistente a tudo. Percorre sempre os sítios da família: quartel, escola, casa, quinta. Não quer vingança. Anda à procura dos filhos.
+- **Dr. Belmiro Vilhena, o Snape Dog** — o pai. Treze anos fechado. Alto, quase cego, resistente a tudo. Percorre sempre os sítios da família: quartel, escola, casa, quinta. Não quer vingança. Anda à procura dos filhos.
 - **Deolinda Salgueiro** — a mãe. Morreu em 1994.
 - **Tibúrcio** — colega do quartel. O primeiro infectado.
 - **Padre Hilário** — sobrevivente, fechado no confessionário.
@@ -58,7 +58,7 @@ Regras, iguais para todos e em todo o jogo:
 - **Dr. Pancrácio** — investigador que traiu Vilhena em 1985 e que lhe abriu a porta em 1998.
 - **Zulmira, Felisberto, Zeferino** — bombeira, alfaiate e doente da campanha da Isaura.
 
-O apelido: QuimZé e a Isaura usam o da mãe. A Perpétua dá a entender o outro na vila, a casa do pai confirma‑o, e só o relatório V‑01, na quinta, diz quem é a Ronda.
+O apelido: QuimZé e a Isaura usam o da mãe. A Perpétua dá a entender o outro na vila, a casa do pai confirma‑o, e só o relatório V‑01, na quinta, diz quem é o Snape Dog.
 
 ## Quem anda por aí
 
@@ -66,7 +66,7 @@ O apelido: QuimZé e a Isaura usam o da mãe. A Perpétua dá a entender o outro
 - **Chamadoras** — repetem vozes que ouviram. A primeira usa a da Isaura. Quando gritam, vêm os outros.
 - **Carcaças** — o osso fechou‑lhes os ouvidos. Lentas, muito resistentes, surdas a tudo menos a tiros. A primeira é o Sineiro.
 - **Cães** — os mastins da quinta.
-- **A Ronda** — aparece, desaparece, ignora distracções fáceis. Pára com a caixa de música.
+- **O Snape Dog** — aparece, desaparece, ignora distracções fáceis. Pára com a caixa de música.
 
 ## Capítulos
 
@@ -76,20 +76,20 @@ Casa do QuimZé, meia‑noite e vinte. A Isaura no rádio: «Quim? Estás aí?»
 ### II e III. A Vila que Deixou de Respirar / A Mulher nos Altifalantes — zona `vila`, de noite
 Portas abertas, televisões ligadas. No largo, a voz da Perpétua: «Se me estás a ouvir, não te mexas.» Afasta‑os com um altifalante. Pede a QuimZé que ligue o emissor da torre, para chegar à vila inteira. As perguntas: «Ainda te lembras do teu pai?» «Tiveste problemas de audição quando eras pequeno, não foi?» «Tens sentido alguma dor?»
 
-### IV. A Ronda — ainda na vila
-Na escola, a Ronda pára diante de um cabide de criança e passa‑lhe a mão. No confessionário, o Padre Hilário conta o que viu. Na torre está o Sineiro. Ligado o emissor e aguentado o cerco no estúdio, a Perpétua chama a vila para o outro lado e abre‑se o caminho da casa velha.
+### IV. O Snape Dog — ainda na vila
+Na escola, o Snape Dog pára diante de um cabide de criança e passa‑lhe a mão. No confessionário, o Padre Hilário conta o que viu. Na torre está o Sineiro. Ligado o emissor e aguentado o cerco no estúdio, a Perpétua chama a vila para o outro lado e abre‑se o caminho da casa velha.
 
 ### V. A Casa do Pai — zona `casa` (nova)
-Uma voz de Isaura chama do quarto dos miúdos. Não é ela. Na ombreira da porta, as alturas dos dois, com datas: «12‑5‑79, já ouve!» abre o compartimento atrás da estante. Fotografias, relatórios, a cassete do pai, a caixa de música. À saída, a Ronda. A caixa toca sozinha. «Joa… quim…» E vai‑se embora.
+Uma voz de Isaura chama do quarto dos miúdos. Não é ela. Na ombreira da porta, as alturas dos dois, com datas: «12‑5‑79, já ouve!» abre o compartimento atrás da estante. Fotografias, relatórios, a cassete do pai, a caixa de música. À saída, o Snape Dog. A caixa toca sozinha. «Joa… quim…» E vai‑se embora.
 
 ### VI. A Quinta da Surdina — zonas `quinta`, `mansao`, `noite`
-Chegada com a primeira luz. O caseiro Gervásio. A casa grande, a cantiga, os discos, a caixa grande. No cofre, o relatório V‑01: a Ronda é o pai. A Perpétua faz soar um tom na casa e QuimZé cai redondo; quando acorda é noite. Vai buscar a espingarda e a surdina‑branca à estufa.
+Chegada com a primeira luz. O caseiro Gervásio. A casa grande, a cantiga, os discos, a caixa grande. No cofre, o relatório V‑01: o Snape Dog é o pai. A Perpétua faz soar um tom na casa e QuimZé cai redondo; quando acorda é noite. Vai buscar a espingarda e a surdina‑branca à estufa.
 
 ### VII. A Traição — zona `cave`
 A Perpétua em pessoa. Tira‑lhe sangue. QuimZé faz o soro e entrega‑lho. «Compreendes o que está em causa, Joaquim? Eu posso salvar milhares de pessoas.» «E as pessoas cá de Valdrava?» «Foram um erro.» «Duzentas e doze pessoas não são um erro, caralho.» Fecha‑o no laboratório com gás. Ele sai pelos colectores.
 
 ### VIII. Uma Última Memória — zona `cave`
-O Farrusco, o cão que devia ter morrido há quinze anos. A Perpétua tenta mandar na Ronda com o som. Já não obedece. QuimZé fica com o soro, mas ferido e exposto: também está infectado. O laboratório começa a fechar‑se. Corredor abaixo, a Ronda. A caixa de música. «Pai?» «A… Isaura…» «Eu vou buscá‑la. Prometo.» Entram os outros e Vilhena fica entre eles e o filho.
+O Farrusco, o cão que devia ter morrido há quinze anos. A Perpétua tenta mandar no Snape Dog com o som. Já não obedece. QuimZé fica com o soro, mas ferido e exposto: também está infectado. O laboratório começa a fechar‑se. Corredor abaixo, o Snape Dog. A caixa de música. «Pai?» «A… Isaura…» «Eu vou buscá‑la. Prometo.» Entram os outros e Vilhena fica entre eles e o filho.
 
 ### IX. Ainda Estou Aqui — zona `cave`
 «Demoraste, seu cabrão.» «Também gosto muito de ti.» Uma dose, dois infectados. **O jogador escolhe.**
@@ -99,13 +99,13 @@ O Farrusco, o cão que devia ter morrido há quinze anos. A Perpétua tenta mand
 
 ## A noite da Isaura
 
-A mesma noite, do lado dela. Chega às 00:12. A Zulmira chama‑a da cozinha: a Zulmira já está morta. É aí que faz a chamada ao irmão, e é por isso que o avisa. O homem ferido na escada é o Dr. Pancrácio: «Não desças.» O Felisberto e mais dois estão fechados na sala. Sai pela varanda, entra pelo túnel, passa pelo Farrusco a dormir, é mordida, sabota os laboratórios e fecha‑se na cela 3. É a Ronda que leva a cassete dela para o arquivo. O fim segue o Final A: já lá fora, a voz do irmão chama‑a da mata. Ela trauteia a cantiga. Ele responderia com a última nota. Aquilo só repete.
+A mesma noite, do lado dela. Chega às 00:12. A Zulmira chama‑a da cozinha: a Zulmira já está morta. É aí que faz a chamada ao irmão, e é por isso que o avisa. O homem ferido na escada é o Dr. Pancrácio: «Não desças.» O Felisberto e mais dois estão fechados na sala. Sai pela varanda, entra pelo túnel, passa pelo Farrusco a dormir, é mordida, sabota os laboratórios e fecha‑se na cela 3. É o Snape Dog que leva a cassete dela para o arquivo. O fim segue o Final A: já lá fora, a voz do irmão chama‑a da mata. Ela trauteia a cantiga. Ele responderia com a última nota. Aquilo só repete.
 
 O que esta campanha acrescenta à outra:
 
 - **00:20, na cozinha.** A Chamadora ouve a chamada pela rádio, repete «Quim? Estás aí?» e foge pela janela. É essa voz que QuimZé encontra na casa do pai.
-- **03:17, no primeiro andar.** O Dr. Pancrácio chama a Ronda pelo nome: «Belmiro. Fui eu que te abri a porta.» A Ronda mata‑o. É dele que fala o relatório da segurança que QuimZé lê.
-- **04:58 e 05:50, na cela 3.** A Isaura percebe quem é a Ronda pelo nome do pai e dá‑lhe a cassete para levar para cima.
+- **03:17, no primeiro andar.** O Dr. Pancrácio chama o Snape Dog pelo nome: «Belmiro. Fui eu que te abri a porta.» O Snape Dog mata‑o. É dele que fala o relatório da segurança que QuimZé lê.
+- **04:58 e 05:50, na cela 3.** A Isaura percebe quem é o Snape Dog pelo nome do pai e dá‑lhe a cassete para levar para cima.
 - **Segunda, 06:20.** O Final A visto do lado dela.
 
 ## Humor
@@ -113,7 +113,7 @@ O que esta campanha acrescenta à outra:
 O terror fica como está. A graça aparece só quando não há perigo: burocracia absurda, um herói azarado e descrições de objectos com pouca paciência. As piadas estão todas em `src/game/humor.js`, à parte das falas sérias, e desligam‑se em Opções.
 
 - **Onde entra:** portas trancadas, mala, papéis da vila, ecrã de morte, conselhos ao carregar, contra o relógio, conversas calmas e algumas cenas (a chamada ao quartel, a chegada à vila, a igreja, o confessionário, a torre, o acordar no escritório, a chegada da ambulância).
-- **Onde nunca entra:** com alguém atrás do jogador, nas cenas do pai e da Ronda, na infecção da Isaura, na voz falsa da casa, na traição da Perpétua e nos finais.
+- **Onde nunca entra:** com alguém atrás do jogador, nas cenas do pai e do Snape Dog, na infecção da Isaura, na voz falsa da casa, na traição da Perpétua e nos finais.
 - **Quem diz o quê:** o QuimZé queixa‑se; a Isaura diz pouco e mais seco; o Padre Hilário e o Felisberto fazem humor sem dar por isso; a Perpétua só uma vez, e a sério.
 - **Só com o humor ligado:** o rol do fiado no café, o aviso da direcção na camarata e o livro de reclamações no átrio (campanha da Isaura).
 

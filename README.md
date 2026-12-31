@@ -51,7 +51,7 @@ Com comando: manípulo esquerdo anda e, carregado, corre; gatilhos apontam e dis
 - A vila de Valdrava, de noite: quartel dos bombeiros, rua, largo, café com a rádio local, escola primária, igreja com torre sineira, cemitério e a casa da família.
 - Quarenta e quatro cenas cinematográficas, algumas pelas câmaras de vigilância.
 - Criaturas 3D com esqueleto de 56 ossos, animação com cinemática inversa e queda por física. Caçam pelo som.
-- A Ronda, que não morre, o Sineiro, que só acorda com tiros, a Chamadora, que chama os outros com vozes de quem conheces, e o Farrusco, um chefe em três fases que só o som abre.
+- O Snape Dog, que não morre, o Sineiro, que só acorda com tiros, a Chamadora, que chama os outros com vozes de quem conheces, e o Farrusco, um chefe em três fases que só o som abre.
 - Enigmas: rodas, caixa de música, cofre, circuito eléctrico, válvulas, fechadura sonora, gaveta da escola e quadro da torre. As respostas estão no mundo e nos documentos.
 - Vozes em português para todas as falas das duas campanhas, geradas por um modelo de voz aberto. A boca mexe com a voz; o volume muda-se nas opções.
 - Mercenários: três arenas contra o relógio, com o QuimZé ou a Isaura, pontuação, séries e recordes.

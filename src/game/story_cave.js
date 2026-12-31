@@ -71,7 +71,7 @@ export class Cave extends Cap {
   bossDead(b) { const g = this.g, F = this.F; g.ui.boss(null); F.barao = 1; g.stats.kills++; AU.music(null); for (const e of g.enemies) if (e !== b && e.state !== 'dead' && e.id.startsWith('sm_')) e.damage(999, 'torso', null); g.pl.invul = 9; g.after(2.6, () => this.fimLeal(b)); }
   fimLeal(b) {
     const g = this.g, F = this.F, st = this.st; if (F.leal_fim || g.cine.run) return; g.cine.play('leal_fim', { e: b }).then(() => {
-      F.leal_fim = 1; st.corT = 0; g.S.doors.c_are = { u: 1, o: 1 }; const d = g.zone.door.c_are; d.lock = null; d.open = d.target = 1; d.pose(); d.sync(); for (const k of ['soro', 'cartao']) if (!g.inv.key(k)) g.gain(k); this.ronda(); this.obj('O cartão da Perpétua abre as celas. A Ronda está no corredor: aproxima-te e dá corda à caixa de música.'); this.diz('A mão já não me dói. É isso que me assusta.', 3); g.saveGame('auto');
+      F.leal_fim = 1; st.corT = 0; g.S.doors.c_are = { u: 1, o: 1 }; const d = g.zone.door.c_are; d.lock = null; d.open = d.target = 1; d.pose(); d.sync(); for (const k of ['soro', 'cartao']) if (!g.inv.key(k)) g.gain(k); this.ronda(); this.obj('O cartão da Perpétua abre as celas. O Snape Dog está no corredor: aproxima-te e dá corda à caixa de música.'); this.diz('A mão já não me dói. É isso que me assusta.', 3); g.saveGame('auto');
     });
   }
   ronda() { const g = this.g, r = g.zone.room.corredor, e = new Enemy(g, { id: 'osvaldo', k: 'mutante', x: r.cx, z: r.z0 + 1.8, st: 'wander', ry: 0 }, r); e.hu = 9; g.enemies.push(e); g.enx = e; this.st.corT = 0; this.st.esc = { t: FECHO[g.S.diff] || FECHO.normal, r: 9 }; }

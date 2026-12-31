@@ -1,10 +1,10 @@
-// Cutscenes da casa do pai: a chegada, a voz que não é da Isaura e a Ronda com a caixa de música.
+// Cutscenes da casa do pai: a chegada, a voz que não é da Isaura e o Snape Dog com a caixa de música.
 import { AU } from './audio.js';
 import { head, at, title } from './planos.js';
 import { lerp, smooth } from '../util.js';
 import { worldItem } from './icons.js';
 
-const QZ = 'QuimZé:', IX = 'Isaura?:', RO = 'A Ronda:', PI = Math.PI, frio = [.9, 1.15, 1.5], quente = [2.3, 1.45, .75];
+const QZ = 'QuimZé:', IX = 'Isaura?:', RO = 'Snape Dog:', PI = Math.PI, frio = [.9, 1.15, 1.5], quente = [2.3, 1.45, .75];
 const nota = (i, d = 0, v = .8) => AU.play('mbox', { v, r: [392, 329.6, 261.6, 293.7, 196][i] / 880 * 2, d, jit: 0 });
 export const CENAS_CASA = {
   c_chegada(c) {

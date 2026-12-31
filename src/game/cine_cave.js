@@ -4,7 +4,7 @@ import { head, at, vig, title } from './planos.js';
 import { lerp, smooth } from '../util.js';
 import { worldItem } from './icons.js';
 
-const QZ = 'QuimZé:', IN = 'Isaura:', DL = 'Dra. Perpétua:', HV = 'Altifalante:', RO = 'A Ronda:', IR = 'Isaura (rádio):', VC = 'Vilhena (cassete):', IC = 'Isaura (cassete):', PI = Math.PI;
+const QZ = 'QuimZé:', IN = 'Isaura:', DL = 'Dra. Perpétua:', HV = 'Altifalante:', RO = 'Snape Dog:', IR = 'Isaura (rádio):', VC = 'Vilhena (cassete):', IC = 'Isaura (cassete):', PI = Math.PI;
 const frio = [.9, 1.15, 1.5], quente = [2.3, 1.45, .75], verde = [1.0, 1.5, 1.15], rubro = [3.0, .55, .35];
 const NOTAS = [392, 329.6, 261.6, 293.7, 196], nota = (i, d = 0, v = .8) => AU.play('mbox', { v, r: NOTAS[i % 5] / 880 * 2, d, jit: 0 });
 const caixa = (v = .7, t0 = 0, dt = .5, n = 5) => { for (let i = 0; i < n; i++) nota(i, t0 + i * dt, v); };
